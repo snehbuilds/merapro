@@ -51,7 +51,7 @@ export function Rail({ liveCounts }: { liveCounts?: NavCounts }) {
         )}
       >
         <div className="flex h-(--topbar-h) shrink-0 items-center gap-2.5 border-b border-rail-border px-4 text-rail-hi">
-          <Image src="/brand/sparlby-mark.png" alt="" width={28} height={28} className="size-7 shrink-0 object-contain" />
+          <Image src="/brand/sparlby-mark.png" alt="" width={32} height={32} className="size-8 shrink-0 scale-110 object-contain" />
           <span className="font-display text-2xl font-bold lowercase tracking-tight text-rail-hi leading-none">sparlby</span>
         </div>
 

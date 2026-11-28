@@ -671,6 +671,42 @@ body {
 
 .sparlby-landing a:hover { text-decoration: none; }
 
+/* Theme Provably hero with Sparlby's Warm Cream, Signature Cherry, Deep Cherry, Blush Coral & Charcoal palette */
+.sparlby-provably.cv-hero {
+  --color-cv-page: #f8f1e5;
+  --color-cv-ink: #292323;
+  --color-cv-body: #5a4f4f;
+  --color-cv-muted: #766a6a;
+  --color-cv-line: #e9dec9;
+  --color-cv-violet: #a51d35;
+  --color-cv-violet-deep: #701024;
+  --color-cv-lavender: #f9e4df;
+  --color-cv-eyebrow: #a51d35;
+  --color-cv-blue: #a51d35;
+  --color-cv-purple: #edab9e;
+  --color-cv-orchid: #701024;
+  --color-cv-off: #cbbeb5;
+  --font-cv-sans: var(--font-display);
+  background: #f8f1e5;
+}
+.sparlby-provably .cv-panel,
+.sparlby-provably .cv-copy-halo {
+  background: #f8f1e5;
+}
+.sparlby-provably .cv-sweep {
+  --cv-gradient: linear-gradient(135deg, #a51d35 0%, #701024 100%);
+}
+.sparlby-provably .cv-outline {
+  --cv-glint: rgb(165 29 53 / 0.14);
+  background:
+    linear-gradient(#fffcf7, #fffcf7) padding-box,
+    var(--cv-gradient) border-box;
+}
+.sparlby-provably .cv-stats-card,
+.sparlby-provably .cv-cert {
+  background-color: #fffcf7;
+}
+
 .talonic-motion-fill { opacity: 0; }
 .talonic-motion-line {
   fill: none;
