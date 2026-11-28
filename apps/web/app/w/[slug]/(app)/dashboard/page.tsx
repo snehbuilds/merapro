@@ -125,14 +125,14 @@ export default async function DashboardPage({ params }: { params: Promise<{ slug
   const engagementSeries = ((tsEng as { points?: Point[] } | null)?.points ?? []) as Point[];
   const topList = ((top as { data?: DashboardTopPost[] } | null)?.data ?? []) as DashboardTopPost[];
 
-  const insightItems = ((insights as { data?: Record<string, unknown>[] } | null)?.data ?? []).map((ins) => ({
-    id: String(ins.id ?? Math.random()),
+  const insightItems = ((insights as { data?: Record<string, unknown>[] } | null)?.data ?? []).map((ins, idx) => ({
+    id: String(ins.id ?? `insight-${idx}`),
     title: String(ins.title ?? ins.summary ?? "Performance insight"),
     subtitle: String(ins.body ?? ins.recommendation ?? "View details in Analytics"),
     href: `/w/${slug}/analytics`,
   }));
-  const trendingItems = ((trend as { data?: Record<string, unknown>[] } | null)?.data ?? []).map((it) => ({
-    id: String(it.id ?? Math.random()),
+  const trendingItems = ((trend as { data?: Record<string, unknown>[] } | null)?.data ?? []).map((it, idx) => ({
+    id: String(it.id ?? `trend-${idx}`),
     title: String(it.title ?? "Trending article"),
     subtitle: String(it.source_name ?? it.url ?? "Draft a post from Discovery"),
     href: `/w/${slug}/composer?item=${encodeURIComponent(String(it.id ?? ""))}`,

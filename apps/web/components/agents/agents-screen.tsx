@@ -238,7 +238,7 @@ function workflowName(workflow: string): string {
 
 function runNote(run: AgentRun): string {
   if (run.workflow_key === "manual_edit") {
-    return "A person edited a post. Mera refreshed its similarity index for duplicate checks; it did not generate, publish, or bill for text.";
+    return "A person edited a post. Sparlby refreshed its similarity index for duplicate checks; it did not generate, publish, or bill for text.";
   }
   return "Every step records its target account, so cost and failures can be traced to the right post. Fallback models are shown when used.";
 }

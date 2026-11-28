@@ -34,7 +34,7 @@ export function Agents() {
             {agents.map((ag, i) => (
               <li key={ag.name}>
                 <button onClick={() => setSel(i)} aria-pressed={i === sel}
-                  className={cn("group flex h-full w-full flex-col gap-3 rounded-lg border p-3 text-left transition-all", i === sel ? "border-primary bg-accent shadow-card" : "border-border bg-card hover:-translate-y-0.5 hover:border-primary/40")}>
+                  className={cn("group flex h-full w-full flex-col gap-3 rounded-lg border p-3 text-left transition-all", i === sel ? "border-primary bg-accent-soft shadow-card" : "border-border bg-card hover:-translate-y-0.5 hover:border-primary/40")}>
                   <div className="flex items-center justify-between">
                     <ag.icon className={cn("h-4 w-4", i === sel ? "text-primary" : "text-muted-foreground group-hover:text-primary")} strokeWidth={1.7} />
                     <span className="font-mono text-[10px] text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>

@@ -1,5 +1,5 @@
 /*
- * Talonic currently ships with one visual theme. Keep the public theme API in
+ * Sparlby currently ships with one visual theme. Keep the public theme API in
  * place so existing consumers remain compatible, but always resolve and apply
  * light mode regardless of an old saved preference or the operating system.
  */

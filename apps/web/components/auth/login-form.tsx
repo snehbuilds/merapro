@@ -165,7 +165,7 @@ export function LoginForm({
         </div>
       </PanelBody>
       <PanelFoot>
-        New to Mera? <Link href={registerHref}>Create an account</Link>
+        New to Sparlby? <Link href={registerHref}>Create an account</Link>
       </PanelFoot>
     </Panel>
   );

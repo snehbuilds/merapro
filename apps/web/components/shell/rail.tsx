@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
@@ -49,13 +50,9 @@ export function Rail({ liveCounts }: { liveCounts?: NavCounts }) {
           "max-rail:data-[open=true]:translate-x-0 max-rail:data-[open=true]:shadow-popover",
         )}
       >
-        <div className="flex h-(--topbar-h) shrink-0 items-center gap-2 border-b border-rail-border px-4 text-rail-hi">
-          <span className="grid size-7 place-items-center rounded-md bg-ink text-background">
-            <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
-              <path d="M4 18V6l8 7 8-7v12" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </span>
-          <span className="font-display text-2xl leading-none">Mera</span>
+        <div className="flex h-(--topbar-h) shrink-0 items-center gap-2.5 border-b border-rail-border px-4 text-rail-hi">
+          <Image src="/brand/sparlby-mark.png" alt="" width={28} height={28} className="size-7 shrink-0 object-contain" />
+          <span className="font-display text-2xl font-bold lowercase tracking-tight text-rail-hi leading-none">sparlby</span>
         </div>
 
         <div className="px-2.5 pt-2.5 pb-1">
@@ -94,7 +91,7 @@ export function Rail({ liveCounts }: { liveCounts?: NavCounts }) {
                       >
                         <Icon
                           name={item.icon}
-                          className="text-rail-subtle group-hover:text-rail-hi group-aria-[current=page]:text-rail-hi"
+                          className="text-rail-subtle group-hover:text-rail-hi group-aria-[current=page]:text-accent"
                         />
                         {item.navLabel}
                         {count !== undefined ? (

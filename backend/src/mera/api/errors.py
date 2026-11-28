@@ -32,7 +32,7 @@ from mera.application.errors import (
 )
 from mera.domain.errors import PermissionDenied
 
-DOCS_BASE = "https://docs.mera.app/errors/"
+DOCS_BASE = "https://sparlby.com/docs/errors/"
 
 log = structlog.get_logger(__name__)
 

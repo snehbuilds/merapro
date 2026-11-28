@@ -1,9 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { ArrowRight } from "./icons";
 import { Button } from "@/components/ui/button";
-import { Reveal } from "./Reveal";
+import { Parallax, Reveal } from "./Reveal";
 import { Wordmark, navLinks } from "./Nav";
 import { principles } from "./Principles";
 
@@ -15,7 +14,7 @@ export function FinalCta() {
         <h2 className="relative mx-auto max-w-3xl font-display text-4xl leading-[1.05] sm:text-6xl">Every account its own voice. Every post a human&apos;s call.</h2>
         <p className="relative mx-auto mt-5 max-w-xl text-background/70">Set up your workspace, connect your feeds and accounts, and keep the final say.</p>
         <div className="relative mt-9 flex flex-wrap justify-center gap-3">
-          <Button asChild size="lg" variant="secondary" className="group"><a href="/register">Launch console <ArrowRight className="transition-transform group-hover:translate-x-0.5" /></a></Button>
+          <Button asChild size="lg" variant="primary" className="group"><a href="/register">Get started free <ArrowRight className="transition-transform group-hover:translate-x-0.5" /></a></Button>
           <Button asChild size="lg" variant="ghost" className="text-background hover:bg-background/10 hover:text-background"><a href="/login">Sign in</a></Button>
         </div>
       </Reveal>
@@ -32,8 +31,9 @@ export function Footer() {
           <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Navigate</p>
           <ul className="mt-4 space-y-2 text-sm">
             {navLinks.map((l) => <li key={l.href}><a href={l.href} className="text-ink hover:text-primary">{l.label}</a></li>)}
+            <li><a href="/llms.txt" className="text-ink hover:text-primary">llms.txt</a></li>
             <li><a href="/login" className="text-ink hover:text-primary">Sign in</a></li>
-            <li><a href="/register" className="text-ink hover:text-primary">Launch console</a></li>
+            <li><a href="/register" className="text-ink hover:text-primary">Get started free</a></li>
           </ul>
         </nav>
         <div>
@@ -41,9 +41,15 @@ export function Footer() {
           <ul className="mt-4 space-y-2 text-sm text-ink">{principles.map((p) => <li key={p.t}>{p.t}</li>)}</ul>
         </div>
       </div>
-      <div className="border-t border-border"><p className="mx-auto max-w-7xl px-5 py-6 font-mono text-[11px] text-muted-foreground sm:px-8">© {new Date().getFullYear()} Talonic</p></div>
-      <div className="flex justify-center px-5 pb-10 sm:px-8" aria-hidden="true">
-        <Image src="/brand/talonic-mark.png" alt="" width={128} height={128} className="h-20 w-20 object-contain opacity-80" />
+      <div className="border-t border-border"><p className="mx-auto max-w-7xl px-5 py-6 font-mono text-[11px] text-muted-foreground sm:px-8">© {new Date().getFullYear()} Sparlby · sparlby.com</p></div>
+      <div className="relative overflow-hidden px-5 pt-4 pb-6 sm:px-8" aria-hidden="true">
+        <Parallax speed={-0.1} className="pointer-events-none mx-auto flex max-w-7xl items-center justify-center select-none">
+          <span
+            className="font-display text-[clamp(4.5rem,18vw,13rem)] font-bold lowercase leading-[0.82] tracking-[-0.04em] text-ink/10 [mask-image:linear-gradient(to_bottom,rgba(0,0,0,0.95)_25%,transparent_95%)] blur-[0.4px]"
+          >
+            sparlby
+          </span>
+        </Parallax>
       </div>
     </footer>
   );

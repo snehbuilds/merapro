@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import Script from "next/script";
 import type { ReactNode } from "react";
 import { THEME_PREPAINT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
@@ -46,13 +47,13 @@ const plexMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Talonic", template: "%s · Talonic" },
-  description: "Speak as several accounts at once, with approval on every post.",
-  applicationName: "Talonic",
+  title: { default: "Sparlby", template: "%s · Sparlby" },
+  description: "Small spark. Big reach. Create once, fly everywhere with human approval on every post.",
+  applicationName: "Sparlby",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f5f3ed",
+  themeColor: "#F8F1E5",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -61,13 +62,16 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     // not warn that the server-rendered <html> attributes differ.
     <html
       lang="en"
+      data-theme="light"
       suppressHydrationWarning
       className={`${plexSans.variable} ${plexCondensed.variable} ${plexMono.variable}`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_PREPAINT_SCRIPT }} />
-      </head>
-      <body>{children}</body>
+      <body>
+        <Script id="theme-prepaint" strategy="afterInteractive">
+          {THEME_PREPAINT_SCRIPT}
+        </Script>
+        {children}
+      </body>
     </html>
   );
 }

@@ -74,7 +74,7 @@ export function McpScreen({ workspace, clients, calls, endpoint, canManage, chil
         ) : null}
         <div className="grid gap-3.5 lg:grid-cols-2">
           <Panel aria-labelledby="mcp-connect">
-            <PanelHead title={<span id="mcp-connect">Use Mera from Claude</span>} />
+            <PanelHead title={<span id="mcp-connect">Use Sparlby from Claude</span>} />
             <PanelBody className="grid gap-3 text-sm">
               <p>
                 Remote clients connect to <span className="font-mono rounded bg-surface-sunken px-1.5 py-0.5 text-xs text-accent font-medium select-all">{endpoint}</span> and sign in with OAuth: you choose the

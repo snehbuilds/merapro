@@ -7,7 +7,7 @@ import { Reveal } from "./Reveal";
 import { cn } from "@/lib/utils";
 
 const ORIGINAL = "Grid-scale storage finally has a rulebook. Fixed 120-day interconnection studies and one permit path for solar + storage.";
-const ACCOUNT = "@talonic";
+const ACCOUNT = "@sparlby";
 
 /** Illustrative non-cryptographic hash (FNV-1a variant) for the front-end demo only. */
 export function demoHash(s: string) {
@@ -35,13 +35,13 @@ export function Integrity() {
       <div className="mx-auto grid max-w-7xl gap-14 px-5 sm:px-8 lg:grid-cols-2">
         <div>
           <Reveal>
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">Approval integrity</p>
+            <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#edab9e]">Approval integrity</p>
             <h2 id="integrity-title" className="mt-4 font-display text-4xl leading-[1.05] sm:text-5xl md:text-6xl">Change one character. The approval is gone.</h2>
             <p className="mt-5 text-lg leading-relaxed text-background/70">Approval tokens are immutable and cryptographically signed, bound to the exact content version and destination account. Any edit produces a new version that needs a fresh sign-off.</p>
           </Reveal>
           <Reveal delay={120} as="ul" className="mt-8 space-y-3 text-sm text-background/80">
             {["No timeout-to-publish — an expired approval terminates, it never auto-ships.", "Tokens can't be reused on another account or another version.", "The publisher re-verifies the token immediately before the API call."].map((s) => (
-              <li key={s} className="flex gap-3"><span className="mt-2 h-1 w-3 shrink-0 bg-accent" />{s}</li>
+              <li key={s} className="flex gap-3"><span className="mt-2 h-1 w-3 shrink-0 bg-[#edab9e]" />{s}</li>
             ))}
           </Reveal>
         </div>
@@ -68,7 +68,7 @@ export function Integrity() {
               <p className="text-xs text-muted-foreground">{valid ? "Content matches the signed version. Publisher may proceed." : "Content no longer matches. A new approval request is required."}</p>
             </div>
           </div>
-          <p className="mt-4 text-[11px] leading-relaxed text-muted-foreground">This runs entirely in your browser with a simple non-cryptographic hash to illustrate the behaviour. It is not Talonic&apos;s real signature scheme or verification.</p>
+          <p className="mt-4 text-[11px] leading-relaxed text-muted-foreground">This runs entirely in your browser with a simple non-cryptographic hash to illustrate the behaviour. It is not Sparlby&apos;s real signature scheme or verification.</p>
         </Reveal>
       </div>
     </section>

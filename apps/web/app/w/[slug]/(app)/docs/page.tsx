@@ -21,10 +21,10 @@ const guides: { id: ScreenId; steps: string[] }[] = [
   { id: "agents", steps: ["Inspect agent runs, drafts, decisions and errors.", "Open a run to see what it did; use its available controls to retry or stop it."] },
   { id: "automation", steps: ["Set the workspace's autopilot mode and review any group or account overrides.", "Use the kill switch to stop automated actions immediately; inspect the current mode before re-enabling."] },
   { id: "channels", steps: ["Enable approval cards for the workspace.", "Save a Telegram bot token below, pair your phone, then send a test message.", "Review paired approvers and revoke a chat that should no longer receive cards. WhatsApp controls appear when that channel is configured."] },
-  { id: "mcp", steps: ["Create a client credential and copy it when shown; it cannot be recovered later.", "Configure the Mera MCP server URL and credential in your assistant, then test tool discovery.", "Review tool permissions and approval requests before allowing external actions; revoke unused clients."] },
+  { id: "mcp", steps: ["Create a client credential and copy it when shown; it cannot be recovered later.", "Configure the Sparlby MCP server URL and credential in your assistant, then test tool discovery.", "Review tool permissions and approval requests before allowing external actions; revoke unused clients."] },
   { id: "team", steps: ["Invite members and assign a role appropriate to their work.", "Review memberships and account access, then remove access when someone leaves."] },
   { id: "audit", steps: ["Filter events by action, actor or date.", "Open an event to inspect the recorded change and its source."] },
-  { id: "settings", steps: ["Update workspace name, time zone and other workspace defaults.", "In social app credentials, choose the platform, copy its client ID and secret from its developer console, and save them here. Use the callback URL displayed in Mera exactly.", "Create API keys for integrations, configure security settings, and review the danger zone before archiving a workspace."] },
+  { id: "settings", steps: ["Update workspace name, time zone and other workspace defaults.", "In social app credentials, choose the platform, copy its client ID and secret from its developer console, and save them here. Use the callback URL displayed in Sparlby exactly.", "Create API keys for integrations, configure security settings, and review the danger zone before archiving a workspace."] },
 ];
 
 export default async function DocsPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -48,8 +48,8 @@ export default async function DocsPage({ params }: { params: Promise<{ slug: str
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-fg-muted">
           <li>In Telegram, open <a className="underline" href="https://t.me/BotFather" target="_blank" rel="noreferrer">@BotFather</a>. Confirm the account is the verified Telegram bot.</li>
           <li>Send <code>/newbot</code>. Enter a display name and a unique username ending in <code>bot</code>.</li>
-          <li>Copy the HTTP API token BotFather returns. Treat it like a password. If it is exposed, use BotFather&apos;s <code>/revoke</code> command and save the new token in Mera.</li>
-          <li>As a workspace admin, open <Link className="underline" href={`/w/${slug}/channels`}>Channels</Link>, paste the token in Telegram → Bot token, and select Save bot token. Mera validates the token and registers its webhook automatically.</li>
+          <li>Copy the HTTP API token BotFather returns. Treat it like a password. If it is exposed, use BotFather&apos;s <code>/revoke</code> command and save the new token in Sparlby.</li>
+          <li>As a workspace admin, open <Link className="underline" href={`/w/${slug}/channels`}>Channels</Link>, paste the token in Telegram → Bot token, and select Save bot token. Sparlby validates the token and registers its webhook automatically.</li>
           <li>Turn Telegram cards on. Under Pair your phone, create a single-use code and open the bot link. Press Start or send the displayed <code>/pair</code> command. Codes expire after ten minutes.</li>
           <li>Return to Channels and select Send test message. If nothing arrives, check that you paired this bot, the channel is enabled, and the bot token is current. Replace the token in the same form if needed.</li>
         </ol>
@@ -58,10 +58,10 @@ export default async function DocsPage({ params }: { params: Promise<{ slug: str
       <section id="platform-keys" className="max-w-5xl scroll-mt-6 rounded-lg border border-border bg-surface p-5">
         <h2 className="text-lg font-semibold">Social platform client keys</h2>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-fg-muted">
-          <li>Open <Link className="underline" href={`/w/${slug}/settings`}>Workspace settings</Link> → Social app credentials and choose the platform. Copy the callback URL shown by Mera.</li>
-          <li>In that platform&apos;s official developer console, create an app for the appropriate product, enable its sign-in or publishing permissions, and add the Mera callback URL exactly.</li>
-          <li>Copy its client ID (sometimes called App ID or Key) and client secret (sometimes App Secret). Paste both in Mera and save. Keep the secret private.</li>
-          <li>Open Accounts, connect a social account, complete the provider consent screen, and verify the connection in Mera. If approval or review is required by the platform, complete that in its console.</li>
+          <li>Open <Link className="underline" href={`/w/${slug}/settings`}>Workspace settings</Link> → Social app credentials and choose the platform. Copy the callback URL shown by Sparlby.</li>
+          <li>In that platform&apos;s official developer console, create an app for the appropriate product, enable its sign-in or publishing permissions, and add the Sparlby callback URL exactly.</li>
+          <li>Copy its client ID (sometimes called App ID or Key) and client secret (sometimes App Secret). Paste both in Sparlby and save. Keep the secret private.</li>
+          <li>Open Accounts, connect a social account, complete the provider consent screen, and verify the connection in Sparlby. If approval or review is required by the platform, complete that in its console.</li>
         </ol>
       </section>
     </main>

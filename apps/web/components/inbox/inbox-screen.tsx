@@ -165,7 +165,7 @@ export function InboxScreen({ workspace, comments, summary, accounts, groups, fi
               <EmptyState
                 icon="inbox"
                 title="No comments here"
-                description={`Mera reads comments on your published posts on ${summary.platforms.length ? summary.platforms.join(", ") : "supported platforms"}, every few minutes while a post is fresh.`}
+                description={`Sparlby reads comments on your published posts on ${summary.platforms.length ? summary.platforms.join(", ") : "supported platforms"}, every few minutes while a post is fresh.`}
               />
             </PanelBody>
           </Panel>

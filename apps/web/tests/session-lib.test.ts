@@ -61,7 +61,7 @@ describe("error envelope mapping", () => {
         { field: "address.city", code: "missing", message: "City is required." },
       ],
       request_id: "req-9",
-      docs_url: "https://docs.mera.app/errors/password_breached",
+      docs_url: "https://sparlby.com/docs/errors/password_breached",
     },
   };
 

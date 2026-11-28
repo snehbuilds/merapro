@@ -123,7 +123,7 @@ export function ConsentForm({ client, request, workspaces, issuer }: ConsentForm
             Connect {client.client_name}
           </h1>
           <p className="text-sm text-fg-muted">
-            <span className="font-mono">{host}</span> wants to use Mera on your behalf.
+            <span className="font-mono">{host}</span> wants to use Sparlby on your behalf.
           </p>
         </div>
         {!redirectKnown ? (

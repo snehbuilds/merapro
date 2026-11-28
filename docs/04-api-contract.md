@@ -152,7 +152,7 @@ One schema for every non-2xx response.
     "detail": "Token was minted for content_hash a1b2c3..., current version is d4e5f6...",
     "field_errors": [{ "field": "body", "code": "too_long", "message": "Exceeds 3000 characters for LinkedIn." }],
     "request_id": "01JABC...",
-    "docs_url": "https://docs.mera.app/errors/approval_content_mismatch"
+    "docs_url": "https://sparlby.com/docs/errors/approval_content_mismatch"
   }
 }
 ```

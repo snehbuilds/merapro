@@ -155,7 +155,7 @@ export function UserMenu() {
             </button>
             {failed ? (
               <p role="alert" className="px-2 pb-1 text-2xs text-rail-subtle">
-                Couldn&apos;t reach Mera. Try again.
+                Couldn&apos;t reach Sparlby. Try again.
               </p>
             ) : null}
           </div>

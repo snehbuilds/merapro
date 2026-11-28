@@ -58,7 +58,7 @@ export function AcceptInvitation({ token, userName, userEmail }: { token: string
             Join a workspace
           </h1>
           <p className="text-sm text-fg-muted">
-            You&apos;ve been invited to a Mera workspace. You&apos;ll join as <strong className="text-fg">{userName}</strong>{" "}
+            You&apos;ve been invited to a Sparlby workspace. You&apos;ll join as <strong className="text-fg">{userName}</strong>{" "}
             <span className="font-mono text-xs">({userEmail})</span>.
           </p>
         </div>

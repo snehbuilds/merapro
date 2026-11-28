@@ -38,64 +38,63 @@
    (the dev component gallery renders both themes side by side). */
 :root,
 [data-theme="light"] {
-  --bg: #f5f3ed; /* paper */
-  --bg-muted: #efece4;
-  --bg-sunken: #e9e5db;
-  --bg-raised: #fffefa; /* sheet laid on the paper */
-  --bg-hover: #f1eee6;
-  --bg-active: #e7e3d8;
-  --bg-inverse: #17181a;
+  --bg: #f8f1e5; /* Warm Cream */
+  --bg-muted: #f1e8d9;
+  --bg-sunken: #e9dec9;
+  --bg-raised: #fffcf7; /* Soft Porcelain */
+  --bg-hover: #f4ece0;
+  --bg-active: #ebddcb;
+  --bg-inverse: #292323; /* Charcoal */
 
-  --border: #e0dbcf;
-  --border-strong: #cbc5b7;
+  --border: #e5dac8;
+  --border-strong: #d3c4ae;
 
-  --fg: #17181a; /* 16.1:1 on --bg */
-  --fg-muted: #48473f; /*  8.6:1 on --bg, 7.3:1 on --bg-active */
-  --fg-subtle: #64625a; /*  5.4:1 on --bg, 4.7:1 on --bg-active */
-  --fg-inverse: #f5f3ed;
+  --fg: #292323; /* Charcoal */
+  --fg-muted: #5a4f4f;
+  --fg-subtle: #766a6a;
+  --fg-inverse: #f8f1e5;
 
-  /* One action colour. Verdigris: reads as "go" without borrowing status green. */
-  --accent: #0b6b5e; /* 6.4:1 against --accent-fg */
-  --accent-hover: #08594e;
-  --accent-fg: #ffffff;
-  --accent-soft: #dcece7;
+  /* Signature Cherry & Deep Cherry */
+  --accent: #a51d35;
+  --accent-hover: #701024;
+  --accent-fg: #fffcf7;
+  --accent-soft: #f9e4df; /* Blush Coral tint */
 
-  --focus: #0b6b5e;
-  --focus-ring: rgba(11, 107, 94, 0.28);
-  --selection: rgba(11, 107, 94, 0.18);
+  --focus: #a51d35;
+  --focus-ring: rgba(165, 29, 53, 0.25);
+  --selection: rgba(237, 171, 158, 0.32);
 
-  /* Semantic status — muted inks, always paired with a shape and a label. */
+  /* Semantic status — distinct burnt amber-orange for danger so it never clashes with Signature Cherry. */
   --ok: #22704a;
   --ok-bg: #e3f0e7;
-  --warn: #865600;
+  --warn: #8a5600;
   --warn-bg: #f8ecd2;
-  --danger: #ad2a1f;
-  --danger-bg: #f8e5e1;
+  --danger: #c2590a;
+  --danger-bg: #fdf0e6;
   --info: #24549e;
   --info-bg: #e3eaf6;
-  --neutral: #5d5b53;
-  --neutral-bg: #e9e5db;
+  --neutral: #5d5650;
+  --neutral-bg: #ebe1d2;
 
-  /* Rail: a dark control surface in both themes. */
-  --rail-bg: #15171a;
-  --rail-fg: #cfcbc1; /* 11.6:1 on --rail-bg */
-  --rail-subtle: #8f8b81; /*  5.3:1 on --rail-bg */
-  --rail-hover: #1f2226;
-  --rail-active: #2a2e33;
-  --rail-border: #26292d;
-  --rail-hi: #ffffff;
-  /* Literals in mera.css's rail rules, promoted to tokens (same in both themes). */
-  --rail-accent: #4cc4ae; /* brand diamond + active bar */
-  --rail-focus: #6fd3c0; /* the rail is always dark, so it needs its own focus colour */
-  --rail-ws-mark-bg: #e9e5db;
-  --rail-ws-mark-fg: #15171a;
-  --kill-bg: #2a1311;
-  --kill-border: #7a2a22;
-  --kill-fg: #ffb4a8;
-  --kill-bg-hover: #3a1814;
-  --kill-border-hover: #ee8678;
-  --kill-fg-hover: #ffd2ca;
-  --scrim: rgba(10, 10, 9, 0.42);
+  /* Rail: Warm Cream / Soft Porcelain surface with Signature Cherry active state. */
+  --rail-bg: #fffcf7;
+  --rail-fg: #292323;
+  --rail-subtle: #766a6a;
+  --rail-hover: #f4ece0;
+  --rail-active: #f9e4df;
+  --rail-border: #e5dac8;
+  --rail-hi: #701024;
+  --rail-accent: #a51d35;
+  --rail-focus: #a51d35;
+  --rail-ws-mark-bg: #292323;
+  --rail-ws-mark-fg: #f8f1e5;
+  --kill-bg: #2d180b;
+  --kill-border: #9a440b;
+  --kill-fg: #ffcba4;
+  --kill-bg-hover: #3f210e;
+  --kill-border-hover: #f59e42;
+  --kill-fg-hover: #ffe0c7;
+  --scrim: rgba(41, 35, 35, 0.42);
 
   --shadow-popover: 0 1px 0 rgba(23, 24, 26, 0.04), 0 12px 32px -10px rgba(23, 24, 26, 0.28);
 
@@ -107,7 +106,7 @@
   --topbar-h: 54px;
 
   /* Font stacks. The first family is the next/font self-hosted face (set on <html>). */
-  --font-ui: var(--font-plex-sans), "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
+  --font-ui: "Geist", "Inter", var(--font-plex-sans), "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
     system-ui, Arial, sans-serif;
   --font-label: var(--font-plex-condensed), "IBM Plex Sans Condensed", "IBM Plex Sans", "Arial Narrow",
     "Segoe UI", system-ui, sans-serif;
@@ -431,55 +430,57 @@
 }
 
 /* ========================================================================
-   Talonic landing — Lovable visual system
+   Sparlby visual system
 
-   Ported from the approved Lovable project. Existing semantic token names
-   remain available so the product screens keep their behavior while sharing
-   the landing site's cream canvas, violet action color, editorial typography,
-   soft grid, cards, and motion language.
+   Warm Cream (#F8F1E5) dominant background, Soft Porcelain (#FFFCF7) cards,
+   Signature Cherry (#A51D35) primary actions & selected navigation,
+   Deep Cherry (#701024) hover states, Blush Coral (#EDAB9E) secondary accent,
+   Charcoal (#292323) typography & dark surfaces.
    ======================================================================== */
 
 :root,
 [data-theme="light"] {
-  --background: oklch(0.985 0.004 85);
-  --foreground: oklch(0.2 0.03 270);
-  --ink: oklch(0.18 0.035 272);
-  --card: oklch(0.995 0.002 85);
+  --background: #f8f1e5;
+  --foreground: #292323;
+  --ink: #292323;
+  --card: #fffcf7;
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.52 0.24 275);
-  --primary-foreground: oklch(0.99 0.005 280);
-  --secondary: oklch(0.955 0.02 285);
-  --secondary-foreground: oklch(0.3 0.08 275);
-  --surface-lovable: oklch(0.965 0.016 290);
-  --muted: oklch(0.955 0.006 85);
-  --muted-foreground: oklch(0.47 0.02 270);
-  --accent-lovable: oklch(0.94 0.035 285);
-  --accent-foreground: oklch(0.35 0.15 275);
-  --success: oklch(0.6 0.15 155);
-  --warning: oklch(0.7 0.15 65);
+  --primary: #a51d35;
+  --primary-foreground: #fffcf7;
+  --secondary: #f9e4df;
+  --secondary-foreground: #701024;
+  --surface-lovable: #f4ece0;
+  --muted: #f1e8d9;
+  --muted-foreground: #5a4f4f;
+  --accent-lovable: #f9e4df;
+  --accent-foreground: #701024;
+  --destructive: #c2590a;
+  --destructive-foreground: #fffcf7;
+  --success: #22704a;
+  --warning: #8a5600;
 
   --bg: var(--background);
   --bg-muted: var(--muted);
-  --bg-sunken: oklch(0.95 0.008 85);
+  --bg-sunken: #e9dec9;
   --bg-raised: var(--card);
   --bg-hover: var(--surface-lovable);
   --bg-active: var(--accent-lovable);
   --bg-inverse: var(--ink);
   --fg: var(--foreground);
   --fg-muted: var(--muted-foreground);
-  --fg-subtle: oklch(0.51 0.025 270);
+  --fg-subtle: #766a6a;
   --fg-inverse: var(--background);
   --accent: var(--primary);
-  --accent-hover: oklch(0.46 0.25 275);
+  --accent-hover: #701024;
   --accent-fg: var(--primary-foreground);
   --accent-soft: var(--accent-lovable);
   --focus: var(--primary);
-  --focus-ring: oklch(0.52 0.24 275 / 0.25);
-  --selection: oklch(0.52 0.24 275 / 0.18);
-  --border: oklch(0.9 0.01 280);
-  --border-strong: oklch(0.84 0.018 280);
+  --focus-ring: rgba(165, 29, 53, 0.25);
+  --selection: rgba(237, 171, 158, 0.35);
+  --border: #e5dac8;
+  --border-strong: #d3c4ae;
 
   --rail-bg: var(--card);
   --rail-fg: var(--foreground);
@@ -487,16 +488,16 @@
   --rail-hover: var(--surface-lovable);
   --rail-active: var(--accent-lovable);
   --rail-border: var(--border);
-  --rail-hi: var(--ink);
+  --rail-hi: #701024;
   --rail-accent: var(--primary);
   --rail-focus: var(--primary);
   --rail-ws-mark-bg: var(--ink);
   --rail-ws-mark-fg: var(--background);
-  --shadow-popover: 0 2px 4px oklch(0.2 0.03 270 / 0.05), 0 20px 40px -16px oklch(0.4 0.2 275 / 0.22);
-  --shadow-card: 0 1px 2px oklch(0.2 0.03 270 / 0.04), 0 8px 24px -12px oklch(0.3 0.1 275 / 0.18);
-  --shadow-lift: 0 2px 4px oklch(0.2 0.03 270 / 0.05), 0 20px 40px -16px oklch(0.4 0.2 275 / 0.28);
-  --gradient-accent: linear-gradient(120deg, var(--primary), oklch(0.6 0.2 250));
-  --grid-line: oklch(0.2 0.03 270 / 0.05);
+  --shadow-popover: 0 2px 4px rgba(41, 35, 35, 0.05), 0 20px 40px -16px rgba(112, 16, 36, 0.16);
+  --shadow-card: 0 1px 2px rgba(41, 35, 35, 0.04), 0 8px 24px -12px rgba(41, 35, 35, 0.1);
+  --shadow-lift: 0 2px 4px rgba(41, 35, 35, 0.05), 0 20px 40px -16px rgba(112, 16, 36, 0.18);
+  --gradient-accent: linear-gradient(135deg, #a51d35 0%, #a51d35 100%);
+  --grid-line: rgba(41, 35, 35, 0.045);
   --r-sm: 6px;
   --r-md: 8px;
   --r-lg: 12px;
@@ -504,44 +505,48 @@
 }
 
 [data-theme="dark"] {
-  --background: oklch(0.145 0.018 272);
-  --foreground: oklch(0.94 0.008 85);
-  --ink: oklch(0.97 0.005 85);
-  --card: oklch(0.19 0.022 272);
+  --background: #1c1717;
+  --foreground: #f8f1e5;
+  --ink: #fffcf7;
+  --card: #292323;
   --card-foreground: var(--foreground);
-  --popover: oklch(0.205 0.024 272);
+  --popover: #2f2828;
   --popover-foreground: var(--foreground);
-  --surface-lovable: oklch(0.225 0.028 272);
-  --muted: oklch(0.215 0.02 272);
-  --muted-foreground: oklch(0.72 0.018 275);
-  --accent-lovable: oklch(0.275 0.065 278);
-  --accent-foreground: oklch(0.9 0.065 285);
-  --primary: oklch(0.7 0.19 278);
-  --primary-foreground: oklch(0.14 0.025 272);
-  --secondary: oklch(0.27 0.045 275);
-  --secondary-foreground: var(--foreground);
-  --success: oklch(0.72 0.14 155);
-  --warning: oklch(0.78 0.13 75);
+  --surface-lovable: #342c2c;
+  --muted: #2f2828;
+  --muted-foreground: #cbbeb5;
+  --accent-lovable: #4a2229;
+  --accent-foreground: #edab9e;
+  --primary: #e05268;
+  --primary-foreground: #fffcf7;
+  --secondary: #3d2528;
+  --secondary-foreground: #edab9e;
+  --destructive: #f59e42;
+  --destructive-foreground: #1c1717;
+  --success: #6cc391;
+  --warning: #e0ad55;
+  --danger: #f59e42;
+  --danger-bg: #2b1b0d;
   --bg: var(--background);
   --bg-muted: var(--muted);
-  --bg-sunken: oklch(0.115 0.015 272);
+  --bg-sunken: #151111;
   --bg-raised: var(--card);
   --bg-hover: var(--surface-lovable);
   --bg-active: var(--accent-lovable);
-  --bg-inverse: oklch(0.97 0.006 85);
+  --bg-inverse: #f8f1e5;
   --fg: var(--foreground);
   --fg-muted: var(--muted-foreground);
-  --fg-subtle: oklch(0.64 0.018 275);
+  --fg-subtle: #a89b93;
   --fg-inverse: var(--background);
   --accent: var(--primary);
-  --accent-hover: oklch(0.76 0.17 278);
+  --accent-hover: #edab9e;
   --accent-fg: var(--primary-foreground);
   --accent-soft: var(--accent-lovable);
   --focus: var(--primary);
-  --focus-ring: oklch(0.68 0.2 278 / 0.28);
-  --selection: oklch(0.68 0.2 278 / 0.22);
-  --border: oklch(1 0 0 / 0.11);
-  --border-strong: oklch(1 0 0 / 0.19);
+  --focus-ring: rgba(224, 82, 104, 0.3);
+  --selection: rgba(237, 171, 158, 0.24);
+  --border: rgba(248, 241, 229, 0.12);
+  --border-strong: rgba(248, 241, 229, 0.22);
   --rail-bg: var(--card);
   --rail-fg: var(--foreground);
   --rail-subtle: var(--muted-foreground);
@@ -553,27 +558,25 @@
   --rail-focus: var(--primary);
   --rail-ws-mark-bg: var(--ink);
   --rail-ws-mark-fg: var(--background);
-  --shadow-popover: 0 2px 5px oklch(0 0 0 / 0.28), 0 22px 48px -16px oklch(0 0 0 / 0.72);
-  --shadow-card: 0 1px 2px oklch(0 0 0 / 0.25), 0 10px 28px -14px oklch(0 0 0 / 0.7);
-  --shadow-lift: 0 2px 6px oklch(0 0 0 / 0.3), 0 24px 52px -16px oklch(0 0 0 / 0.78);
-  --gradient-accent: linear-gradient(120deg, var(--primary), oklch(0.72 0.16 248));
-  --grid-line: oklch(1 0 0 / 0.055);
+  --shadow-popover: 0 2px 5px rgba(0, 0, 0, 0.3), 0 22px 48px -16px rgba(0, 0, 0, 0.72);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 10px 28px -14px rgba(0, 0, 0, 0.7);
+  --shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.3), 0 24px 52px -16px rgba(0, 0, 0, 0.78);
+  --gradient-accent: linear-gradient(135deg, #e05268 0%, #e05268 100%);
+  --grid-line: rgba(248, 241, 229, 0.055);
   color-scheme: dark;
 }
 
-/* Deliberately dark editorial panels in both color schemes. Their local
-   paper tokens keep the approval demo readable without producing a white
-   section when the rest of the site is in dark mode. */
+/* Deliberately dark editorial panels in both color schemes (Charcoal #292323). */
 .lovable-inverse {
-  --background: oklch(0.985 0.004 85);
-  --foreground: oklch(0.2 0.03 270);
-  --ink: oklch(0.18 0.035 272);
-  --card: oklch(0.995 0.002 85);
-  --muted: oklch(0.955 0.006 85);
-  --muted-foreground: oklch(0.47 0.02 270);
-  --border: oklch(0.9 0.01 280);
-  background: oklch(0.13 0.025 272);
-  color: oklch(0.985 0.004 85);
+  --background: #f8f1e5;
+  --foreground: #292323;
+  --ink: #292323;
+  --card: #fffcf7;
+  --muted: #f1e8d9;
+  --muted-foreground: #5a4f4f;
+  --border: #e5dac8;
+  background: #292323;
+  color: #f8f1e5;
 }
 
 @theme inline {
@@ -590,11 +593,13 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-ink: var(--ink);
   --color-card-surface: var(--card);
   --color-success: var(--success);
   --color-warning: var(--warning);
-  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-display: "Manrope", "Satoshi", "Avenir Next", var(--font-plex-sans), system-ui, sans-serif;
 }
 
 html {
@@ -610,8 +615,8 @@ body {
 
 .font-display {
   font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  letter-spacing: -0.025em;
 }
 
 .shadow-card { box-shadow: var(--shadow-card); }
@@ -627,42 +632,44 @@ body {
   background-size: 32px 32px;
 }
 .hover-lift {
-  transition: transform 0.3s cubic-bezier(.2,.7,.2,1), box-shadow 0.3s;
+  transition: transform 0.2s cubic-bezier(.22,1,.36,1), box-shadow 0.2s cubic-bezier(.22,1,.36,1);
 }
 .hover-lift:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+.parallax-layer { will-change: transform; }
 .reveal {
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.8s cubic-bezier(.2,.7,.2,1), transform 0.8s cubic-bezier(.2,.7,.2,1);
+  transform: translate3d(0, 14px, 0);
+  will-change: opacity, transform;
+  transition: opacity 0.45s cubic-bezier(.22,1,.36,1), transform 0.45s cubic-bezier(.22,1,.36,1);
   transition-delay: var(--d, 0ms);
 }
-.reveal.is-visible { opacity: 1; transform: none; }
+.reveal.is-visible { opacity: 1; transform: translate3d(0, 0, 0); }
 
 @keyframes lovable-dash { to { stroke-dashoffset: -40; } }
-@keyframes lovable-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-@keyframes lovable-rise { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes lovable-float { 0%,100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -5px, 0); } }
+@keyframes lovable-rise { from { opacity: 0; transform: translate3d(0, 12px, 0) scale(.985); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
 @keyframes lovable-pulse-ring { 0% { transform: scale(.8); opacity: .7; } 100% { transform: scale(2.2); opacity: 0; } }
-@keyframes lovable-swap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes lovable-swap { from { opacity: 0; transform: translate3d(0, 5px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
 
-.animate-dash { stroke-dasharray: 4 6; animation: lovable-dash 1.6s linear infinite; }
-.animate-float { animation: lovable-float 6s ease-in-out infinite; }
-.animate-rise { opacity: 0; animation: lovable-rise .9s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: var(--d, 0ms); }
-.animate-pulse-ring { animation: lovable-pulse-ring 2.4s ease-out infinite; }
-.animate-swap { animation: lovable-swap .45s cubic-bezier(.2,.7,.2,1); }
+.animate-dash { stroke-dasharray: 4 6; animation: lovable-dash 1.2s linear infinite; }
+.animate-float { animation: lovable-float 4.5s ease-in-out infinite; }
+.animate-rise { opacity: 0; will-change: opacity, transform; animation: lovable-rise .5s cubic-bezier(.22,1,.36,1) forwards; animation-delay: var(--d, 0ms); }
+.animate-pulse-ring { animation: lovable-pulse-ring 2s ease-out infinite; }
+.animate-swap { animation: lovable-swap .28s cubic-bezier(.22,1,.36,1); }
 
-.talonic-landing {
-  --primary: oklch(0.61 0.22 251);
-  --primary-foreground: white;
-  --accent-hover: oklch(0.56 0.24 255);
-  --accent-lovable: oklch(0.94 0.045 235);
-  --accent-foreground: oklch(0.34 0.16 255);
-  --focus: oklch(0.68 0.2 235);
-  --focus-ring: oklch(0.68 0.2 235 / 0.28);
-  --selection: oklch(0.68 0.2 235 / 0.2);
-  --gradient-accent: linear-gradient(120deg, #04d9f7 0%, #0788ff 45%, #2342ff 100%);
+.sparlby-landing {
+  --primary: #a51d35;
+  --primary-foreground: #fffcf7;
+  --accent-hover: #701024;
+  --accent-lovable: #f9e4df;
+  --accent-foreground: #701024;
+  --focus: #a51d35;
+  --focus-ring: rgba(165, 29, 53, 0.25);
+  --selection: rgba(237, 171, 158, 0.35);
+  --gradient-accent: linear-gradient(135deg, #a51d35 0%, #a51d35 100%);
 }
 
-.talonic-landing a:hover { text-decoration: none; }
+.sparlby-landing a:hover { text-decoration: none; }
 
 .talonic-motion-fill { opacity: 0; }
 .talonic-motion-line {
@@ -700,6 +707,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .parallax-layer { transform: none !important; }
   .reveal { opacity: 1; transform: none; }
   .animate-rise { opacity: 1; }
   .talonic-motion-line { display: none; animation: none; }

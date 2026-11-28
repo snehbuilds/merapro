@@ -64,7 +64,7 @@ export function StepUpPrompt({ state, purpose }: { state: StepUpState; purpose: 
     <div className="grid gap-2">
       {state.failed ? (
         <Notice tone="danger" role="alert">
-          That confirmation did not work. Sign in again with the provider you use for Mera.
+          That confirmation did not work. Sign in again with the provider you use for Sparlby.
         </Notice>
       ) : null}
       <p className="text-sm text-fg-muted">You sign in with a provider, so confirm it is you there to {purpose}.</p>

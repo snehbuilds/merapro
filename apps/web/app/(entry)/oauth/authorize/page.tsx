@@ -36,7 +36,7 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
   if (!problem) {
     const r = await clientInfo({ client: await serverClient(), query: { client_id: q.client_id! } });
     if (r.data) client = r.data;
-    else clientError = "Mera could not read this client's metadata document, so it cannot be trusted.";
+    else clientError = "Sparlby could not read this client's metadata document, so it cannot be trusted.";
   }
   if (problem || clientError || !client) {
     return (

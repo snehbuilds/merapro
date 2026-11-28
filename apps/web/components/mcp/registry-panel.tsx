@@ -165,7 +165,7 @@ export function RegistryPanel({
               {note.text}
             </Notice>
           ) : null}
-          {servers.length === 0 ? <p className="text-sm text-fg-muted">No external servers. Agents use only Mera&apos;s own tools.</p> : null}
+          {servers.length === 0 ? <p className="text-sm text-fg-muted">No external servers. Agents use only Sparlby&apos;s own tools.</p> : null}
           <ul className="grid gap-3" aria-label="Registered servers">
             {servers.map((srv) => (
               <li key={srv.id} className="grid gap-2 rounded-md border border-border p-3">

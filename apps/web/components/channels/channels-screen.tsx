@@ -131,7 +131,7 @@ export function ChannelsScreen({ workspace, status, bindings, canManage }: Chann
                   <p className="font-semibold text-fg">{tg.configured ? "Replace Telegram bot" : "Set up the Telegram bot"}</p>
                   <ol className="list-decimal space-y-1 pl-5">
                     <li>Open <a className="underline" href="https://t.me/BotFather" target="_blank" rel="noreferrer">@BotFather</a> in Telegram, send <code>/newbot</code>, and follow the prompts.</li>
-                    <li>Copy the HTTP API token BotFather gives you and paste it below. Mera verifies it with Telegram and stores it encrypted for this workspace.</li>
+                    <li>Copy the HTTP API token BotFather gives you and paste it below. Sparlby verifies it with Telegram and stores it encrypted for this workspace.</li>
                     <li>Save, pair your chat below, and send a test message. You can replace the token here if it changes.</li>
                   </ol>
                   <label htmlFor="telegram-token" className="font-medium text-fg">Bot token</label>
@@ -214,7 +214,7 @@ export function ChannelsScreen({ workspace, status, bindings, canManage }: Chann
                   </p>
                   <p className="text-sm">
                     Send <code className="font-mono">{code.command}</code> to{" "}
-                    {pairOn === "whatsapp" ? "Mera's WhatsApp number" : "the bot"}
+                    {pairOn === "whatsapp" ? "Sparlby's WhatsApp number" : "the bot"}
                     {code.deep_link ? (
                       <>
                         , or{" "}
@@ -333,7 +333,7 @@ export function ChannelsScreen({ workspace, status, bindings, canManage }: Chann
                   ]}
                 />
                 <p className="text-caption text-fg-subtle">
-                  Within 24 hours of your last message to Mera, cards arrive in full. After that, Mera sends a short
+                  Within 24 hours of your last message to Sparlby, cards arrive in full. After that, Sparlby sends a short
                   template with a Show me button, which counts toward the month&apos;s template budget.
                 </p>
               </>

@@ -20,11 +20,62 @@ export function useInView<T extends Element>(threshold = 0.2) {
 }
 
 export function Reveal({ children, delay = 0, className, as: Tag = "div" }: { children: ReactNode; delay?: number; className?: string; as?: ElementType }) {
-  const { ref, inView } = useInView<HTMLDivElement>(0.15);
+  const { ref, inView } = useInView<HTMLDivElement>(0.08);
   return (
     <Tag ref={ref} className={cn("reveal", inView && "is-visible", className)} style={{ ["--d" as string]: `${delay}ms` }}>
       {children}
     </Tag>
+  );
+}
+
+/**
+ * GPU-accelerated scroll parallax layer. Updates transform3d via rAF without
+ * triggering React re-renders, and disables itself under reduced motion.
+ */
+export function Parallax({
+  children,
+  speed = -0.1,
+  className,
+}: {
+  children: ReactNode;
+  speed?: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let rafId = 0;
+    const update = () => {
+      rafId = 0;
+      const rect = el.getBoundingClientRect();
+      const viewportCenter = window.innerHeight / 2;
+      const elCenter = rect.top + rect.height / 2;
+      const delta = (elCenter - viewportCenter) * speed;
+      el.style.transform = `translate3d(0, ${delta.toFixed(1)}px, 0)`;
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [speed]);
+
+  return (
+    <div ref={ref} className={cn("parallax-layer", className)}>
+      {children}
+    </div>
   );
 }
 
