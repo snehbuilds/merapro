@@ -84,6 +84,9 @@ REAUTH_RECHECK = timedelta(minutes=15)
 # Same-platform accounts of one set never go out closer than this (the default stagger
 # minimum), even when held posts resume together.
 SAME_PLATFORM_GAP = timedelta(minutes=3)
+# A slot stuck in PUBLISHING longer than this is assumed to have lost its worker and is
+# reconciled/retried by enqueue_due().
+STALE_PUBLISHING_AFTER = timedelta(minutes=10)
 
 
 @dataclass(frozen=True, slots=True)
@@ -173,10 +176,90 @@ class Publisher:
                 out.extend(Due(ws, sp_id, acct) for sp_id, acct in rows)
         return out
 
+    async def recover_stale(
+        self, now: datetime | None = None, *, stale_after: timedelta = STALE_PUBLISHING_AFTER
+    ) -> int:
+        """Recover ``scheduled_post`` rows left in ``publishing`` after a worker crash."""
+        now = now or datetime.now(UTC)
+        cutoff = now - stale_after
+        async with system_scan_transaction(self._sm) as s:
+            ws_ids = list(
+                (
+                    await s.execute(
+                        select(Workspace.id).where(
+                            Workspace.deleted_at.is_(None), Workspace.archived_at.is_(None)
+                        )
+                    )
+                ).scalars()
+            )
+        recovered = 0
+        for ws in ws_ids:
+            report_sets: list[uuid.UUID] = []
+            async with workspace_transaction(self._sm, WorkspaceContext(ws)) as s:
+                stale_ids = list(
+                    (
+                        await s.execute(
+                            select(ScheduledPost.id)
+                            .where(
+                                ScheduledPost.state == ScheduledState.PUBLISHING.value,
+                                ScheduledPost.updated_at <= cutoff,
+                            )
+                            .limit(200)
+                        )
+                    ).scalars()
+                )
+                for sp_id in stale_ids:
+                    sp = await s.get(ScheduledPost, sp_id, with_for_update=True)
+                    if sp is None or sp.state != ScheduledState.PUBLISHING.value:
+                        continue
+                    variant = await s.get(PostVariant, sp.post_variant_id)
+                    existing_pp = await s.scalar(
+                        select(PublishedPost).where(PublishedPost.scheduled_post_id == sp.id)
+                    )
+                    if existing_pp is not None:
+                        sp.state = ScheduledState.PUBLISHED.value
+                        sp.published_at = existing_pp.published_at
+                        sp.next_attempt_at = None
+                        sp.last_error = None
+                        sp.updated_at = now
+                        if variant is not None:
+                            variant.state = VariantState.PUBLISHED.value
+                        finished = await self._after_terminal(s, sp)
+                        if finished is not None:
+                            report_sets.append(finished)
+                    elif sp.attempt_count >= MAX_PUBLISH_ATTEMPTS:
+                        await self._dead_letter(
+                            s, sp, "Publishing timed out after maximum attempts.", now
+                        )
+                        sp.updated_at = now
+                        finished = await self._after_terminal(s, sp)
+                        if finished is not None:
+                            report_sets.append(finished)
+                    else:
+                        sp.state = ScheduledState.FAILED.value
+                        sp.last_error = (
+                            "Publishing worker did not complete; scheduling reconciliation retry."
+                        )
+                        sp.next_attempt_at = now
+                        sp.updated_at = now
+                        if variant is not None:
+                            variant.state = VariantState.SCHEDULED.value
+                    recovered += 1
+                    log.warning(
+                        "publish.stale_recovered",
+                        workspace_id=str(ws),
+                        scheduled_post_id=str(sp.id),
+                        new_state=sp.state,
+                    )
+            for post_set_id in report_sets:
+                await self._report(ws, post_set_id)
+        return recovered
+
     async def enqueue_due(self, now: datetime | None = None) -> int:
         """The minute dispatcher: one job per due post, serialised per account."""
         if self._deferrer is None:
             return 0
+        await self.recover_stale(now)
         n = 0
         for d in await self.due(now):
             if await self._deferrer.defer(
@@ -271,15 +354,37 @@ class Publisher:
                 prepared, {"outcome": "error", "error": exc.message, "status": exc.status}
             )
             return await self._fail(prepared, exc, now, permanent=not exc.retryable)
-        await self._capture(
-            prepared,
-            {
-                "outcome": "published",
-                "platform_post_id": result.platform_post_id,
-                "permalink": result.permalink,
-            },
-        )
-        return await self._succeed(prepared, result, datetime.now(UTC))
+        try:
+            await self._capture(
+                prepared,
+                {
+                    "outcome": "published",
+                    "platform_post_id": result.platform_post_id,
+                    "permalink": result.permalink,
+                },
+            )
+            return await self._succeed(prepared, result, datetime.now(UTC))
+        except Exception as exc:
+            log.exception(
+                "publish.unexpected_error",
+                workspace_id=str(workspace_id),
+                scheduled_post_id=str(scheduled_post_id),
+                after_platform_publish=result is not None,
+            )
+            try:
+                await self._fail(
+                    prepared,
+                    PublishError(f"Unexpected error ({type(exc).__name__}): {exc}"),
+                    now,
+                    permanent=False,
+                )
+            except Exception:
+                log.exception(
+                    "publish.fail_record_error",
+                    workspace_id=str(workspace_id),
+                    scheduled_post_id=str(scheduled_post_id),
+                )
+            raise
 
     async def _prepare(
         self, workspace_id: uuid.UUID, sp_id: uuid.UUID, now: datetime
@@ -376,6 +481,7 @@ class Publisher:
             sp.state = ScheduledState.PUBLISHING.value
             sp.attempt_count += 1
             sp.last_error = None
+            sp.updated_at = now
             variant.state = VariantState.PUBLISHING.value
             return _Prepared(
                 sp.id,
@@ -444,6 +550,9 @@ class Publisher:
         return out
 
     async def _succeed(self, p: _Prepared, result: PublishResult, now: datetime) -> str:
+        comment_body: str | None = None
+        pp_id: uuid.UUID
+        social_account_id: uuid.UUID
         async with workspace_transaction(self._sm, WorkspaceContext(p.workspace_id)) as s:
             sp = await s.get(ScheduledPost, p.sp_id, with_for_update=True)
             assert sp is not None
@@ -471,27 +580,15 @@ class Publisher:
                 next_comments_at=now + timedelta(minutes=5),  # P2-M6.2
             )
             s.add(pp)
+            pp_id = pp.id
+            social_account_id = sp.social_account_id
             comment_body = _first_comment(
                 version, capabilities_for(Platform(p.platform)).link_placement
             )
-            comment: PublishedComment | None = None
-            if comment_body:
-                digest = hashlib.sha256(comment_body.encode("utf-8")).digest()
-                comment = PublishedComment(
-                    id=uuid7(),
-                    workspace_id=p.workspace_id,
-                    published_post_id=pp.id,
-                    social_account_id=sp.social_account_id,
-                    body=comment_body,
-                    content_hash=digest,
-                    state="queued",
-                    idempotency_key=f"comment:{pp.id}:{digest.hex()}",
-                    next_attempt_at=now,
-                )
-                s.add(comment)
             sp.state = ScheduledState.PUBLISHED.value
             sp.published_at = now
             sp.next_attempt_at = None
+            sp.updated_at = now
             variant.state = VariantState.PUBLISHED.value
             await s.flush()
             await record(
@@ -526,15 +623,51 @@ class Publisher:
             finished = await self._after_terminal(s, sp)
         if finished:
             await self._report(p.workspace_id, finished)
-        if comment is not None and self._deferrer is not None:
-            await self._deferrer.defer(
-                COMMENT_TASK,
-                queue="publish",
-                lock=f"account:{p.account_id}",
-                queueing_lock=f"comment:{comment.id}",
-                workspace_id=str(p.workspace_id),
-                published_comment_id=str(comment.id),
-            )
+        if comment_body:
+            # Persist the first comment in its own transaction after PublishedPost commits so
+            # PostgreSQL triggers always see the parent row and a comment persistence error
+            # can never roll back an already-published post.
+            comment: PublishedComment | None = None
+            try:
+                async with workspace_transaction(self._sm, WorkspaceContext(p.workspace_id)) as s:
+                    digest = hashlib.sha256(comment_body.encode("utf-8")).digest()
+                    comment = PublishedComment(
+                        id=uuid7(),
+                        workspace_id=p.workspace_id,
+                        published_post_id=pp_id,
+                        social_account_id=social_account_id,
+                        body=comment_body,
+                        content_hash=digest,
+                        state="queued",
+                        idempotency_key=f"comment:{pp_id}:{digest.hex()}",
+                        next_attempt_at=now,
+                    )
+                    s.add(comment)
+                    await s.flush()
+            except Exception:
+                log.exception(
+                    "publish.first_comment_enqueue_failed",
+                    workspace_id=str(p.workspace_id),
+                    published_post_id=str(pp_id),
+                )
+                comment = None
+            if comment is not None and self._deferrer is not None:
+                try:
+                    await self._deferrer.defer(
+                        COMMENT_TASK,
+                        queue="publish",
+                        lock=f"account:{p.account_id}",
+                        queueing_lock=f"comment:{comment.id}",
+                        workspace_id=str(p.workspace_id),
+                        published_comment_id=str(comment.id),
+                    )
+                except Exception as exc:
+                    log.warning(
+                        "publish.first_comment_defer_failed",
+                        workspace_id=str(p.workspace_id),
+                        published_comment_id=str(comment.id),
+                        error_type=type(exc).__name__,
+                    )
         return "published"
 
     async def publish_comment(
