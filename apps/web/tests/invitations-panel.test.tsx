@@ -7,7 +7,7 @@ const router = { replace: vi.fn(), refresh: vi.fn(), push: vi.fn() };
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 const sdk = { createInvitation: vi.fn(), revokeInvitation: vi.fn() };
-vi.mock("@mera/sdk", () => ({ ...sdk, createMeraClient: () => ({}) }));
+vi.mock("@sparlby/sdk", () => ({ ...sdk, createSparlbyClient: () => ({}) }));
 
 const { InvitationsPanel } = await import("@/components/team/invitations-panel");
 

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { AccountOut, GroupOut } from "@mera/sdk";
+import type { AccountOut, GroupOut } from "@sparlby/sdk";
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
@@ -18,8 +18,8 @@ const sdk = {
   accountCapabilities: vi.fn(),
   completeConnect: vi.fn(),
 };
-vi.mock("@mera/sdk", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@mera/sdk")>()),
+vi.mock("@sparlby/sdk", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@sparlby/sdk")>()),
   updateGroup: (...a: unknown[]) => sdk.updateGroup(...a),
   updateGroupMember: (...a: unknown[]) => sdk.updateGroupMember(...a),
   groupSettings: (...a: unknown[]) => sdk.groupSettings(...a),

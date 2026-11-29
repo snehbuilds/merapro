@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it, vi } from "vitest";
-import { readStepUpFragment, stepUpHref } from "@/components/mera/step-up";
+import { readStepUpFragment, stepUpHref } from "@/components/sparlby/step-up";
 import { parseThreshold } from "@/lib/autopilot";
 import { formatAbRate, OUTCOME_COPY } from "@/lib/experiments";
 import { bandLabel, formatRate, formatRatio, separatesCopy } from "@/lib/insights";

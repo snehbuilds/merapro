@@ -23,7 +23,7 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql as pg
 
-from mera.infrastructure.db.rls import enable_rls
+from sparlby.infrastructure.db.rls import enable_rls
 
 revision: str = "0020"
 down_revision: str | None = "0019"
@@ -67,7 +67,7 @@ def upgrade() -> None:
     enable_rls("mcp_oauth_code")
     op.execute(
         "CREATE POLICY mcp_code_lookup ON mcp_oauth_code FOR SELECT "
-        f"USING (code_hash = {_setting('mera.mcp_code_hash')})"
+        f"USING (code_hash = {_setting('sparlby.mcp_code_hash')})"
     )
 
     op.create_table(
@@ -91,8 +91,8 @@ def upgrade() -> None:
     enable_rls("mcp_grant")
     op.execute(
         "CREATE POLICY mcp_token_lookup ON mcp_grant FOR SELECT "
-        f"USING (token_hash = {_setting('mera.mcp_token_hash')} "
-        f"OR refresh_hash = {_setting('mera.mcp_refresh_hash')})"
+        f"USING (token_hash = {_setting('sparlby.mcp_token_hash')} "
+        f"OR refresh_hash = {_setting('sparlby.mcp_refresh_hash')})"
     )
 
     op.create_table(

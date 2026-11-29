@@ -13,7 +13,7 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql as pg
 
-from mera.infrastructure.db.rls import enable_rls
+from sparlby.infrastructure.db.rls import enable_rls
 
 revision: str = "0006"
 down_revision: str | None = "0005"
@@ -211,11 +211,11 @@ def upgrade() -> None:
     enable_rls("account_connect_flow")
     op.execute(
         "CREATE POLICY connect_flow_lookup ON account_connect_flow FOR SELECT "
-        "USING (state_hash = NULLIF(current_setting('mera.connect_state_hash', true), ''))"
+        "USING (state_hash = NULLIF(current_setting('sparlby.connect_state_hash', true), ''))"
     )
     op.execute(
         "CREATE POLICY connect_code_lookup ON account_connect_flow FOR SELECT "
-        "USING (connect_code_hash = NULLIF(current_setting('mera.connect_code_hash', true), ''))"
+        "USING (connect_code_hash = NULLIF(current_setting('sparlby.connect_code_hash', true), ''))"
     )
 
     op.create_table(
@@ -248,7 +248,7 @@ def upgrade() -> None:
     # job then opens a normal workspace_transaction per workspace.
     op.execute(
         "CREATE POLICY workspace_system_scan ON workspace FOR SELECT "
-        "USING (current_setting('mera.system_scan', true) = 'on')"
+        "USING (current_setting('sparlby.system_scan', true) = 'on')"
     )
 
 

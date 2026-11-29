@@ -1,6 +1,6 @@
 "use client";
 
-import { deletePolicy, putPolicy, type PolicyOut } from "@mera/sdk";
+import { deletePolicy, putPolicy, type PolicyOut } from "@sparlby/sdk";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";

@@ -13,11 +13,11 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
-from mera.domain.context import WorkspaceContext
-from mera.domain.value_objects import Role, uuid7
-from mera.infrastructure.db.models import User, Workspace, WorkspaceMember
-from mera.infrastructure.db.repositories.members import WorkspaceMemberRepository
-from mera.infrastructure.db.session import (
+from sparlby.domain.context import WorkspaceContext
+from sparlby.domain.value_objects import Role, uuid7
+from sparlby.infrastructure.db.models import User, Workspace, WorkspaceMember
+from sparlby.infrastructure.db.repositories.members import WorkspaceMemberRepository
+from sparlby.infrastructure.db.session import (
     UnsafeDatabaseRole,
     assert_rls_bound,
     global_transaction,
@@ -91,11 +91,11 @@ async def test_tenant_setting_does_not_leak_past_the_transaction(
     async with app_sessionmaker() as s:
         async with s.begin():
             await s.execute(
-                text("SELECT set_config('mera.workspace_id', :v, true)"), {"v": str(ws)}
+                text("SELECT set_config('sparlby.workspace_id', :v, true)"), {"v": str(ws)}
             )
         async with s.begin():
             value = (
-                await s.execute(text("SELECT current_setting('mera.workspace_id', true)"))
+                await s.execute(text("SELECT current_setting('sparlby.workspace_id', true)"))
             ).scalar()
     assert value in (None, "")
 

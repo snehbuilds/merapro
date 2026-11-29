@@ -17,11 +17,11 @@ import pytest
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from mera.application.security_alerts import SecurityAlerts
-from mera.application.services.privacy_service import PrivacyService
-from mera.infrastructure.db.models import OAuthFlow, User
-from mera.infrastructure.db.session import global_transaction
-from mera.infrastructure.notify.capture import CapturingNotifier
+from sparlby.application.security_alerts import SecurityAlerts
+from sparlby.application.services.privacy_service import PrivacyService
+from sparlby.infrastructure.db.models import OAuthFlow, User
+from sparlby.infrastructure.db.session import global_transaction
+from sparlby.infrastructure.notify.capture import CapturingNotifier
 from tests.integration.test_accounts_m3 import _app, _connect, _setup
 from tests.integration.test_drafting_m5 import CapturingDeferrer, deferrer  # noqa: F401
 from tests.integration.test_identity_m2 import PASSWORD, _h, _me, _register_login

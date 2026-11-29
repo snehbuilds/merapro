@@ -255,8 +255,8 @@ async def test_concurrent_guesses_cannot_exceed_the_login_budget(
 async def test_invented_keys_do_not_get_fresh_buckets(
     postgres_urls: tuple[str, str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from mera.api.middleware import rate_limit
-    from mera.infrastructure.db.rate_limit import Limit
+    from sparlby.api.middleware import rate_limit
+    from sparlby.infrastructure.db.rate_limit import Limit
 
     # Shrink the per-IP read ceiling so the test does not race its own refill.
     monkeypatch.setitem(rate_limit.IP_CEILING, "read", Limit(capacity=5, per_seconds=3600))
@@ -272,7 +272,7 @@ async def test_invented_keys_do_not_get_fresh_buckets(
 async def test_purge_removes_expired_operational_rows(
     postgres_urls: tuple[str, str], owner_engine: AsyncEngine
 ) -> None:
-    from mera.workers.tasks.system import purge
+    from sparlby.workers.tasks.system import purge
 
     async with owner_engine.begin() as conn:
         await conn.execute(

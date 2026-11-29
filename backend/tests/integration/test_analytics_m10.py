@@ -12,12 +12,12 @@ import pytest
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from mera.application.analytics.sync import MetricsSync, next_sync
-from mera.domain.context import WorkspaceContext
-from mera.domain.ports.platform_adapter import AuthExpired, MetricReading, RateLimited
-from mera.infrastructure.db.models import MetricSnapshot, Notification, PublishedPost, SocialAccount
-from mera.infrastructure.db.session import workspace_transaction
-from mera.infrastructure.platforms.adapters.fake import FakePlatformAdapter
+from sparlby.application.analytics.sync import MetricsSync, next_sync
+from sparlby.domain.context import WorkspaceContext
+from sparlby.domain.ports.platform_adapter import AuthExpired, MetricReading, RateLimited
+from sparlby.infrastructure.db.models import MetricSnapshot, Notification, PublishedPost, SocialAccount
+from sparlby.infrastructure.db.session import workspace_transaction
+from sparlby.infrastructure.platforms.adapters.fake import FakePlatformAdapter
 from tests.integration.test_accounts_m3 import _app, _setup
 from tests.integration.test_approvals_m6 import _decide, _submit
 from tests.integration.test_drafting_m5 import CapturingDeferrer, deferrer  # noqa: F401

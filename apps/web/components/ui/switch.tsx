@@ -4,7 +4,7 @@ import { useState, type ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 /*
- * mera.css .switch: a square-cornered track, role="switch" + aria-checked.
+ * sparlby.css .switch: a square-cornered track, role="switch" + aria-checked.
  * Controlled (checked + onCheckedChange) or uncontrolled (defaultChecked).
  * Name it with aria-label, or aria-labelledby / a <label htmlFor>.
  */

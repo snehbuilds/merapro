@@ -1,6 +1,6 @@
 "use client";
 
-import { verifyEmail } from "@mera/sdk";
+import { verifyEmail } from "@sparlby/sdk";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";

@@ -1,11 +1,11 @@
 "use client";
 
-import { useSecondFactor } from "@/components/mera/second-factor";
-import { cancelApprovalRequest, decide, type ApprovalRequestOut } from "@mera/sdk";
+import { useSecondFactor } from "@/components/sparlby/second-factor";
+import { cancelApprovalRequest, decide, type ApprovalRequestOut } from "@sparlby/sdk";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
-import { AccountChip } from "@/components/mera/account-chip";
+import { AccountChip } from "@/components/sparlby/account-chip";
 import { Topbar } from "@/components/shell/topbar";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";

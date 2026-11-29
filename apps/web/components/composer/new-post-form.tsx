@@ -1,12 +1,12 @@
 "use client";
 
-import { createPostSet, type AccountOut, type GroupOut, type TemplateOut } from "@mera/sdk";
+import { createPostSet, type AccountOut, type GroupOut, type TemplateOut } from "@sparlby/sdk";
 import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
 import { isWebUrl } from "@/components/discovery/trending-card";
 import { Icon } from "@/components/icons";
-import { AccountStack } from "@/components/mera/account-chip";
-import { GroupDot } from "@/components/mera/group-dot";
+import { AccountStack } from "@/components/sparlby/account-chip";
+import { GroupDot } from "@/components/sparlby/group-dot";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";

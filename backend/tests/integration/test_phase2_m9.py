@@ -21,12 +21,12 @@ import pytest
 from fastapi import FastAPI, Form, Request
 from sqlalchemy import update
 
-from mera.application.channels.bot import BotRuntime
-from mera.application.services.mcp_registry_service import McpRegistryService
-from mera.domain.context import WorkspaceContext
-from mera.infrastructure.channels.fake import FakeChannel
-from mera.infrastructure.db.models import McpToolCall
-from mera.infrastructure.db.session import workspace_transaction
+from sparlby.application.channels.bot import BotRuntime
+from sparlby.application.services.mcp_registry_service import McpRegistryService
+from sparlby.domain.context import WorkspaceContext
+from sparlby.infrastructure.channels.fake import FakeChannel
+from sparlby.infrastructure.db.models import McpToolCall
+from sparlby.infrastructure.db.session import workspace_transaction
 from tests.integration.test_accounts_m3 import _app, _setup
 from tests.integration.test_drafting_m5 import CapturingDeferrer
 from tests.integration.test_identity_m2 import PASSWORD, _h
@@ -496,7 +496,7 @@ async def test_import_legacy_era_and_oauth(api: httpx.AsyncClient, reg: Any) -> 
     assert meta["token_endpoint_auth_method"] == "none"
 
     # P3-M7.4: a token with under ten minutes left is refreshed ahead of expiry.
-    from mera.infrastructure.db.models import McpServer
+    from sparlby.infrastructure.db.models import McpServer
 
     async with workspace_transaction(_sm(api), WorkspaceContext(uuid.UUID(ws))) as tx:
         row = await tx.get(McpServer, uuid.UUID(srv["id"]), with_for_update=True)
@@ -513,8 +513,8 @@ async def test_import_legacy_era_and_oauth(api: httpx.AsyncClient, reg: Any) -> 
 
 
 async def test_mcp_image_tool_as_media_provider(api: httpx.AsyncClient, reg: Any) -> None:
-    from mera.domain.ports.media_generator import GenerationError, GenerationRequest
-    from mera.infrastructure.media.generators import FakeMediaGenerator, McpMediaGenerator
+    from sparlby.domain.ports.media_generator import GenerationError, GenerationRequest
+    from sparlby.infrastructure.media.generators import FakeMediaGenerator, McpMediaGenerator
 
     svc, _seen, _sink = reg
     s, ws = await _setup(api, "mcpmedia")

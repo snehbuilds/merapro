@@ -16,7 +16,7 @@ const itemClass =
   "grid cursor-pointer gap-px rounded-md px-2 py-2 outline-none data-[selected=true]:bg-surface-active";
 
 /*
- * mera.js buildPalette, rebuilt on Radix Dialog (focus trap, Esc, focus return,
+ * sparlby.js buildPalette, rebuilt on Radix Dialog (focus trap, Esc, focus return,
  * aria-modal) + cmdk (filtering, listbox semantics, arrow keys).
  * Screens first, then actions (docs/12 F1.8). "Approve next" and "Stop
  * automation" land with their features (M3 / M6.12).

@@ -12,8 +12,8 @@ from zoneinfo import ZoneInfo
 import httpx
 import pytest
 
-from mera.application.digests import Digests
-from mera.application.services.webhook_service import WebhookService
+from sparlby.application.digests import Digests
+from sparlby.application.services.webhook_service import WebhookService
 from tests.integration.test_accounts_m3 import _app, _setup
 from tests.integration.test_approvals_m6 import _submit
 from tests.integration.test_drafting_m5 import CapturingDeferrer, deferrer  # noqa: F401
@@ -114,7 +114,7 @@ async def test_webhooks_are_signed_retried_and_switched_off(
         ping = await api.post(f"/api/v1/workspaces/{ws}/webhooks/{hook['id']}/test", headers=_h(s))
         assert ping.json()["state"] == "failed"
         assert ping.json()["last_status"] == 500
-        from mera.application.services import webhook_service as wh
+        from sparlby.application.services import webhook_service as wh
 
         for _ in range(wh.DISABLE_AFTER):
             await api.post(f"/api/v1/workspaces/{ws}/webhooks/{hook['id']}/test", headers=_h(s))

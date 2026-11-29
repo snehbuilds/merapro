@@ -31,7 +31,7 @@ function useIsMac() {
   );
 }
 
-/* mera.js renderTopbar + mera.css .topbar */
+/* sparlby.js renderTopbar + sparlby.css .topbar */
 export function Topbar({ title, sub, action, actionNode }: TopbarProps) {
   const { workspace, railOpen, setRailOpen, setPaletteOpen } = useShell();
   const isMac = useIsMac();

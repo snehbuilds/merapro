@@ -1,7 +1,7 @@
 [project]
-name = "mera"
+name = "sparlby"
 version = "0.1.0"
-description = "Mera: AI-assisted multi-account social publishing with hash-bound approvals."
+description = "Sparlby: AI-assisted multi-account social publishing with hash-bound approvals."
 requires-python = ">=3.11,<3.12"
 dependencies = [
   "fastapi>=0.115",
@@ -52,7 +52,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/mera"]
+packages = ["src/sparlby"]
 
 [tool.ruff]
 line-length = 100

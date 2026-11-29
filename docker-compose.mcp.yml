@@ -6,17 +6,17 @@ x-backend-env: &backend-env
     - path: .env
       required: false
   environment: &backend-environment
-    MERA_ENV: ${MERA_ENV:?set MERA_ENV to staging or production}
-    MERA_MASTER_KEY: ${MERA_MASTER_KEY}
-    MERA_SECRET_KEY: ${MERA_SECRET_KEY}
-    MERA_PUBLIC_URL: ${MERA_PUBLIC_URL:-https://drtea.cloud}
-    MERA_API_URL: ${MERA_API_URL:-http://api:8000}
-    MERA_PUBLIC_API_URL: ${MERA_PUBLIC_API_URL:-https://drtea.cloud/api/v1}
+    MERA_ENV: ${SPARLBY_ENV:-${MERA_ENV:?set SPARLBY_ENV or MERA_ENV to staging or production}}
+    MERA_MASTER_KEY: ${SPARLBY_MASTER_KEY:-${MERA_MASTER_KEY}}
+    MERA_SECRET_KEY: ${SPARLBY_SECRET_KEY:-${MERA_SECRET_KEY}}
+    MERA_PUBLIC_URL: ${SPARLBY_PUBLIC_URL:-${MERA_PUBLIC_URL:-https://sparlby.com}}
+    MERA_API_URL: ${SPARLBY_API_URL:-${MERA_API_URL:-http://api:8000}}
+    MERA_PUBLIC_API_URL: ${SPARLBY_PUBLIC_API_URL:-${MERA_PUBLIC_API_URL:-https://sparlby.com/api/v1}}
     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-    MERA_APP_DB_PASSWORD: ${MERA_APP_DB_PASSWORD}
-    DATABASE_URL: postgresql+asyncpg://mera_app:${MERA_APP_DB_PASSWORD}@mera-db:5432/mera
+    MERA_APP_DB_PASSWORD: ${SPARLBY_APP_DB_PASSWORD:-${MERA_APP_DB_PASSWORD}}
+    DATABASE_URL: postgresql+asyncpg://mera_app:${SPARLBY_APP_DB_PASSWORD:-${MERA_APP_DB_PASSWORD}}@mera-db:5432/mera
     DATABASE_MIGRATION_URL: postgresql+asyncpg://mera:${POSTGRES_PASSWORD}@mera-db:5432/mera
-    WEB_PROXY_SECRET: ${MERA_WEB_PROXY_SECRET:-}
+    WEB_PROXY_SECRET: ${SPARLBY_WEB_PROXY_SECRET:-${MERA_WEB_PROXY_SECRET:-}}
     SANDBOX_LLM: ${SANDBOX_LLM:-false}
     MEDIA_ROOT: /var/lib/mera/media
     FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
@@ -45,7 +45,7 @@ services:
     runtime: ${MCP_SANDBOX_RUNTIME:-runc}
     expose: ["8010"]
     environment:
-      MERA_ENV: ${MERA_ENV:?set MERA_ENV to staging or production}
+      MERA_ENV: ${SPARLBY_ENV:-${MERA_ENV:?set SPARLBY_ENV or MERA_ENV to staging or production}}
       MCP_SANDBOX_TOKEN: ${MCP_SANDBOX_TOKEN:?set MCP_SANDBOX_TOKEN}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       LOG_FORMAT: ${LOG_FORMAT:-json}
@@ -63,7 +63,7 @@ services:
     security_opt: ["no-new-privileges:true"]
     expose: ["3128", "3129"]
     environment:
-      MERA_ENV: ${MERA_ENV:?set MERA_ENV to staging or production}
+      MERA_ENV: ${SPARLBY_ENV:-${MERA_ENV:?set SPARLBY_ENV or MERA_ENV to staging or production}}
       MCP_EGRESS_ADMIN_TOKEN: ${MCP_EGRESS_ADMIN_TOKEN:?set MCP_EGRESS_ADMIN_TOKEN}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       LOG_FORMAT: ${LOG_FORMAT:-json}

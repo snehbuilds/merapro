@@ -1,11 +1,11 @@
 "use client";
 
-import { timeseries } from "@mera/sdk";
+import { timeseries } from "@sparlby/sdk";
 import Link from "next/link";
 import { useState } from "react";
 import { InsightsPanels } from "@/components/analytics/insights-panel";
-import { BarChart } from "@/components/mera/bar-chart";
-import { GroupDot } from "@/components/mera/group-dot";
+import { BarChart } from "@/components/sparlby/bar-chart";
+import { GroupDot } from "@/components/sparlby/group-dot";
 import { Topbar } from "@/components/shell/topbar";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";

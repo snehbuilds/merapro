@@ -9,12 +9,12 @@ from types import SimpleNamespace
 
 import httpx
 
-from mera.application.agents.engagement import EngagementBrief, EngagementTriage, clean_reply
-from mera.application.engagement.sendable import reply_hash
-from mera.application.services.inbox_service import next_poll, rule_matches
-from mera.domain.ports.engagement import CommentRef, PostRef
-from mera.infrastructure.platforms.adapters.http import PlatformHTTP
-from mera.infrastructure.platforms.engagement import (
+from sparlby.application.agents.engagement import EngagementBrief, EngagementTriage, clean_reply
+from sparlby.application.engagement.sendable import reply_hash
+from sparlby.application.services.inbox_service import next_poll, rule_matches
+from sparlby.domain.ports.engagement import CommentRef, PostRef
+from sparlby.infrastructure.platforms.adapters.http import PlatformHTTP
+from sparlby.infrastructure.platforms.engagement import (
     BlueskyEngagement,
     FacebookEngagement,
     MastodonEngagement,

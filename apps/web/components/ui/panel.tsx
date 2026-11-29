@@ -2,7 +2,7 @@ import type { ComponentProps, ElementType, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /*
- * mera.css .panel: a sheet laid on the paper.
+ * sparlby.css .panel: a sheet laid on the paper.
  * tone="danger" is the settings/automation "Danger zone": a danger-tinted
  * border (34% mix, as in the mockups) and a danger-ink title. The fill stays
  * raised paper so the content inside still reads as ordinary controls.

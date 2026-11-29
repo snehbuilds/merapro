@@ -1,6 +1,6 @@
 "use client";
 
-import { authorize } from "@mera/sdk";
+import { authorize } from "@sparlby/sdk";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label, Select } from "@/components/ui/field";

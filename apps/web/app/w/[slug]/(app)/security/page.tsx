@@ -1,4 +1,4 @@
-import { securityStatus } from "@mera/sdk";
+import { securityStatus } from "@sparlby/sdk";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SecurityScreen } from "@/components/security/security-screen";

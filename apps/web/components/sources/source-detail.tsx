@@ -1,8 +1,8 @@
 "use client";
 
-import { setSourceGroups, sourceHealth, updateSource, type SourcePatch } from "@mera/sdk";
+import { setSourceGroups, sourceHealth, updateSource, type SourcePatch } from "@sparlby/sdk";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { GroupDot } from "@/components/mera/group-dot";
+import { GroupDot } from "@/components/sparlby/group-dot";
 import { Button } from "@/components/ui/button";
 import { DescriptionList, type DescriptionItem } from "@/components/ui/description-list";
 import { Field, Input, Select } from "@/components/ui/field";

@@ -2,7 +2,7 @@ import type { SVGProps } from "react";
 import { cn } from "@/lib/utils";
 import { UI_ICON_PATHS, type IconName } from "./paths";
 
-/** Sizes from mera.css: .icon--sm 14, .icon 16, .icon--lg 20, .icon--xl 26 (stroke 1.25). */
+/** Sizes from sparlby.css: .icon--sm 14, .icon 16, .icon--lg 20, .icon--xl 26 (stroke 1.25). */
 const SIZE = {
   sm: "size-3.5",
   md: "size-4",

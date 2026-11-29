@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 /*
- * mera.css .btngroup: buttons share borders; only the outer corners are round.
+ * sparlby.css .btngroup: buttons share borders; only the outer corners are round.
  * role="group" + an aria-label names the set for assistive tech.
  */
 export function ButtonGroup({ className, ...props }: ComponentProps<"div">) {

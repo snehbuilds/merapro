@@ -12,11 +12,11 @@ import pytest
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from mera.application.services.security_service import SecurityService
-from mera.domain.context import WorkspaceContext
-from mera.infrastructure.crypto import totp
-from mera.infrastructure.db.models import ApprovalRequest, ScheduledPost, User
-from mera.infrastructure.db.session import global_transaction, workspace_transaction
+from sparlby.application.services.security_service import SecurityService
+from sparlby.domain.context import WorkspaceContext
+from sparlby.infrastructure.crypto import totp
+from sparlby.infrastructure.db.models import ApprovalRequest, ScheduledPost, User
+from sparlby.infrastructure.db.session import global_transaction, workspace_transaction
 from tests.integration.conftest import make_api
 from tests.integration.test_accounts_m3 import _app, _connect, _setup
 from tests.integration.test_approvals_m6 import _by, _decide, _submit

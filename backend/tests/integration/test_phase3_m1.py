@@ -18,8 +18,8 @@ import pytest
 from sqlalchemy import Table, insert, select
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
-from mera.application.analytics.hashtag_stats import HashtagStats
-from mera.infrastructure.db.models import (
+from sparlby.application.analytics.hashtag_stats import HashtagStats
+from sparlby.infrastructure.db.models import (
     MetricSnapshot,
     PostVersion,
     PublishedPost,
@@ -163,10 +163,10 @@ async def test_weekly_insights_cite_evidence_and_move_weights_reversibly(
     the week's findings."""
     import hashlib
 
-    from mera.application.analytics.insights import InsightRun
-    from mera.domain.context import WorkspaceContext
-    from mera.infrastructure.db.models import ContentItem, PostSet, Source
-    from mera.infrastructure.db.session import workspace_transaction
+    from sparlby.application.analytics.insights import InsightRun
+    from sparlby.domain.context import WorkspaceContext
+    from sparlby.infrastructure.db.models import ContentItem, PostSet, Source
+    from sparlby.infrastructure.db.session import workspace_transaction
 
     s, ws = await _setup(api, "insights")
     _ps, acc = await _published_set(api, s, ws, deferrer)

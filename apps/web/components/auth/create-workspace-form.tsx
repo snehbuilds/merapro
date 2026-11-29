@@ -1,6 +1,6 @@
 "use client";
 
-import { createWorkspace } from "@mera/sdk";
+import { createWorkspace } from "@sparlby/sdk";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";

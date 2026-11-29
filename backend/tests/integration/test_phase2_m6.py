@@ -18,11 +18,11 @@ import pytest
 from sqlalchemy import select, text, update
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from mera.application.services.inbox_service import InboxService
-from mera.domain.context import WorkspaceContext
-from mera.infrastructure.db.models import Comment, PublishedPost, Reply
-from mera.infrastructure.db.session import workspace_transaction
-from mera.infrastructure.platforms.engagement import FakeEngagement
+from sparlby.application.services.inbox_service import InboxService
+from sparlby.domain.context import WorkspaceContext
+from sparlby.infrastructure.db.models import Comment, PublishedPost, Reply
+from sparlby.infrastructure.db.session import workspace_transaction
+from sparlby.infrastructure.platforms.engagement import FakeEngagement
 from tests.integration.test_accounts_m3 import _app, _setup
 from tests.integration.test_drafting_m5 import CapturingDeferrer, deferrer  # noqa: F401
 from tests.integration.test_identity_m2 import PASSWORD, _add_member, _h, _me, _register_login
@@ -336,8 +336,8 @@ async def test_reply_card_in_the_bot(
     deferrer: CapturingDeferrer,
     quiet: CapturingDeferrer,
 ) -> None:
-    from mera.application.channels.bot import BotRuntime
-    from mera.infrastructure.channels.fake import FakeChannel
+    from sparlby.application.channels.bot import BotRuntime
+    from sparlby.infrastructure.channels.fake import FakeChannel
     from tests.integration.test_telegram_m7 import _pair, _tap
 
     s, ws = await _setup(api, "replycard")

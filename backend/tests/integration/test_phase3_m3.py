@@ -10,15 +10,15 @@ import pytest
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from mera.application import autopilot
-from mera.application.approvals.publishable import NotPublishable, assert_publishable
-from mera.domain.context import WorkspaceContext
-from mera.infrastructure.db.models import (
+from sparlby.application import autopilot
+from sparlby.application.approvals.publishable import NotPublishable, assert_publishable
+from sparlby.domain.context import WorkspaceContext
+from sparlby.infrastructure.db.models import (
     ApprovalDecision,
     AutopilotAuthorization,
     ScheduledPost,
 )
-from mera.infrastructure.db.session import workspace_transaction
+from sparlby.infrastructure.db.session import workspace_transaction
 from tests.integration.test_accounts_m3 import _setup
 from tests.integration.test_approvals_m6 import _submit
 from tests.integration.test_drafting_m5 import CapturingDeferrer, deferrer  # noqa: F401

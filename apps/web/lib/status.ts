@@ -7,7 +7,7 @@
  * social_account.status (plus its health check, via describeAccountHealth)
  * and source.status.
  * Every value maps to a label, a tone and a dot shape, so status is never
- * carried by colour alone (mera.css .status).
+ * carried by colour alone (sparlby.css .status).
  *
  * Tone rules:
  *   ok       done and good (approved, published)

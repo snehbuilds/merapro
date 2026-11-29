@@ -13,12 +13,12 @@ import pytest
 from sqlalchemy import select, text, update
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from mera.application.channels.bot import BotRuntime, short
-from mera.bots.main import create_bots_app
-from mera.domain.context import WorkspaceContext
-from mera.infrastructure.channels.fake import FakeChannel
-from mera.infrastructure.db.models import ApprovalRequest, AuditLog
-from mera.infrastructure.db.session import workspace_transaction
+from sparlby.application.channels.bot import BotRuntime, short
+from sparlby.bots.main import create_bots_app
+from sparlby.domain.context import WorkspaceContext
+from sparlby.infrastructure.channels.fake import FakeChannel
+from sparlby.infrastructure.db.models import ApprovalRequest, AuditLog
+from sparlby.infrastructure.db.session import workspace_transaction
 from tests.integration.test_accounts_m3 import _app, _connect, _setup
 from tests.integration.test_approvals_m6 import _ar, _by, _decide, _submit
 from tests.integration.test_drafting_m5 import (
@@ -259,7 +259,7 @@ async def test_expiry_removes_buttons_and_reports_per_account(
             .where(ApprovalRequest.id == uuid.UUID(req["id"]))
             .values(expires_at=datetime.now(UTC) - timedelta(seconds=1))
         )
-    from mera.application.approvals.sweeper import sweep
+    from sparlby.application.approvals.sweeper import sweep
 
     sink = CapturingDeferrer()
     await sweep(_sm(api), sink)
@@ -440,7 +440,7 @@ async def test_publish_report_names_the_failing_account(
 
 
 async def test_webhook_secret_and_queueing() -> None:
-    from mera.config import get_settings
+    from sparlby.config import get_settings
 
     sink = CapturingDeferrer()
     settings = get_settings().model_copy(
@@ -468,7 +468,7 @@ async def test_webhook_secret_and_queueing() -> None:
 
 
 def test_short_ids_round_trip() -> None:
-    from mera.application.channels.bot import code_hash, new_code, normalize_code, unshort
+    from sparlby.application.channels.bot import code_hash, new_code, normalize_code, unshort
 
     u = uuid.uuid4()
     assert unshort(short(u)) == u

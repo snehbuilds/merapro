@@ -20,7 +20,7 @@ describe("navigation model", () => {
     expect(visibleNav(on).flatMap((g) => g.items.map((s) => s.id))).toContain("mcp");
   });
 
-  it("keeps the mera.js rail group order", () => {
+  it("keeps the sparlby.js rail group order", () => {
     expect(visibleNav().map((g) => g.label)).toEqual(["Work", "Content", "Accounts", "System"]);
   });
 

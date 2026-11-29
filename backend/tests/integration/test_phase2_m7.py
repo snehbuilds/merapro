@@ -11,11 +11,11 @@ import httpx
 import pytest
 from sqlalchemy import func, select
 
-from mera.application.services.orchestration_service import OrchestrationService
-from mera.domain.context import WorkspaceContext
-from mera.infrastructure.db.models import AgentRun, MediaJob
-from mera.infrastructure.db.session import workspace_transaction
-from mera.infrastructure.media.generators import FakeMediaGenerator
+from sparlby.application.services.orchestration_service import OrchestrationService
+from sparlby.domain.context import WorkspaceContext
+from sparlby.infrastructure.db.models import AgentRun, MediaJob
+from sparlby.infrastructure.db.session import workspace_transaction
+from sparlby.infrastructure.media.generators import FakeMediaGenerator
 from tests.integration.test_accounts_m3 import _app, _connect, _setup
 from tests.integration.test_drafting_m5 import CapturingDeferrer, _group, _sets, deferrer  # noqa: F401
 from tests.integration.test_identity_m2 import _h

@@ -10,7 +10,7 @@ import "./globals.css";
  * Fonts latin subsets, SIL OFL 1.1). next/font/local bundles them into the app:
  * no request to Google at build time or at runtime, so builds work offline and
  * behind a TLS-intercepting proxy (P2-M0.5), and the product stays self-hosted
- * (docs/12 F1.4). Weights match the mera.css @import.
+ * (docs/12 F1.4). Weights match the sparlby.css @import.
  */
 const cabinetGrotesk = localFont({
   src: [{ path: "./fonts/CabinetGrotesk-Variable.woff2", weight: "100 900", style: "normal" }],

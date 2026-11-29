@@ -16,13 +16,19 @@ export const CLIENT_HEADER_VALUE = "web";
 /** Headers every browser-side API call sends. */
 export const BROWSER_CLIENT_HEADERS: Readonly<Record<string, string>> = { "X-Mera-Client": CLIENT_HEADER_VALUE };
 
-/** Browser-side base URL of the BFF proxy (app/api/mera/[...path]). */
-export const PROXY_BASE = "/api/mera";
+/** Browser-side base URL of the BFF proxy (app/api/sparlby/[...path]). */
+export const PROXY_BASE = "/api/sparlby";
 
 /** Server-side base URL of the API. Compose sets MERA_API_URL=http://api:8000. */
 export function apiBaseUrl(): string {
-  const fallback = process.env.NODE_ENV === "production" ? "https://api.drtea.cloud" : "http://localhost:8000";
-  return (process.env.MERA_API_URL ?? process.env.MERA_PUBLIC_API_URL ?? fallback).replace(/\/+$/, "");
+  const fallback = process.env.NODE_ENV === "production" ? "https://api.sparlby.com" : "http://localhost:8000";
+  return (
+    process.env.SPARLBY_API_URL ??
+    process.env.MERA_API_URL ??
+    process.env.SPARLBY_PUBLIC_API_URL ??
+    process.env.MERA_PUBLIC_API_URL ??
+    fallback
+  ).replace(/\/+$/, "");
 }
 
 export function isProduction(): boolean {

@@ -8,7 +8,7 @@ import {
   type LevelSettings,
   type WorkspacePatch,
   type WorkspaceType,
-} from "@mera/sdk";
+} from "@sparlby/sdk";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";

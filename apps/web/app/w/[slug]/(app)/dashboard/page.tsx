@@ -6,7 +6,7 @@ import {
   timeseries,
   topPosts,
   trending,
-} from "@mera/sdk";
+} from "@sparlby/sdk";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";

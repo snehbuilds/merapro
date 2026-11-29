@@ -1,8 +1,8 @@
 "use client";
 
-import { groupSettings } from "@mera/sdk";
+import { groupSettings } from "@sparlby/sdk";
 import { useEffect, useState } from "react";
-import { ResolvedSettingRow, ResolvedSettingsTable } from "@/components/mera/resolved-setting-row";
+import { ResolvedSettingRow, ResolvedSettingsTable } from "@/components/sparlby/resolved-setting-row";
 import { Panel, PanelBody, PanelFoot, PanelHead } from "@/components/ui/panel";
 import { SkeletonRows } from "@/components/ui/skeleton";
 import { browserApi, settle } from "@/lib/api/browser";

@@ -5,7 +5,7 @@ import { Icon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 /*
- * mera.css .field / .input / .select / .textarea.
+ * sparlby.css .field / .input / .select / .textarea.
  *
  *   <Field label="Stagger" hint="Two X accounts in this group…">
  *     <Select>…</Select>

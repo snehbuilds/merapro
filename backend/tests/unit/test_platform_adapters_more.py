@@ -10,19 +10,19 @@ from typing import Any
 import httpx
 import pytest
 
-from mera.config import get_settings
-from mera.domain.ports.platform_adapter import PermanentError, PublishError
-from mera.infrastructure.platforms.adapters import http as h
-from mera.infrastructure.platforms.adapters.fake import FakePlatformAdapter
-from mera.infrastructure.platforms.adapters.linkedin import LinkedInAdapter
-from mera.infrastructure.platforms.adapters.meta import (
+from sparlby.config import get_settings
+from sparlby.domain.ports.platform_adapter import PermanentError, PublishError
+from sparlby.infrastructure.platforms.adapters import http as h
+from sparlby.infrastructure.platforms.adapters.fake import FakePlatformAdapter
+from sparlby.infrastructure.platforms.adapters.linkedin import LinkedInAdapter
+from sparlby.infrastructure.platforms.adapters.meta import (
     FacebookPageAdapter,
     InstagramAdapter,
     caption,
 )
-from mera.infrastructure.platforms.adapters.registry import build_adapters
-from mera.infrastructure.platforms.adapters.threads import ThreadsAdapter, text_for
-from mera.infrastructure.platforms.adapters.x import XAdapter
+from sparlby.infrastructure.platforms.adapters.registry import build_adapters
+from sparlby.infrastructure.platforms.adapters.threads import ThreadsAdapter, text_for
+from sparlby.infrastructure.platforms.adapters.x import XAdapter
 from tests.unit.test_platform_adapters import CREDS, IMG, Cassette, _form, _json, _payload
 
 SINCE = datetime(2026, 1, 1, tzinfo=UTC)
@@ -318,7 +318,7 @@ async def test_linkedin_org_metrics_and_followers() -> None:
 
 async def test_x_reconcile_and_followers() -> None:
     p = _payload(link_url=None)
-    from mera.infrastructure.platforms.adapters.x import text_for as x_text
+    from sparlby.infrastructure.platforms.adapters.x import text_for as x_text
 
     cas = Cassette(
         [

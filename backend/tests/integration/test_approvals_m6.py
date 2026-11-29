@@ -14,10 +14,10 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from mera.application.approvals.publishable import NotPublishable, assert_publishable
-from mera.domain.context import WorkspaceContext
-from mera.infrastructure.db.models import ApprovalRequest
-from mera.infrastructure.db.session import workspace_transaction
+from sparlby.application.approvals.publishable import NotPublishable, assert_publishable
+from sparlby.domain.context import WorkspaceContext
+from sparlby.infrastructure.db.models import ApprovalRequest
+from sparlby.infrastructure.db.session import workspace_transaction
 from tests.integration.test_accounts_m3 import _app, _connect, _setup
 from tests.integration.test_drafting_m5 import (
     CapturingDeferrer,
@@ -422,7 +422,7 @@ async def test_tokens_scoped_single_use_and_bound_to_the_hash(
         t_li2 = await mk([uuid.UUID(by["li"]["post_variant_id"])])
         t_th = await mk([uuid.UUID(by["th"]["post_variant_id"])])
         t_xx = await mk([uuid.UUID(by["xx"]["post_variant_id"])], "reject")
-    from mera.application.errors import ConflictError, Gone, InvalidInput
+    from sparlby.application.errors import ConflictError, Gone, InvalidInput
 
     wsid = uuid.UUID(ws)
     # Scoped approve, then a replay of the same button: used.

@@ -5,7 +5,7 @@ from __future__ import annotations
 from hypothesis import given
 from hypothesis import strategies as st
 
-from mera.application.autopilot import STRICTNESS, resolve
+from sparlby.application.autopilot import STRICTNESS, resolve
 
 MODE = st.sampled_from([None, "manual", "assisted", "full"])
 

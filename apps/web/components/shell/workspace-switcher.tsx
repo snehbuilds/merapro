@@ -9,7 +9,7 @@ import type { ShellWorkspace } from "@/lib/workspace";
 import { CreateWorkspaceDialog } from "./create-workspace-dialog";
 
 /*
- * mera.css .ws, made real: a button that opens a single-select listbox
+ * sparlby.css .ws, made real: a button that opens a single-select listbox
  * (WAI-ARIA "select-only combobox" pattern simplified to button + listbox).
  * Keys: Enter/Space/ArrowDown/ArrowUp open; arrows/Home/End move; Enter/Space
  * choose; Esc closes and returns focus; Tab closes.

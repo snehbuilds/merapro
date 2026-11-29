@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import uuid
 
-from mera.domain.policies.content_hash import compute_content_hash
-from mera.domain.ports.platform_adapter import PublishPayload
-from mera.infrastructure.platforms.adapters.fake import FakePlatformAdapter
-from mera.mcp.tools import TOOLS, upload_media
+from sparlby.domain.policies.content_hash import compute_content_hash
+from sparlby.domain.ports.platform_adapter import PublishPayload
+from sparlby.infrastructure.platforms.adapters.fake import FakePlatformAdapter
+from sparlby.mcp.tools import TOOLS, upload_media
 
 
 def _hash(first_comment: str | None) -> bytes:

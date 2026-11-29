@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { capabilityTags } from "@/components/mera/capability-tags";
-import { formatOffset } from "@/components/mera/stagger-timeline";
+import { capabilityTags } from "@/components/sparlby/capability-tags";
+import { formatOffset } from "@/components/sparlby/stagger-timeline";
 import { expiryStatus, formatRemaining } from "@/lib/expiry";
 import { countGraphemes } from "@/lib/graphemes";
 import { groupColor, groupColorIndex, groupHue } from "@/lib/group-color";

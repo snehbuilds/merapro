@@ -11,9 +11,9 @@ from typing import Any
 import httpx
 import pytest
 
-from mera import preflight
-from mera.config import Settings
-from mera.preflight import Check, config_checks, live_checks, render
+from sparlby import preflight
+from sparlby.config import Settings
+from sparlby.preflight import Check, config_checks, live_checks, render
 
 GOOD: dict[str, Any] = {
     "mera_env": "development",
@@ -240,12 +240,12 @@ async def test_secrets_never_reach_the_output(
 
 def test_cli_exit_code(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     monkeypatch.setattr(
-        "mera.config.get_settings", lambda: make(sandbox_mode=True, sandbox_llm=True)
+        "sparlby.config.get_settings", lambda: make(sandbox_mode=True, sandbox_llm=True)
     )
     assert preflight.main(["--json"]) == 0
     assert json.loads(capsys.readouterr().out)[0]["area"] == "mode"
     monkeypatch.setattr(
-        "mera.config.get_settings",
+        "sparlby.config.get_settings",
         lambda: make(sandbox_mode=True, sandbox_llm=True, linkedin_client_id="only-id"),
     )
     assert preflight.main([]) == 1

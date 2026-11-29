@@ -1,6 +1,6 @@
 "use client";
 
-import { installFromCatalog, mcpCatalog } from "@mera/sdk";
+import { installFromCatalog, mcpCatalog } from "@sparlby/sdk";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { Button } from "@/components/ui/button";

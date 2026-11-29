@@ -11,8 +11,8 @@ from typing import Any
 import httpx
 import pytest
 
-from mera.domain.ports.approval_channel import Button, ChannelError, OutboundMessage
-from mera.infrastructure.channels.whatsapp import (
+from sparlby.domain.ports.approval_channel import Button, ChannelError, OutboundMessage
+from sparlby.infrastructure.channels.whatsapp import (
     CARD_TEMPLATE,
     REOPEN,
     UPDATE_TEMPLATE,
@@ -172,7 +172,7 @@ async def test_a_card_too_long_for_buttons_goes_first_in_full() -> None:
 
 
 def test_cut_cards_offer_no_approve() -> None:
-    from mera.application.channels import render
+    from sparlby.application.channels import render
 
     assert render.reply_fits("x" * render.REPLY_SHOWN)
     assert not render.reply_fits("x" * (render.REPLY_SHOWN + 1))

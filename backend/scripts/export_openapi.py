@@ -18,7 +18,7 @@ os.environ.setdefault("MERA_SECRET_KEY", "export-only-secret-key-0123456789abcde
 os.environ.setdefault("MERA_MASTER_KEY", base64.b64encode(bytes(range(32))).decode())
 os.environ.setdefault("DATABASE_URL", "postgresql+asyncpg://export:x@localhost:1/export")
 
-from mera.api.main import create_app
+from sparlby.api.main import create_app
 
 TARGET = Path(__file__).resolve().parents[2] / "packages" / "sdk" / "openapi.json"
 

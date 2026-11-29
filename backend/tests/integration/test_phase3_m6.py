@@ -15,11 +15,11 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from mera.application.services.mcp_registry_service import BREAKER_FAILURES, McpRegistryService
-from mera.domain.context import WorkspaceContext
-from mera.infrastructure.db.models import ContentItem, McpServer
-from mera.infrastructure.db.session import workspace_transaction
-from mera.infrastructure.mcp_client import McpClientError
+from sparlby.application.services.mcp_registry_service import BREAKER_FAILURES, McpRegistryService
+from sparlby.domain.context import WorkspaceContext
+from sparlby.infrastructure.db.models import ContentItem, McpServer
+from sparlby.infrastructure.db.session import workspace_transaction
+from sparlby.infrastructure.mcp_client import McpClientError
 from tests.integration.test_accounts_m3 import _app, _setup
 from tests.integration.test_identity_m2 import _h
 from tests.integration.test_ingest_m4 import FakeFetcher, _ingestion, _sm

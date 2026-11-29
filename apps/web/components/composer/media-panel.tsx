@@ -12,12 +12,12 @@ import {
   type JobOut,
   type MediaAspectOut,
   type PlatformOut,
-} from "@mera/sdk";
+} from "@sparlby/sdk";
 import { useEffect, useId, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/field";
-import { useSecondFactor } from "@/components/mera/second-factor";
+import { useSecondFactor } from "@/components/sparlby/second-factor";
 import { Notice } from "@/components/ui/notice";
 import { browserApi, idempotencyHeaders, settle } from "@/lib/api/browser";
 import { displayMessage } from "@/lib/api/errors";

@@ -9,7 +9,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from mera.domain.policies.settings_resolution import (
+from sparlby.domain.policies.settings_resolution import (
     ORDER,
     SPECS,
     Level,
@@ -137,7 +137,7 @@ def test_quiet_hours_cover_every_level() -> None:
 
 @given(st.lists(st.tuples(st.integers(0, 1439), st.integers(1, 1439)), min_size=1, max_size=4))
 def test_quiet_hull_covers_every_window(windows: list[tuple[int, int]]) -> None:
-    from mera.domain.policies.settings_resolution import quiet_hull
+    from sparlby.domain.policies.settings_resolution import quiet_hull
 
     fmt = lambda m: f"{m // 60:02d}:{m % 60:02d}"  # noqa: E731
     ws = [{"start": fmt(s), "end": fmt((s + n) % 1440)} for s, n in windows]

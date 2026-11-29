@@ -8,12 +8,12 @@ from typing import Any
 import httpx
 import pytest
 
-from mera.domain.ports.platform_adapter import AuthExpired, MediaFile, PublishPayload
-from mera.infrastructure.platforms.adapters.bluesky import BlueskyAdapter, facets_for, web_url
-from mera.infrastructure.platforms.adapters.http import PlatformHTTP
-from mera.infrastructure.platforms.adapters.mastodon import MastodonAdapter, plain
-from mera.infrastructure.platforms.connectors import ConnectorError, ReauthRequired
-from mera.infrastructure.platforms.fediverse_connectors import (
+from sparlby.domain.ports.platform_adapter import AuthExpired, MediaFile, PublishPayload
+from sparlby.infrastructure.platforms.adapters.bluesky import BlueskyAdapter, facets_for, web_url
+from sparlby.infrastructure.platforms.adapters.http import PlatformHTTP
+from sparlby.infrastructure.platforms.adapters.mastodon import MastodonAdapter, plain
+from sparlby.infrastructure.platforms.connectors import ConnectorError, ReauthRequired
+from sparlby.infrastructure.platforms.fediverse_connectors import (
     BlueskyConnector,
     InvalidInstance,
     MastodonClient,
@@ -113,7 +113,7 @@ async def test_bluesky_errors_and_metrics() -> None:
         PlatformHTTP(
             transport=httpx.MockTransport(expired),
             is_auth_error=__import__(
-                "mera.infrastructure.platforms.adapters.bluesky", fromlist=["_auth_error"]
+                "sparlby.infrastructure.platforms.adapters.bluesky", fromlist=["_auth_error"]
             )._auth_error,
         )
     )

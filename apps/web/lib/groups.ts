@@ -1,4 +1,4 @@
-import type { GroupOut, StaggerMode } from "@mera/sdk";
+import type { GroupOut, StaggerMode } from "@sparlby/sdk";
 import type { GroupMember } from "@/lib/api/models";
 import { platformLabel } from "@/lib/accounts";
 import { groupColor } from "@/lib/group-color";

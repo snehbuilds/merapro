@@ -8,13 +8,13 @@ from pathlib import Path
 
 import pytest
 
-from mera.application.agents.contracts import AccountSummary, DraftRequest, SourceMaterial
-from mera.application.agents.writer import Writer
-from mera.application.drafting import core
-from mera.domain.policies import text_checks
-from mera.domain.ports.llm import ModelConfig
-from mera.infrastructure.llm.fake import FakeLLM
-from mera.skills import loader
+from sparlby.application.agents.contracts import AccountSummary, DraftRequest, SourceMaterial
+from sparlby.application.agents.writer import Writer
+from sparlby.application.drafting import core
+from sparlby.domain.policies import text_checks
+from sparlby.domain.ports.llm import ModelConfig
+from sparlby.infrastructure.llm.fake import FakeLLM
+from sparlby.skills import loader
 
 
 def test_every_phase_one_platform_has_a_pinned_mit_skill() -> None:

@@ -16,10 +16,10 @@ import httpx
 import pytest
 from sqlalchemy import select
 
-from mera.application.ingest import agent_runs
-from mera.domain.context import WorkspaceContext
-from mera.infrastructure.db.models import AgentRun, ScheduledPost
-from mera.infrastructure.db.session import workspace_transaction
+from sparlby.application.ingest import agent_runs
+from sparlby.domain.context import WorkspaceContext
+from sparlby.infrastructure.db.models import AgentRun, ScheduledPost
+from sparlby.infrastructure.db.session import workspace_transaction
 from tests.integration.test_accounts_m3 import _connect, _setup
 from tests.integration.test_approvals_m6 import _by, _decide
 from tests.integration.test_drafting_m5 import (
@@ -339,7 +339,7 @@ async def test_stop_and_retry_agent_runs(
 
 async def test_drafting_honours_a_stop(api: httpx.AsyncClient, deferrer: CapturingDeferrer) -> None:
     """A stop before the loop reaches an account leaves that account undrafted."""
-    from mera.application.drafting import pipeline
+    from sparlby.application.drafting import pipeline
 
     s, ws = await _setup(api, "stopdraft")
     a = (await _connect(api, s, ws, "linkedin_member", handle="sd_li"))["connected"]

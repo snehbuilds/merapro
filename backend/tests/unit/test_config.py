@@ -5,7 +5,7 @@ import base64
 import pytest
 from pydantic import ValidationError
 
-from mera.config import EXAMPLE_MASTER_KEY, Env, Settings
+from sparlby.config import EXAMPLE_MASTER_KEY, Env, Settings
 
 GOOD = {
     "mera_env": "development",

@@ -8,8 +8,8 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from mera.application.agents.analytics import AnalyticsSummary, Recommendation, grounded
-from mera.domain.policies.insights import (
+from sparlby.application.agents.analytics import AnalyticsSummary, Recommendation, grounded
+from sparlby.domain.policies.insights import (
     MAX_STEP,
     MIN_POSTS,
     WEIGHT_MAX,

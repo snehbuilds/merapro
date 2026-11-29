@@ -176,7 +176,7 @@ async def test_a_mixed_fediverse_group_drafts_and_publishes_staggered(
     bsky = sorted(sp.scheduled_for for sp in slots if str(sp.social_account_id) in (b1, b2))
     assert bsky[1] - bsky[0] >= timedelta(minutes=1)
     pub, adapters = _publisher(api)
-    from mera.infrastructure.platforms.adapters.fake import FakePlatformAdapter
+    from sparlby.infrastructure.platforms.adapters.fake import FakePlatformAdapter
 
     adapters["bluesky"] = FakePlatformAdapter("bluesky")
     adapters["mastodon"] = FakePlatformAdapter("mastodon")

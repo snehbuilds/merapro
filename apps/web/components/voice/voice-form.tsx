@@ -1,6 +1,6 @@
 "use client";
 
-import { createVoice, updateVoice, type AccountOut, type GroupOut, type VoicePatch } from "@mera/sdk";
+import { createVoice, updateVoice, type AccountOut, type GroupOut, type VoicePatch } from "@sparlby/sdk";
 import { useId, useState, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";

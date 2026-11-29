@@ -1,4 +1,4 @@
-import { createMeraClient, refresh as refreshCall } from "@mera/sdk";
+import { createSparlbyClient, refresh as refreshCall } from "@sparlby/sdk";
 import { ROTATION_MEMORY_MS } from "./constants";
 import type { TokenPair } from "./cookies";
 
@@ -67,7 +67,7 @@ function errorCode(body: unknown): string | undefined {
 }
 
 async function callRefresh(refreshToken: string, deps: RefreshDeps): Promise<RefreshOutcome> {
-  const client = createMeraClient({ baseUrl: deps.apiBaseUrl, fetch: deps.fetch });
+  const client = createSparlbyClient({ baseUrl: deps.apiBaseUrl, fetch: deps.fetch });
   let result: Awaited<ReturnType<typeof refreshCall>>;
   try {
     result = await refreshCall({ client, headers: deps.upstreamHeaders, body: { refresh_token: refreshToken } });

@@ -70,7 +70,7 @@ export const MEDIA_ERROR_TEXT: Record<string, string> = {
   not_drafted: "Draft this account's text before adding media.",
   duplicate_media: "Each image can be attached once.",
   media_budget_spent: "This would go over the workspace's monthly media budget. An Admin can raise it in Settings.",
-  unsafe_prompt: "Mera doesn't generate that kind of image. Describe something else.",
+  unsafe_prompt: "Sparlby doesn't generate that kind of image. Describe something else.",
   video_disabled: "Video generation is switched off on this deployment.",
   prompt_required: "Describe the image you want.",
 };

@@ -13,13 +13,13 @@ import {
   suggestHashtags,
   updateVariant,
   type AccountOut,
-} from "@mera/sdk";
+} from "@sparlby/sdk";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useState, useSyncExternalStore } from "react";
 import { isWebUrl } from "@/components/discovery/trending-card";
-import { AccountMark } from "@/components/mera/account-chip";
-import { StaggerTimeline, formatOffset } from "@/components/mera/stagger-timeline";
+import { AccountMark } from "@/components/sparlby/account-chip";
+import { StaggerTimeline, formatOffset } from "@/components/sparlby/stagger-timeline";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { Panel, PanelBody, PanelFoot, PanelHead } from "@/components/ui/panel";

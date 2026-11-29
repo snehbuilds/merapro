@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from mera.domain.policies.ab import MIN_IMPRESSIONS, verdict
+from sparlby.domain.policies.ab import MIN_IMPRESSIONS, verdict
 
 
 def test_too_early_without_enough_impressions() -> None:

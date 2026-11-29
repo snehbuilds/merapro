@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from mera.workers.health import heartbeat, is_healthy
+from sparlby.workers.health import heartbeat, is_healthy
 
 
 def test_missing_file_is_unhealthy(tmp_path: Path) -> None:

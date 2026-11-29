@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { AccountOut, GroupOut } from "@mera/sdk";
+import type { AccountOut, GroupOut } from "@sparlby/sdk";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
@@ -19,8 +19,8 @@ const sdk = {
   getAgentRun: vi.fn(),
   getPostSet: vi.fn(),
 };
-vi.mock("@mera/sdk", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@mera/sdk")>();
+vi.mock("@sparlby/sdk", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@sparlby/sdk")>();
   const mocked = Object.fromEntries(Object.keys(sdk).map((k) => [k, (...a: unknown[]) => sdk[k as keyof typeof sdk](...a)]));
   return { ...actual, ...mocked };
 });

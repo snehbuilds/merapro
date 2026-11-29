@@ -11,10 +11,10 @@ import httpx
 import pytest
 from pydantic import SecretStr, ValidationError
 
-from mera.application.agents.media import MediaPlan, screen
-from mera.domain.ports.media_generator import GenerationError, GenerationRequest
-from mera.infrastructure.media import images
-from mera.infrastructure.media.generators import (
+from sparlby.application.agents.media import MediaPlan, screen
+from sparlby.domain.ports.media_generator import GenerationError, GenerationRequest
+from sparlby.infrastructure.media import images
+from sparlby.infrastructure.media.generators import (
     FakeMediaGenerator,
     OpenAIImagesGenerator,
     build_media_generator,

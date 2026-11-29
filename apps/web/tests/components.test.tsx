@@ -4,10 +4,10 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DataGallery, PrimitivesGallery, SignatureGallery } from "@/app/dev/components/gallery";
-import { CharCounter } from "@/components/mera/char-counter";
-import { DataTable, dataTableColumns } from "@/components/mera/data-table";
-import { PostSetCard } from "@/components/mera/post-set-card";
-import { VariantRow } from "@/components/mera/variant-row";
+import { CharCounter } from "@/components/sparlby/char-counter";
+import { DataTable, dataTableColumns } from "@/components/sparlby/data-table";
+import { PostSetCard } from "@/components/sparlby/post-set-card";
+import { VariantRow } from "@/components/sparlby/variant-row";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { StatusPill } from "@/components/ui/status-pill";
 import { Switch } from "@/components/ui/switch";
@@ -226,7 +226,7 @@ describe("accessibility (axe) over the gallery", () => {
       </main>,
     );
     const results = await axe.run(container, {
-      // jsdom does no layout or painting; contrast is checked against mera.css ratios instead.
+      // jsdom does no layout or painting; contrast is checked against sparlby.css ratios instead.
       rules: { "color-contrast": { enabled: false } },
     });
     const blocking = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");

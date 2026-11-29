@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import json
 
-from mera.application import mcp_catalog
-from mera.application.services.mcp_registry_service import screen
-from mera.infrastructure.mcp_client import ToolInfo
+from sparlby.application import mcp_catalog
+from sparlby.application.services.mcp_registry_service import screen
+from sparlby.infrastructure.mcp_client import ToolInfo
 
 
 def _tool(description: str, props: dict[str, object] | None = None) -> ToolInfo:
@@ -66,7 +66,7 @@ def test_registry_entries_need_an_https_remote() -> None:
 
 
 def test_a_tool_result_cannot_close_its_wrapper() -> None:
-    from mera.application.services.mcp_registry_service import untrusted
+    from sparlby.application.services.mcp_registry_service import untrusted
 
     out = untrusted(
         {

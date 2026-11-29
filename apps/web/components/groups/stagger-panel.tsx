@@ -1,6 +1,6 @@
 "use client";
 
-import { updateGroup, type GroupOut, type StaggerMode } from "@mera/sdk";
+import { updateGroup, type GroupOut, type StaggerMode } from "@sparlby/sdk";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";

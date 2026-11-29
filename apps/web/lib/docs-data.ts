@@ -338,7 +338,7 @@ curl https://sparlby.com/llm.txt`,
         title: "Creating a client",
         body: [
           "The @sparlby/sdk package exports every generated API operation alongside createSparlbyClient(). Pass baseUrl: \"/api/mera\" with X-Mera-Client: \"web\" in the browser, or point directly to your API origin with an accessToken on the server.",
-          "Backward compatibility: existing integrations importing from @mera/sdk or calling createMeraClient() continue to work without changes — @mera/sdk re-exports everything from @sparlby/sdk.",
+          "Backward compatibility: existing integrations importing from @sparlby/sdk or calling createSparlbyClient() continue to work without changes — @sparlby/sdk re-exports everything from @sparlby/sdk.",
         ],
         code: {
           lang: "typescript",

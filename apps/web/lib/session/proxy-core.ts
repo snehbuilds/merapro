@@ -1,4 +1,4 @@
-import { createMeraClient } from "@mera/sdk";
+import { createSparlbyClient } from "@sparlby/sdk";
 import { errorResponse } from "@/lib/api/errors";
 import { trustedHeaders } from "./client-ip";
 import { REFRESH_RACE_RETRY_MS } from "./constants";
@@ -120,7 +120,7 @@ function copyResponseHeaders(from: Headers): Headers {
 }
 
 async function send(req: ProxyRequest, url: string, accessToken: string | undefined, deps: ProxyDeps): Promise<Attempt> {
-  const client = createMeraClient({ baseUrl: deps.apiBaseUrl, fetch: deps.fetch });
+  const client = createSparlbyClient({ baseUrl: deps.apiBaseUrl, fetch: deps.fetch });
   const headers: Record<string, string> = {};
   for (const name of FORWARD_REQUEST_HEADERS) {
     const value = req.headers.get(name);
@@ -152,7 +152,7 @@ async function send(req: ProxyRequest, url: string, accessToken: string | undefi
   const upstream = result.response;
   if (!upstream) {
     return {
-      response: errorResponse(502, "upstream_unavailable", "Can't reach the Mera API right now. Try again in a moment."),
+      response: errorResponse(502, "upstream_unavailable", "Can't reach the Sparlby API right now. Try again in a moment."),
       status: 502,
     };
   }
@@ -223,7 +223,7 @@ export async function proxyToApi(req: ProxyRequest, deps: ProxyDeps): Promise<Pr
       return { response: signedOut(), session: { kind: "clear" } };
     case "unavailable":
       return {
-        response: errorResponse(503, "upstream_unavailable", "Can't reach the Mera API right now. Try again in a moment."),
+        response: errorResponse(503, "upstream_unavailable", "Can't reach the Sparlby API right now. Try again in a moment."),
         session: { kind: "keep" },
       };
   }

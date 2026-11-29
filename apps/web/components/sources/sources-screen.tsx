@@ -1,10 +1,10 @@
 "use client";
 
-import { deleteSource, fetchSource, updateSource, type GroupOut } from "@mera/sdk";
+import { deleteSource, fetchSource, updateSource, type GroupOut } from "@sparlby/sdk";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
-import { DataTable, dataTableColumns } from "@/components/mera/data-table";
-import { GroupDot } from "@/components/mera/group-dot";
+import { DataTable, dataTableColumns } from "@/components/sparlby/data-table";
+import { GroupDot } from "@/components/sparlby/group-dot";
 import { Topbar } from "@/components/shell/topbar";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";

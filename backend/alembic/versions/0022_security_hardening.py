@@ -25,17 +25,17 @@ from collections.abc import Sequence
 import sqlalchemy as sa
 from alembic import op
 
-from mera.infrastructure.db.rls import USER_SETTING_SQL, disable_rls, enable_rls
+from sparlby.infrastructure.db.rls import USER_SETTING_SQL, disable_rls, enable_rls
 
 revision: str = "0022"
 down_revision: str | None = "0021"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
-_TENANT = "NULLIF(current_setting('mera.workspace_id', true), '')::uuid"
+_TENANT = "NULLIF(current_setting('sparlby.workspace_id', true), '')::uuid"
 _CHAT = (
-    "channel_type = current_setting('mera.channel_type', true) AND "
-    "chat_id = current_setting('mera.channel_external_id', true)"
+    "channel_type = current_setting('sparlby.channel_type', true) AND "
+    "chat_id = current_setting('sparlby.channel_external_id', true)"
 )
 
 

@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import pytest
 
-from mera.infrastructure.queue.app import QUEUES
-from mera.workers.main import _parse
-from mera.workers.tasks import BLUEPRINTS
+from sparlby.infrastructure.queue.app import QUEUES
+from sparlby.workers.main import _parse
+from sparlby.workers.tasks import BLUEPRINTS
 
 
 def test_default_is_every_queue() -> None:

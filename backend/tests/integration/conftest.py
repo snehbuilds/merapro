@@ -98,8 +98,8 @@ async def api(postgres_urls: tuple[str, str]) -> AsyncIterator[httpx.AsyncClient
 async def make_api(
     postgres_urls: tuple[str, str], *, client_ip: str = "127.0.0.1", **overrides: object
 ) -> AsyncIterator[httpx.AsyncClient]:
-    from mera.api.main import create_app
-    from mera.config import Settings, get_settings
+    from sparlby.api.main import create_app
+    from sparlby.config import Settings, get_settings
 
     settings = Settings(
         **{

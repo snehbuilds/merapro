@@ -1,5 +1,5 @@
 /*
- * GENERATED from docs/mockups-v2/assets/mera.js (UI_ICONS, PLATFORM_ICONS).
+ * GENERATED from docs/mockups-v2/assets/sparlby.js (UI_ICONS, PLATFORM_ICONS).
  * Path data is copied verbatim; regenerate rather than hand-edit.
  * UI glyphs: 16x16 grid, 1.5 stroke, round caps/joins (stroke set by <Icon>).
  * Platform marks: filled glyphs, no stroke (set by <PlatformMark>).

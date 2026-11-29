@@ -12,5 +12,5 @@ const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 export function csrfRejection(request: Pick<Request, "method" | "headers">): Response | null {
   if (SAFE_METHODS.has(request.method.toUpperCase())) return null;
   if (request.headers.get(CLIENT_HEADER) === CLIENT_HEADER_VALUE) return null;
-  return errorResponse(403, "csrf_rejected", "This request did not come from the Mera web app.");
+  return errorResponse(403, "csrf_rejected", "This request did not come from the Sparlby web app.");
 }

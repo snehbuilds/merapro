@@ -1,4 +1,4 @@
-import { listAutomation, listPolicies } from "@mera/sdk";
+import { listAutomation, listPolicies } from "@sparlby/sdk";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AutomationScreen } from "@/components/automation/automation-screen";

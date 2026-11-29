@@ -10,11 +10,11 @@ from typing import Any
 import httpx
 import pytest
 
-from mera.application.channels import render
-from mera.domain.policies.settings_resolution import quiet_hull
-from mera.domain.ports.approval_channel import Button, ChannelError, OutboundMessage
-from mera.infrastructure.channels.fake import FakeChannel
-from mera.infrastructure.channels.telegram import TelegramChannel, keyboard
+from sparlby.application.channels import render
+from sparlby.domain.policies.settings_resolution import quiet_hull
+from sparlby.domain.ports.approval_channel import Button, ChannelError, OutboundMessage
+from sparlby.infrastructure.channels.fake import FakeChannel
+from sparlby.infrastructure.channels.telegram import TelegramChannel, keyboard
 
 NOW = datetime(2026, 11, 10, 3, 0, tzinfo=UTC)
 

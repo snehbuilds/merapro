@@ -1,6 +1,6 @@
 "use client";
 
-import { putSecondFactorPolicy } from "@mera/sdk";
+import { putSecondFactorPolicy } from "@sparlby/sdk";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Notice } from "@/components/ui/notice";

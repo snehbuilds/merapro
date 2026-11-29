@@ -1,10 +1,10 @@
 "use client";
 
-import { addGroupMembers, removeGroupMember, updateGroupMember, type AccountOut, type GroupOut } from "@mera/sdk";
+import { addGroupMembers, removeGroupMember, updateGroupMember, type AccountOut, type GroupOut } from "@sparlby/sdk";
 import { useRouter } from "next/navigation";
 import { useId, useState, type DragEvent } from "react";
 import { Icon } from "@/components/icons";
-import { AccountChip } from "@/components/mera/account-chip";
+import { AccountChip } from "@/components/sparlby/account-chip";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { PanelFoot } from "@/components/ui/panel";

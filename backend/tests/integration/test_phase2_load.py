@@ -22,14 +22,14 @@ import httpx
 import pytest
 from sqlalchemy import select
 
-from mera.application.publishing.publisher import Publisher
-from mera.application.services.inbox_service import InboxService
-from mera.domain.context import WorkspaceContext
-from mera.domain.value_objects.platform import Platform
-from mera.infrastructure.db.models import PublishedPost
-from mera.infrastructure.db.session import workspace_transaction
-from mera.infrastructure.platforms.adapters.fake import FakePlatformAdapter
-from mera.infrastructure.platforms.engagement import FakeEngagement
+from sparlby.application.publishing.publisher import Publisher
+from sparlby.application.services.inbox_service import InboxService
+from sparlby.domain.context import WorkspaceContext
+from sparlby.domain.value_objects.platform import Platform
+from sparlby.infrastructure.db.models import PublishedPost
+from sparlby.infrastructure.db.session import workspace_transaction
+from sparlby.infrastructure.platforms.adapters.fake import FakePlatformAdapter
+from sparlby.infrastructure.platforms.engagement import FakeEngagement
 from tests.integration.conftest import make_api
 from tests.integration.test_accounts_m3 import _app, _connect, _setup
 from tests.integration.test_approvals_m6 import _decide, _submit

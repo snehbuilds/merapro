@@ -10,13 +10,13 @@ from typing import Any
 import pytest
 from pydantic import BaseModel, Field
 
-from mera.application.ingest.research import ResearchSummary, build_messages
-from mera.domain.policies.relevance import cosine
-from mera.domain.ports.llm import LLMError, Message, ModelConfig
-from mera.domain.value_objects.content import EMBEDDING_DIM
-from mera.infrastructure.llm import build_llm, pricing
-from mera.infrastructure.llm.fake import FakeLLM, fake_embedding
-from mera.infrastructure.llm.litellm_provider import LiteLLMProvider
+from sparlby.application.ingest.research import ResearchSummary, build_messages
+from sparlby.domain.policies.relevance import cosine
+from sparlby.domain.ports.llm import LLMError, Message, ModelConfig
+from sparlby.domain.value_objects.content import EMBEDDING_DIM
+from sparlby.infrastructure.llm import build_llm, pricing
+from sparlby.infrastructure.llm.fake import FakeLLM, fake_embedding
+from sparlby.infrastructure.llm.litellm_provider import LiteLLMProvider
 
 
 class Out(BaseModel):
@@ -141,7 +141,7 @@ async def test_litellm_mock_response_round_trip() -> None:
     """The real library, offline: LiteLLM's own mock_response path."""
     import functools
 
-    from mera.infrastructure.llm.litellm_provider import litellm_module
+    from sparlby.infrastructure.llm.litellm_provider import litellm_module
 
     lit = litellm_module()
     p = LiteLLMProvider(
@@ -214,7 +214,7 @@ def test_prompt_fences_untrusted_text() -> None:
 
 
 def test_build_llm_picks_by_setting() -> None:
-    from mera.config import get_settings
+    from sparlby.config import get_settings
 
     s = get_settings()
     assert isinstance(build_llm(s.model_copy(update={"sandbox_llm": True})), FakeLLM)

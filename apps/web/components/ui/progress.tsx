@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 /*
- * mera.css .bar: a 6px ledger rule that fills.
+ * sparlby.css .bar: a 6px ledger rule that fills.
  *   ProgressBar  progress toward done (decisions 1 / 4): role="progressbar".
  *   Meter        a level within a range (quota 62%): role="meter"; tone can be
  *                given or derived from warn / danger thresholds.

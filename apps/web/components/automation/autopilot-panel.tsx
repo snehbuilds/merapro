@@ -1,8 +1,8 @@
 "use client";
 
-import { getWorkspace, updateWorkspace } from "@mera/sdk";
+import { getWorkspace, updateWorkspace } from "@sparlby/sdk";
 import { useEffect, useState } from "react";
-import { useSecondFactor } from "@/components/mera/second-factor";
+import { useSecondFactor } from "@/components/sparlby/second-factor";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";

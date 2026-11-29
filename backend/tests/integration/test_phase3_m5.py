@@ -10,11 +10,11 @@ import pytest
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from mera.application.services.evergreen_service import EvergreenService
-from mera.application.services.privacy_service import tenant_tables
-from mera.domain.context import WorkspaceContext
-from mera.infrastructure.db.models import PostSet
-from mera.infrastructure.db.session import workspace_transaction
+from sparlby.application.services.evergreen_service import EvergreenService
+from sparlby.application.services.privacy_service import tenant_tables
+from sparlby.domain.context import WorkspaceContext
+from sparlby.infrastructure.db.models import PostSet
+from sparlby.infrastructure.db.session import workspace_transaction
 from tests.integration.test_accounts_m3 import _app, _setup
 from tests.integration.test_analytics_m10 import _published_set
 from tests.integration.test_drafting_m5 import CapturingDeferrer, deferrer  # noqa: F401

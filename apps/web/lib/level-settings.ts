@@ -1,5 +1,5 @@
-import type { LevelSettings, PostingTime, ResolvedOut } from "@mera/sdk";
-import type { ResolutionRule, SettingLevel } from "@/components/mera/resolved-setting-row";
+import type { LevelSettings, PostingTime, ResolvedOut } from "@sparlby/sdk";
+import type { ResolutionRule, SettingLevel } from "@/components/sparlby/resolved-setting-row";
 
 /*
  * Settings that resolve across post → account → group → workspace → system

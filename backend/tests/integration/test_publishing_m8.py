@@ -13,17 +13,17 @@ import pytest
 from sqlalchemy import select, text, update
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from mera.application.publishing.publisher import Publisher
-from mera.domain.context import WorkspaceContext
-from mera.domain.ports.object_store import ObjectNotFound
-from mera.infrastructure.db.models import (
+from sparlby.application.publishing.publisher import Publisher
+from sparlby.domain.context import WorkspaceContext
+from sparlby.domain.ports.object_store import ObjectNotFound
+from sparlby.infrastructure.db.models import (
     PostVariant,
     PublishedComment,
     ScheduledPost,
     SocialAccount,
 )
-from mera.infrastructure.db.session import workspace_transaction
-from mera.infrastructure.platforms.adapters.fake import FakePlatformAdapter
+from sparlby.infrastructure.db.session import workspace_transaction
+from sparlby.infrastructure.platforms.adapters.fake import FakePlatformAdapter
 from tests.integration.test_accounts_m3 import _app, _connect, _setup
 from tests.integration.test_approvals_m6 import _by, _decide, _edit, _publishable, _submit
 from tests.integration.test_drafting_m5 import (

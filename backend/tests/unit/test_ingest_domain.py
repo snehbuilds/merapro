@@ -9,8 +9,8 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from mera.domain.policies import keyword_filter, relevance
-from mera.domain.policies.url_canon import InvalidUrl, canonicalize, url_hash
+from sparlby.domain.policies import keyword_filter, relevance
+from sparlby.domain.policies.url_canon import InvalidUrl, canonicalize, url_hash
 
 # ---------------------------------------------------------------- URL canonicalisation
 

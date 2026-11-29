@@ -329,9 +329,9 @@ async def test_article_image_and_signed_urls(api: httpx.AsyncClient, fetcher: Fa
         assert (r.status_code, r.json()["error"]["code"]) == (422, "no_og_image")
         from sqlalchemy import update
 
-        from mera.domain.context import WorkspaceContext
-        from mera.infrastructure.db.models import ContentItem
-        from mera.infrastructure.db.session import workspace_transaction
+        from sparlby.domain.context import WorkspaceContext
+        from sparlby.infrastructure.db.models import ContentItem
+        from sparlby.infrastructure.db.session import workspace_transaction
         from tests.integration.test_ingest_m4 import _sm
 
         og = "https://cdn.story.example/og.jpg"
@@ -353,7 +353,7 @@ async def test_article_image_and_signed_urls(api: httpx.AsyncClient, fetcher: Fa
     store = _app(api).state.object_store
     from sqlalchemy import select
 
-    from mera.infrastructure.db.models import MediaAsset
+    from sparlby.infrastructure.db.models import MediaAsset
 
     async with workspace_transaction(_sm(api), WorkspaceContext(uuid.UUID(ws))) as tx:
         key = (

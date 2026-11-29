@@ -1,10 +1,10 @@
 "use client";
 
-import { createGroup, deleteGroup, updateGroup, type AccountOut, type GroupOut } from "@mera/sdk";
+import { createGroup, deleteGroup, updateGroup, type AccountOut, type GroupOut } from "@sparlby/sdk";
 import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
-import { GroupDot } from "@/components/mera/group-dot";
+import { GroupDot } from "@/components/sparlby/group-dot";
 import { Topbar } from "@/components/shell/topbar";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";

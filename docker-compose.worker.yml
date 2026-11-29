@@ -7,17 +7,17 @@ x-backend-env: &backend-env
     - path: .env
       required: false
   environment: &backend-environment
-    MERA_ENV: ${MERA_ENV:?set MERA_ENV to staging or production}
-    MERA_MASTER_KEY: ${MERA_MASTER_KEY}
-    MERA_SECRET_KEY: ${MERA_SECRET_KEY}
-    MERA_PUBLIC_URL: ${MERA_PUBLIC_URL:-https://drtea.cloud}
-    MERA_API_URL: ${MERA_API_URL:-http://api:8000}
-    MERA_PUBLIC_API_URL: ${MERA_PUBLIC_API_URL:-https://drtea.cloud/api/v1}
+    MERA_ENV: ${SPARLBY_ENV:-${MERA_ENV:?set SPARLBY_ENV or MERA_ENV to staging or production}}
+    MERA_MASTER_KEY: ${SPARLBY_MASTER_KEY:-${MERA_MASTER_KEY}}
+    MERA_SECRET_KEY: ${SPARLBY_SECRET_KEY:-${MERA_SECRET_KEY}}
+    MERA_PUBLIC_URL: ${SPARLBY_PUBLIC_URL:-${MERA_PUBLIC_URL:-https://sparlby.com}}
+    MERA_API_URL: ${SPARLBY_API_URL:-${MERA_API_URL:-http://api:8000}}
+    MERA_PUBLIC_API_URL: ${SPARLBY_PUBLIC_API_URL:-${MERA_PUBLIC_API_URL:-https://sparlby.com/api/v1}}
     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-    MERA_APP_DB_PASSWORD: ${MERA_APP_DB_PASSWORD}
-    DATABASE_URL: postgresql+asyncpg://mera_app:${MERA_APP_DB_PASSWORD}@mera-db:5432/mera
+    MERA_APP_DB_PASSWORD: ${SPARLBY_APP_DB_PASSWORD:-${MERA_APP_DB_PASSWORD}}
+    DATABASE_URL: postgresql+asyncpg://mera_app:${SPARLBY_APP_DB_PASSWORD:-${MERA_APP_DB_PASSWORD}}@mera-db:5432/mera
     DATABASE_MIGRATION_URL: postgresql+asyncpg://mera:${POSTGRES_PASSWORD}@mera-db:5432/mera
-    WEB_PROXY_SECRET: ${MERA_WEB_PROXY_SECRET:-}
+    WEB_PROXY_SECRET: ${SPARLBY_WEB_PROXY_SECRET:-${MERA_WEB_PROXY_SECRET:-}}
     SANDBOX_LLM: ${SANDBOX_LLM:-false}
     MEDIA_ROOT: /var/lib/mera/media
     FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
@@ -39,12 +39,12 @@ services:
     <<: *backend-env
     environment:
       <<: [*backend-environment, *sandbox-client-env]
-    command: ["python", "-m", "mera.workers.main",
+    command: ["python", "-m", "sparlby.workers.main",
               "--queues", "ingest,agents,media,publish,accounts,metrics,approvals,notify,integrations"]
     # Must be the exact same host directory used by the API resource.
     volumes:
       - type: bind
-        source: ${MERA_MEDIA_HOST_PATH:?set the same Coolify media host path for API and worker}
+        source: ${SPARLBY_MEDIA_HOST_PATH:-${MERA_MEDIA_HOST_PATH:?set SPARLBY_MEDIA_HOST_PATH or MERA_MEDIA_HOST_PATH}}
         target: /var/lib/mera/media
     networks:
       coolify:
@@ -52,7 +52,7 @@ services:
           - worker
     stop_grace_period: 60s
     healthcheck:
-      test: ["CMD", "python", "-m", "mera.workers.health"]
+      test: ["CMD", "python", "-m", "sparlby.workers.health"]
       interval: 20s
       timeout: 5s
       retries: 3

@@ -8,7 +8,7 @@
  */
 
 /**
- * DEMO: rail count badges from mera.js NAV. Live counts arrive with their
+ * DEMO: rail count badges from sparlby.js NAV. Live counts arrive with their
  * screens (approvals M6, inbox Phase 2). Connected accounts is live since
  * Sprint 4 (the shell layout passes it to the rail).
  */

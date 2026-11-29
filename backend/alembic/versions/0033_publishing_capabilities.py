@@ -4,7 +4,7 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql as pg
 
-from mera.infrastructure.db.rls import enable_rls
+from sparlby.infrastructure.db.rls import enable_rls
 
 revision = "0033"
 down_revision = "0032"

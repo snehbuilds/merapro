@@ -10,7 +10,7 @@ import nextTs from "eslint-config-next/typescript";
  * client too.
  */
 const FETCH_MESSAGE =
-  "Do not call fetch directly. Use @mera/sdk (browser: lib/api/browser.ts, server: lib/api/server.ts) so the API stays complete for every client. See docs/10-repo-structure.md §2.";
+  "Do not call fetch directly. Use @sparlby/sdk (browser: lib/api/browser.ts, server: lib/api/server.ts) so the API stays complete for every client. See docs/10-repo-structure.md §2.";
 
 export default defineConfig([
   ...nextVitals,

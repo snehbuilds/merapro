@@ -2,7 +2,7 @@ import { Fragment, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /*
- * mera.css .dl: a two-column ledger, term left in muted ink, value right,
+ * sparlby.css .dl: a two-column ledger, term left in muted ink, value right,
  * dotted rules between rows and none under the last.
  */
 export interface DescriptionItem {

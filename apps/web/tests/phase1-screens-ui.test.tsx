@@ -22,8 +22,8 @@ const sdk = {
   killSwitch: vi.fn(),
   timeseries: vi.fn(),
 };
-vi.mock("@mera/sdk", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@mera/sdk")>();
+vi.mock("@sparlby/sdk", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@sparlby/sdk")>();
   const mocked = Object.fromEntries(Object.keys(sdk).map((k) => [k, (...a: unknown[]) => sdk[k as keyof typeof sdk](...a)]));
   return { ...actual, ...mocked };
 });

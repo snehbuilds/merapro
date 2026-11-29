@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
-/* mera.css .btn, .btn--primary, .btn--ghost, .btn--danger, .btn--sm, .btn--icon */
+/* sparlby.css .btn, .btn--primary, .btn--ghost, .btn--danger, .btn--sm, .btn--icon */
 const buttonVariants = cva(
   [
     "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border font-medium",

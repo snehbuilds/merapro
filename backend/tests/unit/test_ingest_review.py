@@ -14,17 +14,17 @@ from typing import Any
 import pytest
 from pydantic import BaseModel
 
-from mera.application.ingest.research import build_messages
-from mera.domain.ports.llm import Message, ModelConfig
-from mera.infrastructure.http.safe_fetch import (
+from sparlby.application.ingest.research import build_messages
+from sparlby.domain.ports.llm import Message, ModelConfig
+from sparlby.infrastructure.http.safe_fetch import (
     AddressPolicy,
     FetchError,
     SafeFetcher,
     is_public,
     public_message,
 )
-from mera.infrastructure.ingest.feeds import NotAFeed, html_to_text, parse_feed, parse_feed_async
-from mera.infrastructure.llm.litellm_provider import LiteLLMProvider
+from sparlby.infrastructure.ingest.feeds import NotAFeed, html_to_text, parse_feed, parse_feed_async
+from sparlby.infrastructure.llm.litellm_provider import LiteLLMProvider
 
 BOMB = gzip.compress(b"\0" * 20_000_000)  # ~20 KB on the wire, 20 MB inflated
 DEFLATED = zlib.compress(b"<rss version='2.0'><channel><title>D</title></channel></rss>")
@@ -178,7 +178,7 @@ async def test_provider_error_text_is_not_kept() -> None:
     async def boom(**kw: Any) -> Any:
         raise ProviderError("invalid key sk-ant-abc123...xyz for prompt: secret article")
 
-    from mera.domain.ports.llm import LLMError
+    from sparlby.domain.ports.llm import LLMError
 
     with pytest.raises(LLMError) as ei:
         await LiteLLMProvider(acompletion=boom).structured(

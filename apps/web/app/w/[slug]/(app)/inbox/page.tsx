@@ -1,4 +1,4 @@
-import { inboxSummary, listComments } from "@mera/sdk";
+import { inboxSummary, listComments } from "@sparlby/sdk";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { InboxScreen } from "@/components/inbox/inbox-screen";

@@ -1,4 +1,4 @@
-import { clientInfo } from "@mera/sdk";
+import { clientInfo } from "@sparlby/sdk";
 import type { Metadata } from "next";
 import { ConsentForm } from "@/components/mcp/consent-form";
 import { Notice } from "@/components/ui/notice";
@@ -64,7 +64,7 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
         state: q.state ?? null,
       }}
       workspaces={session.workspaces.map((w) => ({ id: w.id, name: w.name }))}
-      issuer={process.env.MERA_PUBLIC_API_URL ?? "http://localhost:8000"}
+      issuer={process.env.SPARLBY_PUBLIC_API_URL ?? process.env.MERA_PUBLIC_API_URL ?? "http://localhost:8000"}
     />
   );
 }

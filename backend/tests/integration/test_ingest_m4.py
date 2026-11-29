@@ -18,13 +18,13 @@ from pydantic import BaseModel
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
-from mera.application.ingest.factory import ingest_config
-from mera.application.ingest.pipeline import Ingestion
-from mera.domain.ports.llm import Embeddings, LLMError, Message, ModelConfig, Structured
-from mera.infrastructure.db.models import AgentRun, AgentStep, ContentItem, Notification
-from mera.infrastructure.http.safe_fetch import FetchError, FetchResult
-from mera.infrastructure.llm.fake import FakeLLM
-from mera.workers.tasks.ingest import dispatch, find_work
+from sparlby.application.ingest.factory import ingest_config
+from sparlby.application.ingest.pipeline import Ingestion
+from sparlby.domain.ports.llm import Embeddings, LLMError, Message, ModelConfig, Structured
+from sparlby.infrastructure.db.models import AgentRun, AgentStep, ContentItem, Notification
+from sparlby.infrastructure.http.safe_fetch import FetchError, FetchResult
+from sparlby.infrastructure.llm.fake import FakeLLM
+from sparlby.workers.tasks.ingest import dispatch, find_work
 from tests.integration.test_accounts_m3 import _app, _grp, _setup
 from tests.integration.test_identity_m2 import _add_member, _h, _me, _register_login
 
@@ -355,7 +355,7 @@ async def test_pipeline_dedupes_summarises_and_scores_per_group(
     assert {i["state"] for i in listing["data"]} <= {"ready", "duplicate"}
     teaser = [i for i in listing["data"] if i["url"] == "https://news.example/teaser"]
     async with _sm(api)() as sess:
-        await sess.execute(text("SELECT set_config('mera.workspace_id', :w, false)"), {"w": ws})
+        await sess.execute(text("SELECT set_config('sparlby.workspace_id', :w, false)"), {"w": ws})
         row = (
             await sess.execute(
                 select(ContentItem).where(ContentItem.url == "https://news.example/teaser")
@@ -480,7 +480,7 @@ async def test_failures_back_off_mark_failing_once_and_stop_after_48h(
     assert h["consecutive_failures"] == 4
     assert h["last_http_status"] == 403
     async with _sm(api)() as sess:
-        await sess.execute(text("SELECT set_config('mera.workspace_id', :w, false)"), {"w": ws})
+        await sess.execute(text("SELECT set_config('sparlby.workspace_id', :w, false)"), {"w": ws})
         notes = list(
             (
                 await sess.execute(
@@ -564,7 +564,7 @@ async def test_daily_cost_cap_stops_summaries_and_notifies_once(
     assert again.capped
     assert again.ready == 0
     async with _sm(api)() as sess:
-        await sess.execute(text("SELECT set_config('mera.workspace_id', :w, false)"), {"w": ws})
+        await sess.execute(text("SELECT set_config('sparlby.workspace_id', :w, false)"), {"w": ws})
         notes = list(
             (
                 await sess.execute(
@@ -613,7 +613,7 @@ async def test_summary_failures_retry_then_show_unsummarised(
         for i in items
     )
     async with _sm(api)() as sess:
-        await sess.execute(text("SELECT set_config('mera.workspace_id', :w, false)"), {"w": ws})
+        await sess.execute(text("SELECT set_config('sparlby.workspace_id', :w, false)"), {"w": ws})
         failed = (
             (await sess.execute(select(AgentStep).where(AgentStep.state == "failed")))
             .scalars()
@@ -630,7 +630,7 @@ async def test_embedding_failures_give_up_after_three_runs(
     for _ in range(3):
         assert (await ing.enrich_pending(uuid.UUID(ws))).failed == 3
     async with _sm(api)() as sess:
-        await sess.execute(text("SELECT set_config('mera.workspace_id', :w, false)"), {"w": ws})
+        await sess.execute(text("SELECT set_config('sparlby.workspace_id', :w, false)"), {"w": ws})
         states = (await sess.execute(select(ContentItem.state))).scalars().all()
     assert set(states) == {"failed"}
     # Nothing left to do: the dispatcher stops queueing this workspace.
@@ -968,7 +968,7 @@ async def test_review_fetch_robustness_and_limits(
     del fetcher.errors["https://r.example/feed"]
 
     # The per-workspace daily item cap.
-    import mera.application.ingest.pipeline as pipeline_mod
+    import sparlby.application.ingest.pipeline as pipeline_mod
 
     monkeypatch.setattr(pipeline_mod, "DAILY_ITEM_CAP", 2)
     fetcher.pages["https://r.example/feed"] = _rss(

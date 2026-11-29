@@ -18,7 +18,7 @@ from collections.abc import Sequence
 import sqlalchemy as sa
 from alembic import op
 
-from mera.infrastructure.db.rls import APP_ROLE
+from sparlby.infrastructure.db.rls import APP_ROLE
 
 revision: str = "0017"
 down_revision: str | None = "0016"

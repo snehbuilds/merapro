@@ -9,7 +9,7 @@ import {
   type GroupOut,
   type HashtagOut,
   type TemplateOut,
-} from "@mera/sdk";
+} from "@sparlby/sdk";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Topbar } from "@/components/shell/topbar";

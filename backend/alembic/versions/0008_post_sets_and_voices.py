@@ -14,7 +14,7 @@ from alembic import op
 from pgvector.sqlalchemy import Vector
 from sqlalchemy.dialects import postgresql as pg
 
-from mera.infrastructure.db.rls import enable_rls
+from sparlby.infrastructure.db.rls import enable_rls
 
 revision: str = "0008"
 down_revision: str | None = "0007"

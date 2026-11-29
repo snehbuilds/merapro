@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from mera.api.middleware import request_log
-from mera.api.middleware.request_log import RequestLogMiddleware
+from sparlby.api.middleware import request_log
+from sparlby.api.middleware.request_log import RequestLogMiddleware
 
 
 class _CapturedLogger:

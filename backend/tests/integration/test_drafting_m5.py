@@ -15,12 +15,12 @@ from pydantic import BaseModel
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from mera.application.drafting.factory import drafting_config
-from mera.application.drafting.pipeline import Drafting
-from mera.domain.policies.content_hash import compute_content_hash
-from mera.domain.ports.llm import Message, ModelConfig, Structured
-from mera.infrastructure.db.models import AgentStep
-from mera.infrastructure.llm.fake import FakeLLM
+from sparlby.application.drafting.factory import drafting_config
+from sparlby.application.drafting.pipeline import Drafting
+from sparlby.domain.policies.content_hash import compute_content_hash
+from sparlby.domain.ports.llm import Message, ModelConfig, Structured
+from sparlby.infrastructure.db.models import AgentStep
+from sparlby.infrastructure.llm.fake import FakeLLM
 from tests.integration.test_accounts_m3 import _app, _connect, _grp, _setup
 from tests.integration.test_identity_m2 import _add_member, _h, _me, _register_login
 from tests.integration.test_ingest_m4 import (
@@ -202,7 +202,7 @@ async def test_one_story_becomes_five_distinct_variants(
 
     # Per-account cost attribution: every agent step names its variant.
     async with _sm(api)() as sess:
-        await sess.execute(text("SELECT set_config('mera.workspace_id', :w, false)"), {"w": ws})
+        await sess.execute(text("SELECT set_config('sparlby.workspace_id', :w, false)"), {"w": ws})
         steps = list(
             (
                 await sess.execute(

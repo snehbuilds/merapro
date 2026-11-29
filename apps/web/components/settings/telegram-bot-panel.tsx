@@ -1,6 +1,6 @@
 "use client";
 
-import { channelStatus, saveTelegramBot } from "@mera/sdk";
+import { channelStatus, saveTelegramBot } from "@sparlby/sdk";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";

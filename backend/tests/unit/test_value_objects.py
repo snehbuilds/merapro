@@ -4,7 +4,7 @@ import itertools
 
 import pytest
 
-from mera.domain.value_objects import Role, uuid7
+from sparlby.domain.value_objects import Role, uuid7
 
 ORDERED = [Role.VIEWER, Role.APPROVER, Role.EDITOR, Role.ADMIN, Role.OWNER]
 
@@ -57,7 +57,7 @@ def test_role_comparison_with_non_role_is_not_implemented() -> None:
 def test_uuid7_counter_overflow_rolls_into_next_millisecond(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from mera.domain.value_objects import ids
+    from sparlby.domain.value_objects import ids
 
     monkeypatch.setattr(ids, "_counter", ids._COUNTER_MAX)
     monkeypatch.setattr(ids, "_last_ms", 10**15)  # far future: forces the same-ms branch
@@ -67,7 +67,7 @@ def test_uuid7_counter_overflow_rolls_into_next_millisecond(
 
 
 def test_domain_error_code_override() -> None:
-    from mera.domain.errors import DomainError
+    from sparlby.domain.errors import DomainError
 
     assert DomainError("x").code == "domain_error"
     assert DomainError("x", code="custom").code == "custom"

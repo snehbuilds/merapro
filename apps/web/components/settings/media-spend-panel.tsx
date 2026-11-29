@@ -1,6 +1,6 @@
 "use client";
 
-import { setMediaLimits, type SpendOut } from "@mera/sdk";
+import { setMediaLimits, type SpendOut } from "@sparlby/sdk";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { usd } from "@/components/composer/media-panel";

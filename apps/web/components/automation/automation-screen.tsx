@@ -1,13 +1,13 @@
 "use client";
 
-import { useSecondFactor } from "@/components/mera/second-factor";
+import { useSecondFactor } from "@/components/sparlby/second-factor";
 import { AutopilotPanel } from "./autopilot-panel";
 import { PoliciesPanel } from "./policies-panel";
-import { killSwitch, type AutomationOut, type PolicyOut } from "@mera/sdk";
+import { killSwitch, type AutomationOut, type PolicyOut } from "@sparlby/sdk";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { AccountChip } from "@/components/mera/account-chip";
-import { GroupDot } from "@/components/mera/group-dot";
+import { AccountChip } from "@/components/sparlby/account-chip";
+import { GroupDot } from "@/components/sparlby/group-dot";
 import { Topbar } from "@/components/shell/topbar";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";

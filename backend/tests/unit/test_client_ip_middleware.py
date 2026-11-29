@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from mera.api.middleware.client_ip import TrustedClientIPMiddleware
+from sparlby.api.middleware.client_ip import TrustedClientIPMiddleware
 
 SECRET = "proxy-secret-for-tests-0123456789"
 

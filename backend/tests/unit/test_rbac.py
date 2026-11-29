@@ -11,8 +11,8 @@ import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
-from mera.domain.errors import PermissionDenied
-from mera.domain.policies.rbac import (
+from sparlby.domain.errors import PermissionDenied
+from sparlby.domain.policies.rbac import (
     ACCOUNT_SCOPED,
     KNOWN_SCOPES,
     MIN_ROLE,
@@ -20,8 +20,8 @@ from mera.domain.policies.rbac import (
     allowed,
     require,
 )
-from mera.domain.principal import MemberScopeSet, Principal, PrincipalKind
-from mera.domain.value_objects import Role
+from sparlby.domain.principal import MemberScopeSet, Principal, PrincipalKind
+from sparlby.domain.value_objects import Role
 
 
 @contextmanager

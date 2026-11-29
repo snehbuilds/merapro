@@ -12,7 +12,7 @@ const sdk = {
   requestEmailVerification: vi.fn(),
   verifyEmail: vi.fn(),
 };
-vi.mock("@mera/sdk", () => ({ ...sdk, createMeraClient: () => ({}) }));
+vi.mock("@sparlby/sdk", () => ({ ...sdk, createSparlbyClient: () => ({}) }));
 
 const { AcceptInvitation } = await import("@/components/auth/accept-invitation");
 const { VerifyEmail } = await import("@/components/auth/verify-email");

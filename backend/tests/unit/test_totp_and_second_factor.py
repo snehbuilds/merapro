@@ -8,8 +8,8 @@ from typing import Any
 
 import pytest
 
-from mera.application import second_factor
-from mera.infrastructure.crypto import totp
+from sparlby.application import second_factor
+from sparlby.infrastructure.crypto import totp
 
 RFC = base64.b32encode(b"12345678901234567890").decode()
 

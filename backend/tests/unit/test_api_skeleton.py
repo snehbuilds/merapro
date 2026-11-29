@@ -7,9 +7,9 @@ import pytest
 from fastapi import FastAPI
 from pydantic import BaseModel
 
-from mera.api.errors import Conflict
-from mera.api.main import create_app
-from mera.config import get_settings
+from sparlby.api.errors import Conflict
+from sparlby.api.main import create_app
+from sparlby.config import get_settings
 
 
 class Body(BaseModel):

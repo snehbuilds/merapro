@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 /*
- * mera.css .skel: a 10px shimmer bar on sunken paper. Reduced motion stops the
+ * sparlby.css .skel: a 10px shimmer bar on sunken paper. Reduced motion stops the
  * shimmer (globals.css), leaving a still placeholder.
  *
  * Skeletons draw the shape of the content that is coming, at its real

@@ -13,7 +13,7 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql as pg
 
-from mera.infrastructure.db.rls import APP_ROLE, USER_SETTING_SQL, enable_rls
+from sparlby.infrastructure.db.rls import APP_ROLE, USER_SETTING_SQL, enable_rls
 
 revision: str = "0003"
 down_revision: str | None = "0002"
@@ -21,7 +21,7 @@ branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
 _UUID = pg.UUID(as_uuid=True)
-_TENANT = "NULLIF(current_setting('mera.workspace_id', true), '')::uuid"
+_TENANT = "NULLIF(current_setting('sparlby.workspace_id', true), '')::uuid"
 
 
 def _ts() -> list[sa.Column]:

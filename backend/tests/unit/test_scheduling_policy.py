@@ -9,7 +9,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from mera.domain.policies.scheduling import (
+from sparlby.domain.policies.scheduling import (
     StaggerItem,
     idempotency_key,
     place,
@@ -17,7 +17,7 @@ from mera.domain.policies.scheduling import (
     stagger_violations,
     zone,
 )
-from mera.domain.value_objects.publishing import BACKOFF_CAP_SECONDS, backoff_seconds
+from sparlby.domain.value_objects.publishing import BACKOFF_CAP_SECONDS, backoff_seconds
 
 T0 = datetime(2026, 11, 10, 3, 30, tzinfo=UTC)  # 09:00 in Asia/Kolkata
 

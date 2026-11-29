@@ -9,8 +9,8 @@ from datetime import UTC, datetime, time, timedelta
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
-from mera.domain.policies.scheduling import PlacementImpossible, place, quiet_end_after, zone
-from mera.domain.policies.slot_scores import propose, score_slots
+from sparlby.domain.policies.scheduling import PlacementImpossible, place, quiet_end_after, zone
+from sparlby.domain.policies.slot_scores import propose, score_slots
 
 T0 = datetime(2026, 11, 2, 0, 0, tzinfo=UTC)  # a Monday
 ZONES = ("UTC", "America/Los_Angeles", "Asia/Kolkata", "Europe/Berlin")
@@ -114,7 +114,7 @@ def test_proposals_are_upcoming_better_than_typical_and_explained() -> None:
 
 def test_placement_needs_enough_posts_in_a_slot_and_waits_at_most_a_day() -> None:
     """P3-M0.7: two strong Tuesdays are luck, not evidence; eight are evidence."""
-    from mera.application.scheduling import MAX_SHIFT, MIN_SLOT_SAMPLES
+    from sparlby.application.scheduling import MAX_SHIFT, MIN_SLOT_SAMPLES
 
     typical = [(0, 7, 10), (3, 14, 12), (4, 8, 11), (5, 10, 9), (6, 11, 10), (0, 18, 11)]
     after = datetime(2026, 11, 9, 12, tzinfo=UTC)  # Monday 12:00, Tuesday 09:00 is 21 h away

@@ -19,7 +19,7 @@ import httpx
 import pytest
 from pydantic import SecretStr
 
-from mera.application.services.mcp_registry_service import (
+from sparlby.application.services.mcp_registry_service import (
     PACKAGE,
     SHELL,
     call_hash,
@@ -28,15 +28,15 @@ from mera.application.services.mcp_registry_service import (
     poisoned,
     untrusted,
 )
-from mera.infrastructure.mcp_client import ToolInfo
-from mera.sandbox.egress import (
+from sparlby.infrastructure.mcp_client import ToolInfo
+from sparlby.sandbox.egress import (
     EgressProxy,
     Grant,
     admin_token_from_env,
     create_egress_app,
     is_public,
 )
-from mera.sandbox.runner import UID_BASE, Sandbox, StartIn, create_sandbox_app
+from sparlby.sandbox.runner import UID_BASE, Sandbox, StartIn, create_sandbox_app
 
 SID = "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
 RELAY_TOKEN = "relay-token-0123456789"
@@ -254,8 +254,8 @@ async def test_egress_grant_api_needs_a_real_admin_token() -> None:
 
 
 def _registry(transport: httpx.AsyncBaseTransport, **kw: object):  # type: ignore[no-untyped-def]
-    from mera.application.services.mcp_registry_service import McpRegistryService
-    from mera.config import Settings
+    from sparlby.application.services.mcp_registry_service import McpRegistryService
+    from sparlby.config import Settings
 
     settings = Settings(
         _env_file=None,  # type: ignore[call-arg]
@@ -271,7 +271,7 @@ def _registry(transport: httpx.AsyncBaseTransport, **kw: object):  # type: ignor
 
 
 def _stdio_server(hosts: list[str]):  # type: ignore[no-untyped-def]
-    from mera.infrastructure.db.models import McpServer
+    from sparlby.infrastructure.db.models import McpServer
 
     return McpServer(
         id=uuid.UUID(SID),
@@ -328,7 +328,7 @@ async def test_registry_starts_servers_with_the_token_and_a_per_server_egress_gr
 
 
 async def test_registry_refuses_stdio_without_the_relay_token() -> None:
-    from mera.infrastructure.mcp_client import McpClientError
+    from sparlby.infrastructure.mcp_client import McpClientError
 
     svc = _registry(httpx.MockTransport(lambda r: httpx.Response(200, json={})))
     with pytest.raises(McpClientError, match="MCP_SANDBOX_TOKEN"):

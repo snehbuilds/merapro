@@ -8,9 +8,9 @@ from typing import Any
 
 import httpx
 
-from mera.api.v1.routers.media import _TYPES
-from mera.mcp.api import Caller, MeraApi, Sealer
-from mera.mcp.server import Context, McpServer
+from sparlby.api.v1.routers.media import _TYPES
+from sparlby.mcp.api import Caller, MeraApi, Sealer
+from sparlby.mcp.server import Context, McpServer
 
 WS_ID = str(uuid.uuid4())
 ACC_ID = str(uuid.uuid4())

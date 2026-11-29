@@ -10,9 +10,9 @@ import {
 import { cn } from "@/lib/utils";
 
 /*
- * mera.css .status: shape + label, never colour alone.
+ * sparlby.css .status: shape + label, never colour alone.
  * Shapes: full (filled circle), ring (outline), half (half-filled), diamond.
- * Danger with the default "full" shape becomes a diamond, as in mera.css,
+ * Danger with the default "full" shape becomes a diamond, as in sparlby.css,
  * so danger always carries a second cue beyond hue.
  *
  * Two ways to use it:

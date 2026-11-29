@@ -1,4 +1,4 @@
-import { auditLog, listCalls, listClients, listServers } from "@mera/sdk";
+import { auditLog, listCalls, listClients, listServers } from "@sparlby/sdk";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { McpScreen } from "@/components/mcp/mcp-screen";

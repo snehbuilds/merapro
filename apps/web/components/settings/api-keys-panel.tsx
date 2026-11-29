@@ -1,10 +1,10 @@
 "use client";
 
-import { createApiKey, revokeApiKey, type ApiKeyOut } from "@mera/sdk";
+import { createApiKey, revokeApiKey, type ApiKeyOut } from "@sparlby/sdk";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { DataTable, dataTableColumns } from "@/components/mera/data-table";
-import { SecretReveal } from "@/components/mera/secret-reveal";
+import { DataTable, dataTableColumns } from "@/components/sparlby/data-table";
+import { SecretReveal } from "@/components/sparlby/secret-reveal";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { EmptyState } from "@/components/ui/empty-state";

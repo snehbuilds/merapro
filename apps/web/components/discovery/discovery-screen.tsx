@@ -1,10 +1,10 @@
 "use client";
 
-import { contentStats, createPostSet, dismissContentItem, listPillars, trending, type GroupOut } from "@mera/sdk";
+import { contentStats, createPostSet, dismissContentItem, listPillars, trending, type GroupOut } from "@sparlby/sdk";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
-import { GroupDot } from "@/components/mera/group-dot";
+import { GroupDot } from "@/components/sparlby/group-dot";
 import { Topbar } from "@/components/shell/topbar";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";

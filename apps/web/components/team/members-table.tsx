@@ -1,11 +1,11 @@
 "use client";
 
-import { useSecondFactor } from "@/components/mera/second-factor";
-import { changeMemberRole, removeMember, type Role } from "@mera/sdk";
+import { useSecondFactor } from "@/components/sparlby/second-factor";
+import { changeMemberRole, removeMember, type Role } from "@sparlby/sdk";
 import type { WorkspaceMember } from "@/lib/api/models";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { DataTable, dataTableColumns } from "@/components/mera/data-table";
+import { DataTable, dataTableColumns } from "@/components/sparlby/data-table";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/field";
 import { Tag } from "@/components/ui/tag";

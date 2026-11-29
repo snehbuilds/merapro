@@ -10,10 +10,10 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from mera.domain.policies import text_checks
-from mera.infrastructure.media import images
-from mera.infrastructure.platforms.capabilities import CAPABILITIES
-from mera.infrastructure.storage.filesystem import (
+from sparlby.domain.policies import text_checks
+from sparlby.infrastructure.media import images
+from sparlby.infrastructure.platforms.capabilities import CAPABILITIES
+from sparlby.infrastructure.storage.filesystem import (
     FilesystemObjectStore,
     InvalidKey,
     signing_key_from_secret,
@@ -198,7 +198,7 @@ async def test_signed_urls_expire_and_cannot_be_reused_for_another_key(
 
 
 def test_text_diff_is_word_level_and_reassembles_both_sides() -> None:
-    from mera.domain.policies.version_diff import text_ops
+    from sparlby.domain.policies.version_diff import text_ops
 
     a = "Postgres 18 ships async I/O for read-heavy workloads."
     b = "Postgres 18 finally ships async I/O for analytics workloads."
@@ -237,7 +237,7 @@ def test_signatures_must_be_lowercase_hex(store: FilesystemObjectStore) -> None:
 
 
 def test_skill_render_drops_text_a_reviewer_cannot_see() -> None:
-    from mera.skills.loader import render
+    from sparlby.skills.loader import render
 
     md = (
         "# Hook\nWrite a hook.​\U000e0049\U000e0047\n"

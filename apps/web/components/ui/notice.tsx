@@ -4,7 +4,7 @@ import { Icon, type IconName } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 /*
- * mera.css .notice: an inline note on the page, tinted by tone, with an icon
+ * sparlby.css .notice: an inline note on the page, tinted by tone, with an icon
  * in the tone's ink. Body text stays muted ink so tinted backgrounds keep AA.
  * `title` renders as the strong lead; `actions` is a row of small buttons
  * under the text.

@@ -1,4 +1,4 @@
-import { createMeraClient, oauthExchange, stepUp } from "@mera/sdk";
+import { createSparlbyClient, oauthExchange, stepUp } from "@sparlby/sdk";
 import { NextResponse, type NextRequest } from "next/server";
 import { trustedHeaders } from "./client-ip";
 import { mfaChallenge, setMfaCookie } from "./mfa";
@@ -135,7 +135,7 @@ function readVerifier(request: NextRequest): { verifier: string; next: string; s
  */
 function continueTo(path: string): NextResponse {
   const href = path.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-  const html = `<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${href}"><title>Signing in · Mera</title><p><a href="${href}">Continue to Mera</a></p>`;
+  const html = `<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${href}"><title>Signing in · Sparlby</title><p><a href="${href}">Continue to Sparlby</a></p>`;
   return new NextResponse(html, {
     status: 200,
     headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer" },
@@ -159,7 +159,7 @@ export async function handleOAuthCallback(
     return continueTo(`/api/session/oauth/step-up?code=${encodeURIComponent(code)}`);
   }
 
-  const client = createMeraClient({ baseUrl: deps.apiBaseUrl ?? apiBaseUrl(), fetch: deps.fetch });
+  const client = createSparlbyClient({ baseUrl: deps.apiBaseUrl ?? apiBaseUrl(), fetch: deps.fetch });
   const headers = trustedHeaders(request.headers, deps.proxySecret ?? (process.env.MERA_WEB_PROXY_SECRET || undefined));
   const result = await oauthExchange({ client, headers, body: { code, code_verifier: stored.verifier } }).catch(() => null);
   if (!result?.data || !result.response?.ok) {
@@ -195,7 +195,7 @@ export async function handleStepUp(
   const { accessToken } = readSessionTokens(request.cookies);
   let fragment = "step_up_error=1";
   if (stored?.stepUp && code && accessToken) {
-    const client = createMeraClient({ baseUrl: deps.apiBaseUrl ?? apiBaseUrl(), accessToken, fetch: deps.fetch });
+    const client = createSparlbyClient({ baseUrl: deps.apiBaseUrl ?? apiBaseUrl(), accessToken, fetch: deps.fetch });
     const headers = trustedHeaders(request.headers, deps.proxySecret ?? (process.env.MERA_WEB_PROXY_SECRET || undefined));
     const result = await stepUp({ client, headers, body: { code, code_verifier: stored.verifier } }).catch(() => null);
     if (result?.data && result.response?.ok) fragment = `step_up=${encodeURIComponent(result.data.proof)}`;

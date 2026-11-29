@@ -1,9 +1,9 @@
 "use client";
 
-import { createInvitation, revokeInvitation, type InvitationOut } from "@mera/sdk";
+import { createInvitation, revokeInvitation, type InvitationOut } from "@sparlby/sdk";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { SecretReveal } from "@/components/mera/secret-reveal";
+import { SecretReveal } from "@/components/sparlby/secret-reveal";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Field, Input, Select } from "@/components/ui/field";

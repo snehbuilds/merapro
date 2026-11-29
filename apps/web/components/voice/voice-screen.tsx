@@ -1,10 +1,10 @@
 "use client";
 
-import { createVoice, deleteVoice, sampleVoice, updateVoice, type AccountOut, type GroupOut, type Platform } from "@mera/sdk";
+import { createVoice, deleteVoice, sampleVoice, updateVoice, type AccountOut, type GroupOut, type Platform } from "@sparlby/sdk";
 import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
-import { PlatformPreview } from "@/components/mera/platform-preview";
+import { PlatformPreview } from "@/components/sparlby/platform-preview";
 import { Topbar } from "@/components/shell/topbar";
 import { Button } from "@/components/ui/button";
 import { DescriptionList } from "@/components/ui/description-list";

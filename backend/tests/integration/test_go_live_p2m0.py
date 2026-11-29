@@ -121,7 +121,7 @@ async def test_future_rows_land_in_their_month_and_stay_tenant_scoped(
 
     ws = uuid.uuid4()
     async with app_engine.begin() as c:
-        await c.execute(text("SELECT set_config('mera.workspace_id', :w, true)"), {"w": str(ws)})
+        await c.execute(text("SELECT set_config('sparlby.workspace_id', :w, true)"), {"w": str(ws)})
         await c.execute(
             text(
                 "INSERT INTO audit_log (created_at, workspace_id, actor_type, surface, action) "
@@ -140,7 +140,7 @@ async def test_future_rows_land_in_their_month_and_stay_tenant_scoped(
     # Another workspace sees nothing through the parent.
     async with app_engine.begin() as c:
         await c.execute(
-            text("SELECT set_config('mera.workspace_id', :w, true)"), {"w": str(uuid.uuid4())}
+            text("SELECT set_config('sparlby.workspace_id', :w, true)"), {"w": str(uuid.uuid4())}
         )
         n = (
             await c.execute(text("SELECT count(*) FROM audit_log WHERE action = 'test.partition'"))
@@ -149,8 +149,8 @@ async def test_future_rows_land_in_their_month_and_stay_tenant_scoped(
 
 
 async def test_preflight_database_probe(postgres_urls: tuple[str, str]) -> None:
-    from mera import preflight
-    from mera.config import Settings, get_settings
+    from sparlby import preflight
+    from sparlby.config import Settings, get_settings
 
     base = get_settings().model_dump()
     app = Settings(**{**base, "database_url": postgres_urls[1]})

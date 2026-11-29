@@ -27,7 +27,7 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql as pg
 
-from mera.infrastructure.db.rls import APP_ROLE
+from sparlby.infrastructure.db.rls import APP_ROLE
 
 revision: str = "0016"
 down_revision: str | None = "0015"

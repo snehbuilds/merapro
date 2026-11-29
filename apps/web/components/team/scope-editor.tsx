@@ -1,6 +1,6 @@
 "use client";
 
-import { getMemberScopes, setMemberScopes } from "@mera/sdk";
+import { getMemberScopes, setMemberScopes } from "@sparlby/sdk";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";

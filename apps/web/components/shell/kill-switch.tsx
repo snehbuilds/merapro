@@ -1,7 +1,7 @@
 "use client";
 
-import { useSecondFactor } from "@/components/mera/second-factor";
-import { killSwitch, listAutomation } from "@mera/sdk";
+import { useSecondFactor } from "@/components/sparlby/second-factor";
+import { killSwitch, listAutomation } from "@sparlby/sdk";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { Icon } from "@/components/icons";
@@ -11,7 +11,7 @@ import { displayMessage } from "@/lib/api/errors";
 import { isAdminRole } from "@/lib/workspace";
 
 /*
- * mera.css .killswitch — the one action that must never be hunted for. Loud on
+ * sparlby.css .killswitch — the one action that must never be hunted for. Loud on
  * purpose, isolated on purpose: nothing else lives at the bottom of the rail.
  *
  * Live since Sprint 8 (M6.12): stops the whole workspace. While stopped, no

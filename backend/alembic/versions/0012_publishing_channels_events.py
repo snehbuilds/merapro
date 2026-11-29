@@ -35,7 +35,7 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql as pg
 
-from mera.infrastructure.db.rls import USER_SETTING_SQL, enable_rls
+from sparlby.infrastructure.db.rls import USER_SETTING_SQL, enable_rls
 
 revision: str = "0012"
 down_revision: str | None = "0011"
@@ -43,7 +43,7 @@ branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
 _UUID = pg.UUID(as_uuid=True)
-_TENANT = "NULLIF(current_setting('mera.workspace_id', true), '')::uuid"
+_TENANT = "NULLIF(current_setting('sparlby.workspace_id', true), '')::uuid"
 
 
 def _ws() -> sa.Column:
@@ -371,10 +371,10 @@ def upgrade() -> None:
     # The bot worker resolving an inbound chat: exactly the rows for that chat.
     op.execute(
         "CREATE POLICY binding_chat ON approver_binding USING ("
-        "channel_type = current_setting('mera.channel_type', true) AND "
-        "external_id = current_setting('mera.channel_external_id', true)) WITH CHECK ("
-        "channel_type = current_setting('mera.channel_type', true) AND "
-        "external_id = current_setting('mera.channel_external_id', true))"
+        "channel_type = current_setting('sparlby.channel_type', true) AND "
+        "external_id = current_setting('sparlby.channel_external_id', true)) WITH CHECK ("
+        "channel_type = current_setting('sparlby.channel_type', true) AND "
+        "external_id = current_setting('sparlby.channel_external_id', true))"
     )
     # A workspace sees (read-only) the bindings of its own members, for the Approval
     # Channels screen and for dispatching cards to them.
@@ -405,7 +405,7 @@ def upgrade() -> None:
     )
     op.execute(
         "CREATE POLICY pairing_lookup ON pairing_code USING ("
-        "code_hash = current_setting('mera.pairing_code_hash', true))"
+        "code_hash = current_setting('sparlby.pairing_code_hash', true))"
     )
 
     op.create_table(
@@ -420,10 +420,10 @@ def upgrade() -> None:
     op.execute("ALTER TABLE channel_pairing_attempt FORCE ROW LEVEL SECURITY")
     op.execute(
         "CREATE POLICY attempt_chat ON channel_pairing_attempt USING ("
-        "channel_type = current_setting('mera.channel_type', true) AND "
-        "external_id = current_setting('mera.channel_external_id', true)) WITH CHECK ("
-        "channel_type = current_setting('mera.channel_type', true) AND "
-        "external_id = current_setting('mera.channel_external_id', true))"
+        "channel_type = current_setting('sparlby.channel_type', true) AND "
+        "external_id = current_setting('sparlby.channel_external_id', true)) WITH CHECK ("
+        "channel_type = current_setting('sparlby.channel_type', true) AND "
+        "external_id = current_setting('sparlby.channel_external_id', true))"
     )
 
     # ----------------------------------------------------------- channel_message

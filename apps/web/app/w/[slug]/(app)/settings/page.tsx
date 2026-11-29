@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getSecondFactorPolicy, mediaSpend, securityStatus } from "@mera/sdk";
+import { getSecondFactorPolicy, mediaSpend, securityStatus } from "@sparlby/sdk";
 import { ApiKeysPanel } from "@/components/settings/api-keys-panel";
 import { WorkspaceAccessNotice } from "@/components/security/workspace-access-notice";
 import { DigestPanel, ExportsPanel, MyDataPanel, SecurityAlertsPanel, WebhooksPanel } from "@/components/settings/integrations-panels";

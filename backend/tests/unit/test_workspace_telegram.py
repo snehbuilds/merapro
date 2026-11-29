@@ -11,11 +11,11 @@ import pytest
 from fastapi import FastAPI
 from pydantic import SecretStr
 
-from mera.api.v1.routers import channels
-from mera.application.channels.bot import BotRuntime
-from mera.application.channels.workspace_telegram import KEY, seal
-from mera.domain.ports.key_provider import DecryptionError
-from mera.infrastructure.crypto.envelope import LocalKeyProvider
+from sparlby.api.v1.routers import channels
+from sparlby.application.channels.bot import BotRuntime
+from sparlby.application.channels.workspace_telegram import KEY, seal
+from sparlby.domain.ports.key_provider import DecryptionError
+from sparlby.infrastructure.crypto.envelope import LocalKeyProvider
 
 
 def test_workspace_bot_token_is_encrypted_and_bound_to_workspace() -> None:

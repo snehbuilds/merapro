@@ -14,13 +14,13 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import InvalidRequestError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
-from mera.application.services.account_service import AccountMaintenance
-from mera.domain.context import WorkspaceContext
-from mera.domain.ports.key_provider import DecryptionError
-from mera.domain.value_objects.platform import Platform
-from mera.infrastructure.db.models import Workspace, WorkspaceMember
-from mera.infrastructure.db.session import set_workspace, workspace_transaction
-from mera.workers.tasks.accounts import sweep
+from sparlby.application.services.account_service import AccountMaintenance
+from sparlby.domain.context import WorkspaceContext
+from sparlby.domain.ports.key_provider import DecryptionError
+from sparlby.domain.value_objects.platform import Platform
+from sparlby.infrastructure.db.models import Workspace, WorkspaceMember
+from sparlby.infrastructure.db.session import set_workspace, workspace_transaction
+from sparlby.workers.tasks.accounts import sweep
 from tests.integration.conftest import make_api
 from tests.integration.test_identity_m2 import (
     _add_member,

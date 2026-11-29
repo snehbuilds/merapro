@@ -8,7 +8,7 @@ from datetime import UTC, datetime, timedelta
 import jwt
 import pytest
 
-from mera.infrastructure.crypto import passwords, tokens
+from sparlby.infrastructure.crypto import passwords, tokens
 
 SECRET = "s" * 40
 

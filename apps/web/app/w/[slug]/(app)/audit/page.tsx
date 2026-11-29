@@ -1,4 +1,4 @@
-import { auditLog } from "@mera/sdk";
+import { auditLog } from "@sparlby/sdk";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AuditScreen } from "@/components/audit/audit-screen";

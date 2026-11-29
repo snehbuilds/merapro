@@ -9,8 +9,8 @@ import uuid
 
 import pytest
 
-from mera.domain.ports.key_provider import DecryptionError
-from mera.infrastructure.crypto.envelope import LocalKeyProvider
+from sparlby.domain.ports.key_provider import DecryptionError
+from sparlby.infrastructure.crypto.envelope import LocalKeyProvider
 
 WS_A, WS_B = uuid.uuid4(), uuid.uuid4()
 K1, K2 = os.urandom(32), os.urandom(32)

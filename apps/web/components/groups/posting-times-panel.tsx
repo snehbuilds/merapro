@@ -1,6 +1,6 @@
 "use client";
 
-import { postingSlots, updateGroup, type GroupOut, type PostingSlotOut } from "@mera/sdk";
+import { postingSlots, updateGroup, type GroupOut, type PostingSlotOut } from "@sparlby/sdk";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";

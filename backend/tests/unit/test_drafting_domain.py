@@ -9,9 +9,9 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from mera.application.agents.fence import fenced, neutralise
-from mera.domain.policies import targets, text_checks
-from mera.domain.policies.content_hash import (
+from sparlby.application.agents.fence import fenced, neutralise
+from sparlby.domain.policies import targets, text_checks
+from sparlby.domain.policies.content_hash import (
     MediaRef,
     VariantHash,
     compute_composite_hash,
@@ -237,9 +237,9 @@ def test_banned_phrase_run_together_and_pii_edge_cases() -> None:
 
 
 def test_shingle_overlap_and_editor_reconciliation() -> None:
-    from mera.application.agents.reviewers import EditorOutput, FactualClaim
-    from mera.application.drafting.core import shingle_overlap
-    from mera.application.drafting.pipeline import _reconcile, _safe_link
+    from sparlby.application.agents.reviewers import EditorOutput, FactualClaim
+    from sparlby.application.drafting.core import shingle_overlap
+    from sparlby.application.drafting.pipeline import _reconcile, _safe_link
 
     a = "the quick brown fox jumps over the lazy dog every single morning"
     assert shingle_overlap(a, a) == 1.0

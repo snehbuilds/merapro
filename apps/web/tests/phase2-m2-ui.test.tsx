@@ -7,8 +7,8 @@ const router = { replace: vi.fn(), refresh: vi.fn(), push: vi.fn() };
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 const sdk = { secondFactor: vi.fn(), mfaSetup: vi.fn(), mfaConfirm: vi.fn(), setPin: vi.fn() };
-vi.mock("@mera/sdk", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@mera/sdk")>();
+vi.mock("@sparlby/sdk", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@sparlby/sdk")>();
   const mocked = Object.fromEntries(Object.keys(sdk).map((k) => [k, (...a: unknown[]) => sdk[k as keyof typeof sdk](...a)]));
   return { ...actual, ...mocked };
 });
@@ -20,7 +20,7 @@ vi.mock("@/lib/api/browser", async (importOriginal) => {
 });
 
 const { LoginForm } = await import("@/components/auth/login-form");
-const { SecondFactorProvider, useSecondFactor } = await import("@/components/mera/second-factor");
+const { SecondFactorProvider, useSecondFactor } = await import("@/components/sparlby/second-factor");
 const { SecurityScreen } = await import("@/components/security/security-screen");
 const { ShellProvider } = await import("@/components/shell/shell-provider");
 

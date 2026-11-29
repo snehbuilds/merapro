@@ -1,11 +1,11 @@
 "use client";
 
-import { completeConnect, connectChoices, reauthorizeAccount, type AccountOut, type GroupOut } from "@mera/sdk";
+import { completeConnect, connectChoices, reauthorizeAccount, type AccountOut, type GroupOut } from "@sparlby/sdk";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { AccountChip } from "@/components/mera/account-chip";
-import { DataTable, dataTableColumns } from "@/components/mera/data-table";
-import { GroupDot } from "@/components/mera/group-dot";
+import { AccountChip } from "@/components/sparlby/account-chip";
+import { DataTable, dataTableColumns } from "@/components/sparlby/data-table";
+import { GroupDot } from "@/components/sparlby/group-dot";
 import { Topbar } from "@/components/shell/topbar";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";

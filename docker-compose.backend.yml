@@ -9,18 +9,18 @@ x-backend-env: &backend-env
   environment: &backend-environment
     # A deploy must explicitly choose its environment.  Falling back to development here
     # would disable production-only safeguards on a public host.
-    MERA_ENV: ${MERA_ENV:?set MERA_ENV to staging or production}
-    MERA_MASTER_KEY: ${MERA_MASTER_KEY}
-    MERA_SECRET_KEY: ${MERA_SECRET_KEY}
-    MERA_PUBLIC_URL: ${MERA_PUBLIC_URL:-https://drtea.cloud}
-    MERA_API_URL: ${MERA_API_URL:-http://api:8000}
-    MERA_PUBLIC_API_URL: ${MERA_PUBLIC_API_URL:-https://api.drtea.cloud}
+    MERA_ENV: ${SPARLBY_ENV:-${MERA_ENV:?set SPARLBY_ENV or MERA_ENV to staging or production}}
+    MERA_MASTER_KEY: ${SPARLBY_MASTER_KEY:-${MERA_MASTER_KEY}}
+    MERA_SECRET_KEY: ${SPARLBY_SECRET_KEY:-${MERA_SECRET_KEY}}
+    MERA_PUBLIC_URL: ${SPARLBY_PUBLIC_URL:-${MERA_PUBLIC_URL:-https://sparlby.com}}
+    MERA_API_URL: ${SPARLBY_API_URL:-${MERA_API_URL:-http://api:8000}}
+    MERA_PUBLIC_API_URL: ${SPARLBY_PUBLIC_API_URL:-${MERA_PUBLIC_API_URL:-https://api.sparlby.com}}
     SANDBOX_MODE: ${SANDBOX_MODE:-false}
     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-    MERA_APP_DB_PASSWORD: ${MERA_APP_DB_PASSWORD}
+    MERA_APP_DB_PASSWORD: ${SPARLBY_APP_DB_PASSWORD:-${MERA_APP_DB_PASSWORD}}
     DATABASE_URL: ${DATABASE_URL}
     DATABASE_MIGRATION_URL: ${DATABASE_MIGRATION_URL}
-    WEB_PROXY_SECRET: ${MERA_WEB_PROXY_SECRET:-}
+    WEB_PROXY_SECRET: ${SPARLBY_WEB_PROXY_SECRET:-${MERA_WEB_PROXY_SECRET:-}}
     SANDBOX_LLM: ${SANDBOX_LLM:-false}
     MEDIA_ROOT: /var/lib/mera/media
     FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
@@ -50,7 +50,7 @@ services:
       POSTGRES_DB: mera
       POSTGRES_USER: mera
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      MERA_APP_DB_PASSWORD: ${MERA_APP_DB_PASSWORD}
+      MERA_APP_DB_PASSWORD: ${SPARLBY_APP_DB_PASSWORD:-${MERA_APP_DB_PASSWORD}}
     command: >
       postgres -c max_connections=200
                -c shared_preload_libraries=pg_stat_statements
@@ -111,7 +111,7 @@ services:
       [
         "python",
         "-m",
-        "mera.workers.main",
+        "sparlby.workers.main",
         "--queues",
         "ingest,agents,media,publish,accounts,metrics,approvals,notify,integrations",
       ]
@@ -121,7 +121,7 @@ services:
     networks: [default, sandbox_rpc]
     stop_grace_period: 60s
     healthcheck:
-      test: ["CMD", "python", "-m", "mera.workers.health"]
+      test: ["CMD", "python", "-m", "sparlby.workers.health"]
       interval: 20s
       timeout: 5s
       retries: 3
@@ -130,7 +130,7 @@ services:
   seed:
     build: { context: ./backend, target: worker, secrets: [corp_ca] }
     <<: *backend-env
-    command: ["python", "-m", "mera.seed"]
+    command: ["python", "-m", "sparlby.seed"]
     depends_on:
       api: { condition: service_healthy }
     volumes: ["media:/var/lib/mera/media"]
@@ -161,10 +161,10 @@ services:
       MCP_SERVICE_SECRET: ${MCP_SERVICE_SECRET:-}
       MCP_RESOURCE_URL: ${MCP_RESOURCE_URL:-http://localhost:8002/mcp}
       MCP_ALLOWED_ORIGINS: ${MCP_ALLOWED_ORIGINS:-[]}
-      MERA_PUBLIC_URL: ${MERA_PUBLIC_URL:-https://drtea.cloud}
-      MERA_API_URL: ${MERA_PUBLIC_API_URL:-https://drtea.cloud/api/v1}
+      MERA_PUBLIC_URL: ${SPARLBY_PUBLIC_URL:-${MERA_PUBLIC_URL:-https://sparlby.com}}
+      MERA_API_URL: ${SPARLBY_PUBLIC_API_URL:-${MERA_PUBLIC_API_URL:-https://sparlby.com/api/v1}}
       MCP_API_URL: http://api:8000
-      MERA_ENV: ${MERA_ENV:?set MERA_ENV to staging or production}
+      MERA_ENV: ${SPARLBY_ENV:-${MERA_ENV:?set SPARLBY_ENV or MERA_ENV to staging or production}}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       LOG_FORMAT: ${LOG_FORMAT:-json}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
@@ -198,7 +198,7 @@ services:
     cap_add: [SETUID, SETGID, CHOWN, KILL]
     security_opt: ["no-new-privileges:true"]
     environment:
-      MERA_ENV: ${MERA_ENV:-development}
+      MERA_ENV: ${SPARLBY_ENV:-${MERA_ENV:-development}}
       MCP_SANDBOX_TOKEN: ${MCP_SANDBOX_TOKEN:?set MCP_SANDBOX_TOKEN}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       LOG_FORMAT: ${LOG_FORMAT:-json}
@@ -212,7 +212,7 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     environment:
-      MERA_ENV: ${MERA_ENV:-development}
+      MERA_ENV: ${SPARLBY_ENV:-${MERA_ENV:-development}}
       MCP_EGRESS_ADMIN_TOKEN: ${MCP_EGRESS_ADMIN_TOKEN:?set MCP_EGRESS_ADMIN_TOKEN}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       LOG_FORMAT: ${LOG_FORMAT:-json}

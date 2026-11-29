@@ -4,14 +4,14 @@ import { Icon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 /*
- * mera.css .chip: the filter-bar pill.
+ * sparlby.css .chip: the filter-bar pill.
  *   variant="toggle" (default)  pass `pressed`; rendered as aria-pressed, and the
  *                               pressed chip inverts (ink on paper → paper on ink).
  *   variant="filter"            a trigger that opens a filter menu; leads with
  *                               the filter glyph and carries no pressed state
  *                               (pass aria-haspopup / aria-expanded from the menu).
  * `count` renders a mono suffix ("Pending 7"); inside a pressed chip it inherits
- * the inverse ink, because --fg-subtle on --bg-inverse is under 3:1 (mera.css).
+ * the inverse ink, because --fg-subtle on --bg-inverse is under 3:1 (sparlby.css).
  */
 const chipVariants = cva(
   [

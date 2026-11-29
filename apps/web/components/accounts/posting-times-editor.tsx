@@ -1,6 +1,6 @@
 "use client";
 
-import type { PostingTime } from "@mera/sdk";
+import type { PostingTime } from "@sparlby/sdk";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";

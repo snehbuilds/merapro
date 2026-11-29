@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
-/* mera.css kbd: mono, raised, 2px bottom border like a physical key. */
+/* sparlby.css kbd: mono, raised, 2px bottom border like a physical key. */
 export function Kbd({ className, ...props }: ComponentProps<"kbd">) {
   return (
     <kbd

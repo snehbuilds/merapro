@@ -1,7 +1,7 @@
 import {
   agentCosts,
   contentStats,
-  createMeraClient,
+  createSparlbyClient,
   getAgentRun,
   getContentItem,
   getPostSet as getPostSetOp,
@@ -32,12 +32,12 @@ import {
   type HashtagOut,
   type InvitationOut,
   type MeOut,
-  type MeraClient,
+  type SparlbyClient,
   type NotificationOut,
   type ScopesOut,
   type TemplateOut,
   type WorkspaceOut,
-} from "@mera/sdk";
+} from "@sparlby/sdk";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
@@ -73,9 +73,9 @@ export class ApiRequestError extends Error {
   }
 }
 
-export const serverClient = cache(async (): Promise<MeraClient> => {
+export const serverClient = cache(async (): Promise<SparlbyClient> => {
   const { accessToken } = readSessionTokens(await cookies());
-  return createMeraClient({ baseUrl: apiBaseUrl(), accessToken });
+  return createSparlbyClient({ baseUrl: apiBaseUrl(), accessToken });
 });
 
 interface SdkResult<T> {

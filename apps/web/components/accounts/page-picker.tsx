@@ -1,6 +1,6 @@
 "use client";
 
-import { completeConnect } from "@mera/sdk";
+import { completeConnect } from "@sparlby/sdk";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { ConnectResult, PageChoice } from "@/lib/accounts";

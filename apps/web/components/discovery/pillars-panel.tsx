@@ -1,6 +1,6 @@
 "use client";
 
-import { createPillar, deletePillar, updatePillar, type GroupOut, type PillarPatch } from "@mera/sdk";
+import { createPillar, deletePillar, updatePillar, type GroupOut, type PillarPatch } from "@sparlby/sdk";
 import { useId, useState, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";

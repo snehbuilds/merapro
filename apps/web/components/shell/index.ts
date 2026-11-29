@@ -2,7 +2,6 @@ export { CommandPalette } from "./command-palette";
 export { CreateWorkspaceDialog } from "./create-workspace-dialog";
 export { KillSwitch } from "./kill-switch";
 export { Rail, RAIL_ID } from "./rail";
-export { ScreenPlaceholder } from "./screen-placeholder";
 export { ShellProvider, useShell } from "./shell-provider";
 export { SkipLink } from "./skip-link";
 export { ThemeToggle } from "./theme-toggle";

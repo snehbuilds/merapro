@@ -11,14 +11,14 @@ from typing import Any
 
 import pytest
 
-from mera.infrastructure.http.safe_fetch import (
+from sparlby.infrastructure.http.safe_fetch import (
     AddressPolicy,
     FetchError,
     SafeFetcher,
     is_public,
     validate_public_url,
 )
-from mera.infrastructure.ingest.feeds import (
+from sparlby.infrastructure.ingest.feeds import (
     NotAFeed,
     decode,
     detect_language,

@@ -10,12 +10,12 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from mera.application.publishing import publisher as pub_mod
-from mera.application.publishing.publisher import Publisher, _Prepared
-from mera.domain.ports.platform_adapter import PublishPayload, PublishResult
-from mera.domain.value_objects.posts import VariantState
-from mera.domain.value_objects.publishing import MAX_PUBLISH_ATTEMPTS, ScheduledState
-from mera.infrastructure.db.models import (
+from sparlby.application.publishing import publisher as pub_mod
+from sparlby.application.publishing.publisher import Publisher, _Prepared
+from sparlby.domain.ports.platform_adapter import PublishPayload, PublishResult
+from sparlby.domain.value_objects.posts import VariantState
+from sparlby.domain.value_objects.publishing import MAX_PUBLISH_ATTEMPTS, ScheduledState
+from sparlby.infrastructure.db.models import (
     PostVariant,
     PostVersion,
     PublishedComment,

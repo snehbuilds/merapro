@@ -23,7 +23,7 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql as pg
 
-from mera.infrastructure.db.rls import enable_rls
+from sparlby.infrastructure.db.rls import enable_rls
 
 revision: str = "0025"
 down_revision: str | None = "0024"
@@ -31,8 +31,8 @@ branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
 _UUID = pg.UUID(as_uuid=True)
-_SCAN = "current_setting('mera.security_scan', true) = 'on'"
-_TENANT = "NULLIF(current_setting('mera.workspace_id', true), '')::uuid"
+_SCAN = "current_setting('sparlby.security_scan', true) = 'on'"
+_TENANT = "NULLIF(current_setting('sparlby.workspace_id', true), '')::uuid"
 
 
 def _now(name: str = "created_at") -> sa.Column[object]:

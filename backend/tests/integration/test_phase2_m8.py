@@ -23,16 +23,16 @@ import pydantic
 import pytest
 from sqlalchemy import select
 
-from mera.application.services.mcp_auth_service import s256
-from mera.domain.context import WorkspaceContext
-from mera.infrastructure.crypto.api_keys import hash_key
-from mera.infrastructure.db.models import AuditLog, McpGrant
-from mera.infrastructure.db.session import workspace_transaction
-from mera.mcp.api import MeraApi
-from mera.mcp.http import create_mcp_app
-from mera.mcp.server import MODERN
-from mera.mcp.stdio import serve
-from mera.mcp.tools import TOOLS
+from sparlby.application.services.mcp_auth_service import s256
+from sparlby.domain.context import WorkspaceContext
+from sparlby.infrastructure.crypto.api_keys import hash_key
+from sparlby.infrastructure.db.models import AuditLog, McpGrant
+from sparlby.infrastructure.db.session import workspace_transaction
+from sparlby.mcp.api import MeraApi
+from sparlby.mcp.http import create_mcp_app
+from sparlby.mcp.server import MODERN
+from sparlby.mcp.stdio import serve
+from sparlby.mcp.tools import TOOLS
 from tests.integration.test_accounts_m3 import _app, _connect, _setup
 from tests.integration.test_drafting_m5 import CapturingDeferrer, _group, _run_queued, deferrer  # noqa: F401
 from tests.integration.test_identity_m2 import PASSWORD, _h
@@ -404,7 +404,7 @@ async def test_second_factor_goes_through_a_mera_page(
     deferrer: CapturingDeferrer,
     quiet: CapturingDeferrer,
 ) -> None:
-    from mera.infrastructure.platforms.engagement import FakeEngagement
+    from sparlby.infrastructure.platforms.engagement import FakeEngagement
     from tests.integration.test_phase2_m6 import Box, _comments, _poll, _published
 
     s, ws = await _setup(api, "mcp2fa")

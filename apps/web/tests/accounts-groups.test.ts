@@ -1,4 +1,4 @@
-import type { AccountOut, NotificationOut, PlatformCapabilities } from "@mera/sdk";
+import type { AccountOut, NotificationOut, PlatformCapabilities } from "@sparlby/sdk";
 import { describe, expect, it } from "vitest";
 import { defaultsPatch } from "@/components/settings/workspace-panels";
 import {

@@ -27,7 +27,7 @@ import type {
   SourceHealthOut,
   SourceOut,
   SourceType,
-} from "@mera/sdk";
+} from "@sparlby/sdk";
 
 /*
  * App-facing names for generated types. Import these rather than the SDK names, so a

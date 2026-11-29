@@ -23,7 +23,7 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql as pg
 
-from mera.infrastructure.db.rls import enable_rls
+from sparlby.infrastructure.db.rls import enable_rls
 
 revision: str = "0021"
 down_revision: str | None = "0020"
@@ -197,7 +197,7 @@ def upgrade() -> None:
     enable_rls("mcp_oauth_flow")
     op.execute(
         "CREATE POLICY mcp_flow_lookup ON mcp_oauth_flow FOR SELECT "
-        "USING (state_hash = NULLIF(current_setting('mera.mcp_flow_state_hash', true), ''))"
+        "USING (state_hash = NULLIF(current_setting('sparlby.mcp_flow_state_hash', true), ''))"
     )
 
 

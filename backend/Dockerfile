@@ -26,24 +26,24 @@ CMD ["alembic", "upgrade", "head"]
 
 FROM base AS api
 EXPOSE 8000
-CMD ["uvicorn", "mera.api.main:app_factory", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "sparlby.api.main:app_factory", "--factory", "--host", "0.0.0.0", "--port", "8000"]
 
 FROM base AS worker
-CMD ["python", "-m", "mera.workers.main"]
+CMD ["python", "-m", "sparlby.workers.main"]
 
 FROM base AS bots
 EXPOSE 8001
-CMD ["uvicorn", "mera.bots.main:app_factory", "--factory", "--host", "0.0.0.0", "--port", "8001"]
+CMD ["uvicorn", "sparlby.bots.main:app_factory", "--factory", "--host", "0.0.0.0", "--port", "8001"]
 
 FROM base AS mcp
 EXPOSE 8002
-# Mera's MCP server, Streamable HTTP (P2-M8). Local stdio use: python -m mera.mcp
-CMD ["uvicorn", "mera.mcp.http:app_factory", "--factory", "--host", "0.0.0.0", "--port", "8002"]
+# Sparlby's MCP server, Streamable HTTP (P2-M8). Local stdio use: python -m sparlby.mcp
+CMD ["uvicorn", "sparlby.mcp.http:app_factory", "--factory", "--host", "0.0.0.0", "--port", "8002"]
 
 FROM base AS mcp-egress
 EXPOSE 3128 3129
 # The proxy listens on 3128; the grant admin API (sandbox network only) on 3129.
-CMD ["uvicorn", "mera.sandbox.egress:app_factory", "--factory", "--host", "0.0.0.0", "--port", "3129"]
+CMD ["uvicorn", "sparlby.sandbox.egress:app_factory", "--factory", "--host", "0.0.0.0", "--port", "3129"]
 
 FROM base AS mcp-sandbox
 USER root
@@ -51,4 +51,4 @@ USER root
 RUN apt-get update && apt-get install -y --no-install-recommends nodejs npm     && rm -rf /var/lib/apt/lists/* && pip install --no-cache-dir uv
 USER mera
 EXPOSE 8010
-CMD ["uvicorn", "mera.sandbox.runner:app_factory", "--factory", "--host", "0.0.0.0", "--port", "8010"]
+CMD ["uvicorn", "sparlby.sandbox.runner:app_factory", "--factory", "--host", "0.0.0.0", "--port", "8010"]

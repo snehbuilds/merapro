@@ -1,10 +1,10 @@
 "use client";
 
-import { abortAgentRun, getAgentRun, getPostSet, resumeOrchestration, retryAgentRun, setAgentModel } from "@mera/sdk";
+import { abortAgentRun, getAgentRun, getPostSet, resumeOrchestration, retryAgentRun, setAgentModel } from "@sparlby/sdk";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { Timeline, type TimelineItem } from "@/components/mera/timeline";
+import { Timeline, type TimelineItem } from "@/components/sparlby/timeline";
 import { Topbar } from "@/components/shell/topbar";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";

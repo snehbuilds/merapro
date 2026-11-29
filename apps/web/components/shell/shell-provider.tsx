@@ -49,7 +49,7 @@ export function ShellProvider({
   const setRailOpen = useCallback((open: boolean) => setRailOpenState(open), []);
   const setPaletteOpen = useCallback((open: boolean) => setPaletteOpenState(open), []);
 
-  // ⌘K / Ctrl+K opens the palette from anywhere (mera.js buildPalette).
+  // ⌘K / Ctrl+K opens the palette from anywhere (sparlby.js buildPalette).
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {

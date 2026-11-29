@@ -13,7 +13,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
-from mera.infrastructure.db.session import user_transaction
+from sparlby.infrastructure.db.session import user_transaction
 
 pytestmark = pytest.mark.integration
 

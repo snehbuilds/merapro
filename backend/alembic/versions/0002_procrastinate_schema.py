@@ -16,7 +16,7 @@ from alembic import op
 from procrastinate.schema import SchemaManager
 from sqlalchemy.util import await_only
 
-from mera.infrastructure.db.rls import APP_ROLE
+from sparlby.infrastructure.db.rls import APP_ROLE
 
 revision: str = "0002"
 down_revision: str | None = "0001"

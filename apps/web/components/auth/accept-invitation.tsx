@@ -1,6 +1,6 @@
 "use client";
 
-import { acceptInvitation, listWorkspaces } from "@mera/sdk";
+import { acceptInvitation, listWorkspaces } from "@sparlby/sdk";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";

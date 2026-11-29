@@ -1,7 +1,7 @@
 # Phase 1 services (docs/12 §1.2 P6): postgres, migrate (one-shot), api, worker, bots, web,
 # and seed (one-shot demo data, sandbox only). Telegram: set TELEGRAM_* in .env
 # (docs/runbooks/telegram-bot-setup.md); without a token cards go to /sandbox.
-# Phase 2 adds mcp (Mera's MCP server), mcp-sandbox (stdio servers) and mcp-egress (the
+# Phase 2 adds mcp (Sparlby's MCP server), mcp-sandbox (stdio servers) and mcp-egress (the
 # sandbox's only way out). Pin image digests before release (M1.2).
 x-backend-env:
   &backend-env # .env.example supplies safe sandbox defaults; a local .env (optional) overrides them.
@@ -10,17 +10,17 @@ x-backend-env:
     - path: .env
       required: false
   environment: &backend-environment
-    MERA_ENV: ${MERA_ENV:-development}
-    MERA_MASTER_KEY: ${MERA_MASTER_KEY}
-    MERA_SECRET_KEY: ${MERA_SECRET_KEY}
-    MERA_PUBLIC_URL: ${MERA_PUBLIC_URL:-http://localhost:3000}
-    MERA_API_URL: ${MERA_API_URL:-http://localhost:8000}
-    MERA_PUBLIC_API_URL: ${MERA_PUBLIC_API_URL:-http://localhost:8000}
+    MERA_ENV: ${SPARLBY_ENV:-${MERA_ENV:-development}}
+    MERA_MASTER_KEY: ${SPARLBY_MASTER_KEY:-${MERA_MASTER_KEY}}
+    MERA_SECRET_KEY: ${SPARLBY_SECRET_KEY:-${MERA_SECRET_KEY}}
+    MERA_PUBLIC_URL: ${SPARLBY_PUBLIC_URL:-${MERA_PUBLIC_URL:-http://localhost:3000}}
+    MERA_API_URL: ${SPARLBY_API_URL:-${MERA_API_URL:-http://localhost:8000}}
+    MERA_PUBLIC_API_URL: ${SPARLBY_PUBLIC_API_URL:-${MERA_PUBLIC_API_URL:-http://localhost:8000}}
     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-    MERA_APP_DB_PASSWORD: ${MERA_APP_DB_PASSWORD}
-    DATABASE_URL: postgresql+asyncpg://mera_app:${MERA_APP_DB_PASSWORD}@postgres:5432/mera
+    MERA_APP_DB_PASSWORD: ${SPARLBY_APP_DB_PASSWORD:-${MERA_APP_DB_PASSWORD}}
+    DATABASE_URL: postgresql+asyncpg://mera_app:${SPARLBY_APP_DB_PASSWORD:-${MERA_APP_DB_PASSWORD}}@postgres:5432/mera
     DATABASE_MIGRATION_URL: postgresql+asyncpg://mera:${POSTGRES_PASSWORD}@postgres:5432/mera
-    WEB_PROXY_SECRET: ${MERA_WEB_PROXY_SECRET:-}
+    WEB_PROXY_SECRET: ${SPARLBY_WEB_PROXY_SECRET:-${MERA_WEB_PROXY_SECRET:-}}
     SANDBOX_LLM: ${SANDBOX_LLM:-true}
     MEDIA_ROOT: /var/lib/mera/media
     FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
@@ -46,7 +46,7 @@ services:
       POSTGRES_DB: mera
       POSTGRES_USER: mera
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
-      MERA_APP_DB_PASSWORD: ${MERA_APP_DB_PASSWORD:?set MERA_APP_DB_PASSWORD}
+      MERA_APP_DB_PASSWORD: ${SPARLBY_APP_DB_PASSWORD:-${MERA_APP_DB_PASSWORD:?set SPARLBY_APP_DB_PASSWORD or MERA_APP_DB_PASSWORD}}
     command: >
       postgres -c max_connections=200
                -c shared_preload_libraries=pg_stat_statements
@@ -99,7 +99,7 @@ services:
       [
         "python",
         "-m",
-        "mera.workers.main",
+        "sparlby.workers.main",
         "--queues",
         "ingest,agents,media,publish,accounts,metrics,approvals,notify,integrations",
       ]
@@ -109,7 +109,7 @@ services:
     networks: [default, sandbox_rpc]
     stop_grace_period: 60s
     healthcheck:
-      test: ["CMD", "python", "-m", "mera.workers.health"]
+      test: ["CMD", "python", "-m", "sparlby.workers.health"]
       interval: 20s
       timeout: 5s
       retries: 3
@@ -120,7 +120,7 @@ services:
   seed:
     build: { context: ./backend, target: worker, secrets: [corp_ca] }
     <<: *backend-env
-    command: ["python", "-m", "mera.seed"]
+    command: ["python", "-m", "sparlby.seed"]
     depends_on:
       api: { condition: service_healthy }
     volumes: ["media:/var/lib/mera/media"]
@@ -148,17 +148,17 @@ services:
     # Mera's MCP server for remote clients (P2-M8, docs/05 §1). Holds no database
     # connection: every tool call goes to the API with the caller's credential. It faces
     # the internet, so it is given only what it needs: no database URL, no master or
-    # signing key, no platform or provider secrets (mera.mcp.settings). Set
+    # signing key, no platform or provider secrets (sparlby.mcp.settings). Set
     # MCP_SERVICE_SECRET in .env: api reads the same value.
     build: { context: ./backend, target: mcp, secrets: [corp_ca] }
     environment:
-      MERA_ENV: ${MERA_ENV:-development}
+      MERA_ENV: ${SPARLBY_ENV:-${MERA_ENV:-development}}
       MCP_SERVICE_SECRET: ${MCP_SERVICE_SECRET:-}
       MCP_RESOURCE_URL: ${MCP_RESOURCE_URL:-http://localhost:8002/mcp}
       MCP_ALLOWED_ORIGINS: ${MCP_ALLOWED_ORIGINS:-[]}
-      MERA_PUBLIC_URL: ${MERA_PUBLIC_URL:-http://localhost:3000}
+      MERA_PUBLIC_URL: ${SPARLBY_PUBLIC_URL:-${MERA_PUBLIC_URL:-http://localhost:3000}}
       # Named to clients as the authorization server; calls go over the Compose network.
-      MERA_API_URL: ${MERA_PUBLIC_API_URL:-http://localhost:8000}
+      MERA_API_URL: ${SPARLBY_PUBLIC_API_URL:-${MERA_PUBLIC_API_URL:-http://localhost:8000}}
       MCP_API_URL: http://api:8000
       LOG_FORMAT: ${LOG_FORMAT:-json}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
@@ -199,7 +199,7 @@ services:
     cap_add: [SETUID, SETGID, CHOWN, KILL]
     security_opt: ["no-new-privileges:true"]
     environment:
-      MERA_ENV: ${MERA_ENV:-development}
+      MERA_ENV: ${SPARLBY_ENV:-${MERA_ENV:-development}}
       MCP_SANDBOX_TOKEN: ${MCP_SANDBOX_TOKEN:-change-me-sandbox-relay-token}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       LOG_FORMAT: ${LOG_FORMAT:-json}
@@ -216,7 +216,7 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     environment:
-      MERA_ENV: ${MERA_ENV:-development}
+      MERA_ENV: ${SPARLBY_ENV:-${MERA_ENV:-development}}
       MCP_EGRESS_ADMIN_TOKEN: ${MCP_EGRESS_ADMIN_TOKEN:-change-me-egress-admin-token}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       LOG_FORMAT: ${LOG_FORMAT:-json}
@@ -230,9 +230,9 @@ services:
       # Server-side calls go over the Compose network; the browser is sent to the public
       # URLs (OAuth redirects), which must be reachable from outside.
       MERA_API_URL: http://api:8000
-      MERA_PUBLIC_API_URL: ${MERA_PUBLIC_API_URL:-http://localhost:8000}
-      MERA_PUBLIC_URL: ${MERA_PUBLIC_URL:-http://localhost:3000}
-      MERA_WEB_PROXY_SECRET: ${MERA_WEB_PROXY_SECRET:-}
+      MERA_PUBLIC_API_URL: ${SPARLBY_PUBLIC_API_URL:-${MERA_PUBLIC_API_URL:-http://localhost:8000}}
+      MERA_PUBLIC_URL: ${SPARLBY_PUBLIC_URL:-${MERA_PUBLIC_URL:-http://localhost:3000}}
+      MERA_WEB_PROXY_SECRET: ${SPARLBY_WEB_PROXY_SECRET:-${MERA_WEB_PROXY_SECRET:-}}
     depends_on:
       api: { condition: service_healthy }
     expose: ["3000"]

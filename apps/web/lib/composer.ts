@@ -1,4 +1,4 @@
-import type { AccountOut, GroupOut, Platform as ApiPlatform } from "@mera/sdk";
+import type { AccountOut, GroupOut, Platform as ApiPlatform } from "@sparlby/sdk";
 import type { HashtagSuggestion, PostSet, SkippedTarget, Variant, Version } from "@/lib/api/models";
 import { platformLabel } from "@/lib/accounts";
 import { countGraphemes } from "@/lib/graphemes";

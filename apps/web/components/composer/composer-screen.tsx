@@ -1,8 +1,8 @@
 "use client";
 
-import type { TemplateOut } from "@mera/sdk";
+import type { TemplateOut } from "@sparlby/sdk";
 
-import type { AccountOut, GroupOut } from "@mera/sdk";
+import type { AccountOut, GroupOut } from "@sparlby/sdk";
 import Link from "next/link";
 import { useState } from "react";
 import { Topbar } from "@/components/shell/topbar";

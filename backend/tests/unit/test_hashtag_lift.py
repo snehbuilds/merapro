@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from mera.application.agents.reviewers import SuggestedTag, TagEvidence
-from mera.application.analytics.hashtag_stats import clean, tags_of
-from mera.application.hashtags import apply_evidence
-from mera.domain.policies.hashtag_lift import MIN_HASHTAG_SAMPLES, tag_stats
-from mera.infrastructure.db.models import PostVersion
+from sparlby.application.agents.reviewers import SuggestedTag, TagEvidence
+from sparlby.application.analytics.hashtag_stats import clean, tags_of
+from sparlby.application.hashtags import apply_evidence
+from sparlby.domain.policies.hashtag_lift import MIN_HASHTAG_SAMPLES, tag_stats
+from sparlby.infrastructure.db.models import PostVersion
 
 
 def test_lift_is_relative_to_the_account_median_and_capped() -> None:
@@ -75,9 +75,9 @@ def test_numbers_and_order_are_meras_not_the_models() -> None:
 
 
 def test_the_agent_is_shown_the_evidence_with_its_limits() -> None:
-    from mera.application.agents.contracts import AccountSummary
-    from mera.application.agents.reviewers import HashtagAgent, HashtagRequest
-    from mera.application.drafting import core
+    from sparlby.application.agents.contracts import AccountSummary
+    from sparlby.application.agents.reviewers import HashtagAgent, HashtagRequest
+    from sparlby.application.drafting import core
 
     req = HashtagRequest(
         account=AccountSummary("Tech", "tech", "personal", "x", "X"),

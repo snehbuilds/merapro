@@ -6,10 +6,10 @@ from datetime import UTC, datetime
 
 import pytest
 
-from mera.application.errors import InvalidInput
-from mera.application.hashtags import banned_tags_in, normalize_tag
-from mera.application.services.template_service import brief_with_outline
-from mera.domain.policies.scheduling import next_posting_time, upcoming_posting_times
+from sparlby.application.errors import InvalidInput
+from sparlby.application.hashtags import banned_tags_in, normalize_tag
+from sparlby.application.services.template_service import brief_with_outline
+from sparlby.domain.policies.scheduling import next_posting_time, upcoming_posting_times
 
 LA = "America/Los_Angeles"
 

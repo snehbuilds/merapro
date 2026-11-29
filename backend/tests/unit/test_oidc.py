@@ -15,11 +15,11 @@ import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from mera.config import Settings
-from mera.infrastructure.oauth import oidc
-from mera.infrastructure.oauth.base import OidcError
-from mera.infrastructure.oauth.fake import FakeOidcProvider
-from mera.infrastructure.oauth.registry import build_providers
+from sparlby.config import Settings
+from sparlby.infrastructure.oauth import oidc
+from sparlby.infrastructure.oauth.base import OidcError
+from sparlby.infrastructure.oauth.fake import FakeOidcProvider
+from sparlby.infrastructure.oauth.registry import build_providers
 
 KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 OTHER_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)

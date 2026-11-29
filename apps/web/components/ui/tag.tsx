@@ -2,7 +2,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
-/* mera.css .tag and tones. Outline tags carry scores and counts: machine data, so mono. */
+/* sparlby.css .tag and tones. Outline tags carry scores and counts: machine data, so mono. */
 const tagVariants = cva(
   "inline-flex h-5.5 items-center gap-1.5 whitespace-nowrap rounded-sm px-2 text-xs font-medium",
   {

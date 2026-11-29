@@ -13,7 +13,7 @@ from urllib.parse import parse_qs
 import httpx
 import pytest
 
-from mera.domain.ports.platform_adapter import (
+from sparlby.domain.ports.platform_adapter import (
     AuthExpired,
     MediaFile,
     PermanentError,
@@ -21,20 +21,20 @@ from mera.domain.ports.platform_adapter import (
     RateLimited,
     TransientError,
 )
-from mera.infrastructure.platforms.adapters.fake import FakePlatformAdapter
-from mera.infrastructure.platforms.adapters.http import PlatformHTTP
-from mera.infrastructure.platforms.adapters.linkedin import (
+from sparlby.infrastructure.platforms.adapters.fake import FakePlatformAdapter
+from sparlby.infrastructure.platforms.adapters.http import PlatformHTTP
+from sparlby.infrastructure.platforms.adapters.linkedin import (
     LinkedInAdapter,
     commentary,
     escape_commentary,
 )
-from mera.infrastructure.platforms.adapters.meta import (
+from sparlby.infrastructure.platforms.adapters.meta import (
     FacebookPageAdapter,
     InstagramAdapter,
     graph_auth_error,
 )
-from mera.infrastructure.platforms.adapters.threads import ThreadsAdapter
-from mera.infrastructure.platforms.adapters.x import XAdapter
+from sparlby.infrastructure.platforms.adapters.threads import ThreadsAdapter
+from sparlby.infrastructure.platforms.adapters.x import XAdapter
 
 CREDS = {"access_token": "tok-123"}
 IMG = MediaFile(

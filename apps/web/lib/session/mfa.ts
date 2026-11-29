@@ -1,4 +1,4 @@
-import { createMeraClient, verifyMfa } from "@mera/sdk";
+import { createSparlbyClient, verifyMfa } from "@sparlby/sdk";
 import { NextResponse, type NextRequest } from "next/server";
 import { errorResponse } from "@/lib/api/errors";
 import { trustedHeaders } from "./client-ip";
@@ -64,10 +64,10 @@ export async function handleMfa(
   } catch {
     return errorResponse(400, "bad_request", "Send the code as JSON.");
   }
-  const client = createMeraClient({ baseUrl: deps.apiBaseUrl ?? apiBaseUrl(), fetch: deps.fetch });
+  const client = createSparlbyClient({ baseUrl: deps.apiBaseUrl ?? apiBaseUrl(), fetch: deps.fetch });
   const headers = trustedHeaders(request.headers, deps.proxySecret ?? (process.env.MERA_WEB_PROXY_SECRET || undefined));
   const result = await verifyMfa({ client, headers, body: { mfa_token: token, code } }).catch(() => null);
-  if (!result?.response) return errorResponse(502, "upstream_unavailable", "Can't reach the Mera API right now. Try again in a moment.");
+  if (!result?.response) return errorResponse(502, "upstream_unavailable", "Can't reach the Sparlby API right now. Try again in a moment.");
   if (!result.data || !result.response.ok) {
     const out = NextResponse.json(result.error ?? {}, { status: result.response.status });
     const errCode = (result.error as { error?: { code?: unknown } } | undefined)?.error?.code;

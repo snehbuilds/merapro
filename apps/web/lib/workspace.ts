@@ -1,4 +1,4 @@
-import type { MeOut, WorkspaceOut } from "@mera/sdk";
+import type { MeOut, WorkspaceOut } from "@sparlby/sdk";
 
 /*
  * Shell view models built from GET /workspaces and GET /auth/me. Routes are

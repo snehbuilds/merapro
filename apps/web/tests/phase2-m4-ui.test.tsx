@@ -9,8 +9,8 @@ const router = { replace: vi.fn(), refresh: vi.fn(), push: vi.fn() };
 vi.mock("next/navigation", () => ({ useRouter: () => router, usePathname: () => "/w/acme/channels" }));
 
 const sdk = { mintPairingCode: vi.fn(), setWhatsapp: vi.fn(), testWhatsapp: vi.fn() };
-vi.mock("@mera/sdk", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@mera/sdk")>();
+vi.mock("@sparlby/sdk", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@sparlby/sdk")>();
   const mocked = Object.fromEntries(Object.keys(sdk).map((k) => [k, (...a: unknown[]) => sdk[k as keyof typeof sdk](...a)]));
   return { ...actual, ...mocked };
 });

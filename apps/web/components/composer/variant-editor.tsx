@@ -2,9 +2,9 @@
 
 import { useId, useState, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
-import { AccountChip } from "@/components/mera/account-chip";
-import { CharCounter } from "@/components/mera/char-counter";
-import { PlatformPreview, type PreviewMedia } from "@/components/mera/platform-preview";
+import { AccountChip } from "@/components/sparlby/account-chip";
+import { CharCounter } from "@/components/sparlby/char-counter";
+import { PlatformPreview, type PreviewMedia } from "@/components/sparlby/platform-preview";
 import { MediaPanel } from "./media-panel";
 import { Button } from "@/components/ui/button";
 import { DescriptionList, type DescriptionItem } from "@/components/ui/description-list";

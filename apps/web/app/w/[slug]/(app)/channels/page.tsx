@@ -1,4 +1,4 @@
-import { channelStatus, listBindings } from "@mera/sdk";
+import { channelStatus, listBindings } from "@sparlby/sdk";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ChannelsScreen } from "@/components/channels/channels-screen";

@@ -12,11 +12,11 @@ import {
   type CommentOut,
   type ReplyOut,
   type SummaryOut,
-} from "@mera/sdk";
+} from "@sparlby/sdk";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useId, useState } from "react";
 import { PlatformMark } from "@/components/icons";
-import { useSecondFactor } from "@/components/mera/second-factor";
+import { useSecondFactor } from "@/components/sparlby/second-factor";
 import { Topbar } from "@/components/shell/topbar";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";

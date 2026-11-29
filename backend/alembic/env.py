@@ -10,8 +10,8 @@ from sqlalchemy import text
 from sqlalchemy.engine import Connection, make_url
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from mera.infrastructure.db import models  # noqa: F401  (register metadata)
-from mera.infrastructure.db.base import Base
+from sparlby.infrastructure.db import models  # noqa: F401  (register metadata)
+from sparlby.infrastructure.db.base import Base
 
 config = context.config
 target_metadata = Base.metadata

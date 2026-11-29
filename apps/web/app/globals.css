@@ -1,17 +1,17 @@
 /* ==========================================================================
-   Mera design tokens — ported from docs/mockups-v2/assets/mera.css
-   ("Dispatch ledger"). mera.css is the visual authority; change values there
+   Mera design tokens — ported from docs/mockups-v2/assets/sparlby.css
+   ("Dispatch ledger"). sparlby.css is the visual authority; change values there
    first, then here. Contrast ratios are carried over from the source.
 
    Layers:
      1. Raw tokens as CSS variables, light on :root, dark on [data-theme="dark"].
      2. `@theme inline` exposes them to Tailwind v4 utilities
         (bg-surface-raised, text-fg-muted, border-border-strong, text-ok, ...).
-     3. Base styles that mera.css applies globally (focus, selection,
+     3. Base styles that sparlby.css applies globally (focus, selection,
         scrollbars, type scale, reduced motion).
 
    Spacing (F1.3): Tailwind's default 4px scale (--spacing: 0.25rem) is used.
-   mera.css hardcodes px; where a value is not on the 4px grid it was mapped:
+   sparlby.css hardcodes px; where a value is not on the 4px grid it was mapped:
      page padding      22px -> 24px desktop (p-6) / 16px ≤900px (p-4)
      topbar padding    22px -> 24px (px-6); 12px ≤900px unchanged
      nav item height   29px -> 28px (h-7)
@@ -258,7 +258,7 @@
   --font-label: var(--font-label);
   --font-mono: var(--font-mono);
 
-  /* Type scale from mera.css (px kept exact: these are type, not spacing). */
+  /* Type scale from sparlby.css (px kept exact: these are type, not spacing). */
   --text-2xs: 11px;
   --text-2xs--line-height: 1.4;
   --text-mono-xs: 11.5px;
@@ -278,10 +278,10 @@
   --text-xl: 20px;
   --text-xl--line-height: 1.25;
 
-  /* mera.css .skel shimmer. Utility: animate-shimmer. */
+  /* sparlby.css .skel shimmer. Utility: animate-shimmer. */
   --animate-shimmer: shimmer 1.4s ease-in-out infinite;
 
-  /* Breakpoints from mera.css media queries. They are max-width queries there,
+  /* Breakpoints from sparlby.css media queries. They are max-width queries there,
      so each is 1px above the source value: `max-rail:` == (max-width: 900px). */
   --breakpoint-narrow: 561px;
   --breakpoint-rail: 901px;

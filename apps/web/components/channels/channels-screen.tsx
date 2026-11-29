@@ -11,7 +11,7 @@ import {
   type BindingOut,
   type ChannelStatus,
   type PairingCodeOut,
-} from "@mera/sdk";
+} from "@sparlby/sdk";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";

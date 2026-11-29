@@ -1,8 +1,8 @@
 "use client";
 
-import { confirmPending, declinePending, type PendingOut } from "@mera/sdk";
+import { confirmPending, declinePending, type PendingOut } from "@sparlby/sdk";
 import { useState } from "react";
-import { useSecondFactor } from "@/components/mera/second-factor";
+import { useSecondFactor } from "@/components/sparlby/second-factor";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { Panel, PanelBody, PanelFoot, PanelHead } from "@/components/ui/panel";

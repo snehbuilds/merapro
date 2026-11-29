@@ -9,12 +9,12 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from mera.config import Settings
-from mera.domain.ports.key_provider import DecryptionError
-from mera.domain.value_objects.platform import AccountType, Platform
-from mera.infrastructure.crypto.envelope import LocalKeyProvider
-from mera.infrastructure.platforms.capabilities import CAPABILITIES, capabilities_for
-from mera.infrastructure.platforms.connectors import (
+from sparlby.config import Settings
+from sparlby.domain.ports.key_provider import DecryptionError
+from sparlby.domain.value_objects.platform import AccountType, Platform
+from sparlby.infrastructure.crypto.envelope import LocalKeyProvider
+from sparlby.infrastructure.platforms.capabilities import CAPABILITIES, capabilities_for
+from sparlby.infrastructure.platforms.connectors import (
     ConnectorError,
     FakeConnector,
     ReauthRequired,

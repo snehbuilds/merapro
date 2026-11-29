@@ -18,15 +18,15 @@ import pydantic
 import pytest
 from sqlalchemy import select
 
-from mera.application.channels.bot import BotRuntime
-from mera.application.channels.whatsapp_state import WhatsAppState
-from mera.bots.main import create_bots_app
-from mera.domain.context import WorkspaceContext
-from mera.infrastructure.channels.fake import FakeChannel
-from mera.infrastructure.channels.whatsapp import REOPEN, WHATSAPP
-from mera.infrastructure.db.models import ApprovalRequest
-from mera.infrastructure.db.session import workspace_transaction
-from mera.workers.tasks.approvals import handle_whatsapp
+from sparlby.application.channels.bot import BotRuntime
+from sparlby.application.channels.whatsapp_state import WhatsAppState
+from sparlby.bots.main import create_bots_app
+from sparlby.domain.context import WorkspaceContext
+from sparlby.infrastructure.channels.fake import FakeChannel
+from sparlby.infrastructure.channels.whatsapp import REOPEN, WHATSAPP
+from sparlby.infrastructure.db.models import ApprovalRequest
+from sparlby.infrastructure.db.session import workspace_transaction
+from sparlby.workers.tasks.approvals import handle_whatsapp
 from tests.integration.test_accounts_m3 import _app, _setup
 from tests.integration.test_approvals_m6 import _submit
 from tests.integration.test_drafting_m5 import CapturingDeferrer, deferrer  # noqa: F401
@@ -252,7 +252,7 @@ def _sig(secret: str, raw: bytes) -> str:
 
 
 async def test_webhook_handshake_signature_and_queueing() -> None:
-    from mera.config import get_settings
+    from sparlby.config import get_settings
 
     sink = CapturingDeferrer()
     settings = get_settings().model_copy(

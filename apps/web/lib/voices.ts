@@ -1,4 +1,4 @@
-import type { EmojiPolicy } from "@mera/sdk";
+import type { EmojiPolicy } from "@sparlby/sdk";
 import type { Voice, VoiceScopeType } from "@/lib/api/models";
 
 /*

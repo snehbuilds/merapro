@@ -1,6 +1,6 @@
 "use client";
 
-import { listOauthApps, saveOauthApp, type OAuthAppOut } from "@mera/sdk";
+import { listOauthApps, saveOauthApp, type OAuthAppOut } from "@sparlby/sdk";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";

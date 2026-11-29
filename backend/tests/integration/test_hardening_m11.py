@@ -13,11 +13,11 @@ import pytest
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from mera.application.approvals.sweeper import sweep_workspace
-from mera.config import Settings, get_settings
-from mera.domain.context import WorkspaceContext
-from mera.infrastructure.db.models import Workspace
-from mera.infrastructure.db.session import workspace_transaction
+from sparlby.application.approvals.sweeper import sweep_workspace
+from sparlby.config import Settings, get_settings
+from sparlby.domain.context import WorkspaceContext
+from sparlby.infrastructure.db.models import Workspace
+from sparlby.infrastructure.db.session import workspace_transaction
 from tests.integration.test_accounts_m3 import _setup
 from tests.integration.test_approvals_m6 import _submit
 from tests.integration.test_drafting_m5 import CapturingDeferrer, deferrer  # noqa: F401
@@ -28,7 +28,7 @@ pytestmark = pytest.mark.integration
 
 
 async def test_demo_seed_builds_a_usable_sandbox(postgres_urls: tuple[str, str]) -> None:
-    from mera.seed import EMAIL, PASSWORD, seed
+    from sparlby.seed import EMAIL, PASSWORD, seed
 
     owner, app = postgres_urls
     settings = Settings(
@@ -44,7 +44,7 @@ async def test_demo_seed_builds_a_usable_sandbox(postgres_urls: tuple[str, str])
     out = await seed(settings)
     assert out.startswith("seeded")
     assert await seed(settings) == "already seeded"
-    from mera.api.main import create_app
+    from sparlby.api.main import create_app
 
     api_app = create_app(settings.model_copy(update={"rate_limit_enabled": False}))
     async with (

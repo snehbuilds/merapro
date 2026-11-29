@@ -1,6 +1,6 @@
 "use client";
 
-import { createSource, listServers, testFeed, type SourceType } from "@mera/sdk";
+import { createSource, listServers, testFeed, type SourceType } from "@sparlby/sdk";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";

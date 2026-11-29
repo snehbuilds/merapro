@@ -3,7 +3,7 @@ import { Icon, type IconName } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 /*
- * mera.css .empty, designed for use (v2 defines it but never shows one).
+ * sparlby.css .empty, designed for use (v2 defines it but never shows one).
  *
  * The ledger idiom: an empty state is a blank page in the ledger, not an
  * illustration. A subtle glyph, a one-line condensed heading that names what

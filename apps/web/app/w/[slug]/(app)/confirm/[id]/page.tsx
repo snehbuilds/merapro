@@ -1,4 +1,4 @@
-import { getPending } from "@mera/sdk";
+import { getPending } from "@sparlby/sdk";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ConfirmAction } from "@/components/mcp/confirm-action";

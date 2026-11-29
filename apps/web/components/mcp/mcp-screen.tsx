@@ -1,6 +1,6 @@
 "use client";
 
-import { revokeClient, type AuditEntryOut, type GrantOut } from "@mera/sdk";
+import { revokeClient, type AuditEntryOut, type GrantOut } from "@sparlby/sdk";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Topbar } from "@/components/shell/topbar";

@@ -4,7 +4,7 @@ import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /*
- * mera.css .seg. The mockup uses aria-pressed buttons; a one-of-N choice is a
+ * sparlby.css .seg. The mockup uses aria-pressed buttons; a one-of-N choice is a
  * radio group, so this follows the WAI-ARIA radio group pattern instead:
  * role="radiogroup" / role="radio" + aria-checked, one tab stop (roving
  * tabindex), arrow keys move and select, Home / End jump to the ends.

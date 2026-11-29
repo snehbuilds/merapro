@@ -18,7 +18,7 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql as pg
 
-from mera.infrastructure.db.rls import enable_rls
+from sparlby.infrastructure.db.rls import enable_rls
 
 revision: str = "0004"
 down_revision: str | None = "0003"
@@ -68,7 +68,7 @@ def upgrade() -> None:
     enable_rls("api_key")
     op.execute(
         f"CREATE POLICY api_key_lookup ON api_key FOR SELECT "
-        f"USING (key_hash = {_setting('mera.api_key_hash')})"
+        f"USING (key_hash = {_setting('sparlby.api_key_hash')})"
     )
 
     # ---- invitations ----
@@ -103,7 +103,7 @@ def upgrade() -> None:
     enable_rls("workspace_invitation")
     op.execute(
         f"CREATE POLICY invitation_lookup ON workspace_invitation FOR SELECT "
-        f"USING (token_hash = {_setting('mera.invitation_token_hash')})"
+        f"USING (token_hash = {_setting('sparlby.invitation_token_hash')})"
     )
 
     # ---- rate limiting: token buckets (global, no tenant data) ----

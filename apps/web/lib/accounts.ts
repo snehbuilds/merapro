@@ -1,6 +1,6 @@
-import type { AccountOut, NotificationOut, Platform as ApiPlatform, PlatformCapabilities } from "@mera/sdk";
+import type { AccountOut, NotificationOut, Platform as ApiPlatform, PlatformCapabilities } from "@sparlby/sdk";
 import type { Platform as IconPlatform } from "@/components/icons";
-import type { CapabilityTag } from "@/components/mera/capability-tags";
+import type { CapabilityTag } from "@/components/sparlby/capability-tags";
 import { accountNeedsAttention } from "@/lib/status";
 
 /*
@@ -240,7 +240,7 @@ const CONNECT_ERROR_TEXT: Record<ConnectErrorCode | "unknown", { tone: ConnectNo
   account_already_connected: {
     tone: "info",
     title: "That account is already connected here.",
-    body: "Mera kept the existing connection rather than adding a second one; two credential sets would race for one account's rate limits.",
+    body: "Sparlby kept the existing connection rather than adding a second one; two credential sets would race for one account's rate limits.",
   },
   account_limit_reached: {
     tone: "warn",
@@ -250,7 +250,7 @@ const CONNECT_ERROR_TEXT: Record<ConnectErrorCode | "unknown", { tone: ConnectNo
   account_suspended: {
     tone: "danger",
     title: "That account is suspended.",
-    body: "The platform has suspended it, so Mera can't publish to it. Resolve it with the platform, then reconnect.",
+    body: "The platform has suspended it, so Sparlby can't publish to it. Resolve it with the platform, then reconnect.",
   },
   stagger_required: {
     tone: "warn",
@@ -312,7 +312,7 @@ export const ACCOUNT_ERROR_TEXT: Readonly<Record<string, string>> = {
   platform_unavailable: "That platform isn’t configured. Ask a workspace admin to check Settings → Social OAuth apps.",
   instance_required: "Enter the server the account lives on, like mastodon.social.",
   invalid_instance: "That doesn't look like a public Mastodon server. Use its address, like mastodon.social.",
-  instance_unavailable: "That server didn't let Mera register. Check the address, or try again later.",
+  instance_unavailable: "That server didn't let Sparlby register. Check the address, or try again later.",
   use_app_password: "Bluesky connects with an app password, not a sign-in page.",
   account_limit_reached: "This workspace is at its account limit. Disconnect an account you no longer use first.",
   workspace_archived: "This workspace is archived, so its accounts can't change.",

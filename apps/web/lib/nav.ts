@@ -1,5 +1,5 @@
 /*
- * Navigation model, ported from mera.js: NAV (rail groups, labels, icons,
+ * Navigation model, ported from sparlby.js: NAV (rail groups, labels, icons,
  * counts) and SCREENS (command palette label + hint), plus the topbar title/sub
  * and primary action from each mockup's <header class="topbar">.
  */
@@ -30,7 +30,7 @@ export type ScreenId =
 
 export interface Screen {
   id: ScreenId;
-  /** Rail label (mera.js NAV). */
+  /** Rail label (sparlby.js NAV). */
   navLabel: string;
   icon: IconName;
   /** Topbar h1 (mockup data-title). */
@@ -39,7 +39,7 @@ export interface Screen {
   sub?: string;
   /** Topbar primary action (mockup data-action). `target` links to a screen. */
   action?: { label: string; target?: ScreenId };
-  /** Command palette label and hint (mera.js SCREENS). */
+  /** Command palette label and hint (sparlby.js SCREENS). */
   paletteLabel: string;
   paletteHint: string;
   feature?: Feature;
@@ -234,7 +234,7 @@ export const SCREENS: Readonly<Record<ScreenId, Screen>> = {
   },
 };
 
-/** Rail groups in mera.js NAV order. */
+/** Rail groups in sparlby.js NAV order. */
 export const NAV_GROUPS: readonly { label: string; items: readonly ScreenId[] }[] = [
   { label: "Work", items: ["dashboard", "approvals", "composer", "calendar", "inbox", "analytics"] },
   { label: "Content", items: ["sources", "discovery", "voice", "library"] },
@@ -242,7 +242,7 @@ export const NAV_GROUPS: readonly { label: string; items: readonly ScreenId[] }[
   { label: "System", items: ["agents", "automation", "channels", "mcp", "team", "audit", "settings", "docs"] },
 ];
 
-/** Command palette order, from mera.js SCREENS. */
+/** Command palette order, from sparlby.js SCREENS. */
 export const PALETTE_ORDER: readonly ScreenId[] = [
   "dashboard",
   "approvals",

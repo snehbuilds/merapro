@@ -7,9 +7,9 @@ import asyncio
 import httpx
 import pytest
 
-from mera.api.main import create_app
-from mera.config import Settings, get_settings
-from mera.infrastructure.queue.app import build_app
+from sparlby.api.main import create_app
+from sparlby.config import Settings, get_settings
+from sparlby.infrastructure.queue.app import build_app
 
 pytestmark = pytest.mark.integration
 
@@ -26,7 +26,7 @@ async def test_readyz_reports_alembic_head(postgres_urls: tuple[str, str]) -> No
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["status"] == "ready"
-    from mera.preflight import _alembic_head
+    from sparlby.preflight import _alembic_head
 
     assert body["migration_revision"] == _alembic_head()
 

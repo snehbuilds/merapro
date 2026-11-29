@@ -23,14 +23,14 @@ from collections.abc import Sequence
 
 from alembic import op
 
-from mera.infrastructure.db.rls import APP_ROLE
+from sparlby.infrastructure.db.rls import APP_ROLE
 
 revision: str = "0013"
 down_revision: str | None = "0012"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
-_TENANT = "NULLIF(current_setting(''mera.workspace_id'', true), '''')::uuid"
+_TENANT = "NULLIF(current_setting(''sparlby.workspace_id'', true), '''')::uuid"
 
 FUNCTION = f"""
 CREATE FUNCTION mera_ensure_audit_partitions(months_ahead integer DEFAULT 2)

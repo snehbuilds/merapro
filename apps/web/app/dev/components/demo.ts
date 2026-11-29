@@ -3,7 +3,7 @@
  * Postgres 18 story, confidences 0.84 / 0.91 / 0.77 / 0.73, the 09:00–09:13
  * stagger. Instants are UTC; the workspace renders them in its timezone.
  */
-import type { AccountRef } from "@/components/mera/account-chip";
+import type { AccountRef } from "@/components/sparlby/account-chip";
 
 export const TZ = "America/Los_Angeles";
 

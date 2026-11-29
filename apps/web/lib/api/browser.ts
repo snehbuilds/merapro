@@ -1,4 +1,4 @@
-import { createMeraClient } from "@mera/sdk";
+import { createSparlbyClient } from "@sparlby/sdk";
 import { BROWSER_CLIENT_HEADERS, PROXY_BASE } from "@/lib/session/constants";
 import { toApiError, type ApiError } from "./errors";
 
@@ -7,10 +7,10 @@ import { toApiError, type ApiError } from "./errors";
  * `{ client: browserApi }`: requests go to /api/mera (the BFF), which holds
  * the tokens. The X-Mera-Client header is the CSRF check.
  */
-export const browserApi = createMeraClient({ baseUrl: PROXY_BASE, headers: { ...BROWSER_CLIENT_HEADERS } });
+export const browserApi = createSparlbyClient({ baseUrl: PROXY_BASE, headers: { ...BROWSER_CLIENT_HEADERS } });
 
 /** Same-origin client for the BFF's own /api/session routes (not part of the API spec). */
-const sessionTransport = createMeraClient({ baseUrl: "", headers: { ...BROWSER_CLIENT_HEADERS } });
+const sessionTransport = createSparlbyClient({ baseUrl: "", headers: { ...BROWSER_CLIENT_HEADERS } });
 
 export type Result<T> = { ok: true; data: T } | { ok: false; error: ApiError };
 

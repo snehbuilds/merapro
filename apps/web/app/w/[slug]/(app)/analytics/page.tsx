@@ -1,4 +1,4 @@
-import { accountComparison, approvalTurnaround, groupComparison, overview, timeseries, topPosts } from "@mera/sdk";
+import { accountComparison, approvalTurnaround, groupComparison, overview, timeseries, topPosts } from "@sparlby/sdk";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AnalyticsScreen } from "@/components/analytics/analytics-screen";

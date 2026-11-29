@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from mera.domain.policies.calibration import MIN_PER_BAND, calibrate
+from sparlby.domain.policies.calibration import MIN_PER_BAND, calibrate
 
 
 def test_a_score_that_predicts_approval_separates() -> None:

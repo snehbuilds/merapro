@@ -1,6 +1,6 @@
 "use client";
 
-import { abResults, createAb, setEvergreen } from "@mera/sdk";
+import { abResults, createAb, setEvergreen } from "@sparlby/sdk";
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { Button } from "@/components/ui/button";

@@ -1,4 +1,4 @@
-import { createMeraClient, login, logout, register } from "@mera/sdk";
+import { createSparlbyClient, login, logout, register } from "@sparlby/sdk";
 import { NextResponse, type NextRequest } from "next/server";
 import { errorResponse } from "@/lib/api/errors";
 import { apiBaseUrl } from "./constants";
@@ -41,7 +41,7 @@ function str(body: Json, key: string): string {
 }
 
 function upstreamError(error: unknown, response: Response | undefined): Response {
-  if (!response) return errorResponse(502, "upstream_unavailable", "Can't reach the Mera API right now. Try again in a moment.");
+  if (!response) return errorResponse(502, "upstream_unavailable", "Can't reach the Sparlby API right now. Try again in a moment.");
   const out = NextResponse.json(error ?? {}, { status: response.status });
   const retryAfter = response.headers.get("retry-after");
   if (retryAfter) out.headers.set("retry-after", retryAfter);
@@ -49,7 +49,7 @@ function upstreamError(error: unknown, response: Response | undefined): Response
 }
 
 function client(deps: SessionRouteDeps) {
-  return createMeraClient({ baseUrl: deps.apiBaseUrl ?? apiBaseUrl(), fetch: deps.fetch });
+  return createSparlbyClient({ baseUrl: deps.apiBaseUrl ?? apiBaseUrl(), fetch: deps.fetch });
 }
 
 function deviceLabel(request: Request): string {

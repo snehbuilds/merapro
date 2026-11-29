@@ -9,11 +9,11 @@ import {
   type AccountPatch,
   type PlatformCapabilities,
   type PostingTime,
-} from "@mera/sdk";
-import { useSecondFactor } from "@/components/mera/second-factor";
+} from "@sparlby/sdk";
+import { useSecondFactor } from "@/components/sparlby/second-factor";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
-import { CapabilityTags } from "@/components/mera/capability-tags";
+import { CapabilityTags } from "@/components/sparlby/capability-tags";
 import { Button } from "@/components/ui/button";
 import { DescriptionList } from "@/components/ui/description-list";
 import { Field, Input } from "@/components/ui/field";
@@ -23,7 +23,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { StatusPill } from "@/components/ui/status-pill";
 import { Tag } from "@/components/ui/tag";
 import { Time } from "@/components/ui/time";
-import { AccountMark } from "@/components/mera/account-chip";
+import { AccountMark } from "@/components/sparlby/account-chip";
 import { ACCOUNT_ERROR_TEXT, accountCapabilityTags, accountTypeLabel, platformIcon, platformLabel } from "@/lib/accounts";
 import { browserApi, settle } from "@/lib/api/browser";
 import { displayMessage, formErrors, type ApiError } from "@/lib/api/errors";

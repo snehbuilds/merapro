@@ -6,6 +6,7 @@ WORKDIR /repo
 COPY pnpm-workspace.yaml package.json pnpm-lock.yaml ./
 COPY apps/web/package.json apps/web/
 COPY packages/sdk/package.json packages/sdk/
+COPY packages/mera-sdk/package.json packages/mera-sdk/
 # Behind a TLS-intercepting proxy, pass the organisation's CA bundle as the corp_ca build
 # secret (CORP_CA_BUNDLE, see docker-compose.yml). Node trusts it only through
 # NODE_EXTRA_CA_CERTS, for the steps that reach the network: corepack fetching pnpm,

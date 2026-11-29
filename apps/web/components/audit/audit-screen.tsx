@@ -1,6 +1,6 @@
 "use client";
 
-import { auditLog, type AuditEntryOut } from "@mera/sdk";
+import { auditLog, type AuditEntryOut } from "@sparlby/sdk";
 import Link from "next/link";
 import { useState } from "react";
 import { Topbar } from "@/components/shell/topbar";

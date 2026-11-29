@@ -14,7 +14,7 @@ import { roleLabel } from "@/lib/workspace";
 import { useShell } from "./shell-provider";
 
 /*
- * The rail's user row (mera.css .rail__foot .user), made a menu button: the
+ * The rail's user row (sparlby.css .rail__foot .user), made a menu button: the
  * signed-in user, their role in this workspace, and Sign out. Opens upwards
  * because it sits at the foot of the rail. WAI-ARIA menu button: Enter/Space/
  * ArrowUp/ArrowDown open and focus the first item; Esc closes and returns

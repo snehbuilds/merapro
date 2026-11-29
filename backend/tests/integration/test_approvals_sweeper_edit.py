@@ -11,11 +11,11 @@ import httpx
 import pytest
 from sqlalchemy import select, update
 
-from mera.application.approvals.sweeper import shift_for_quiet, sweep
-from mera.domain.context import WorkspaceContext
-from mera.domain.policies.edit_reply import classify
-from mera.infrastructure.db.models import ApprovalRequest, Event
-from mera.infrastructure.db.session import workspace_transaction
+from sparlby.application.approvals.sweeper import shift_for_quiet, sweep
+from sparlby.domain.context import WorkspaceContext
+from sparlby.domain.policies.edit_reply import classify
+from sparlby.infrastructure.db.models import ApprovalRequest, Event
+from sparlby.infrastructure.db.session import workspace_transaction
 from tests.integration.test_accounts_m3 import _app, _setup
 from tests.integration.test_approvals_m6 import _ar, _by, _decide, _submit
 from tests.integration.test_drafting_m5 import CapturingDeferrer, _sets, deferrer  # noqa: F401

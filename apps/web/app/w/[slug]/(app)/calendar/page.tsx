@@ -1,4 +1,4 @@
-import { calendar, listDeadLetters } from "@mera/sdk";
+import { calendar, listDeadLetters } from "@sparlby/sdk";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CalendarScreen } from "@/components/calendar/calendar-screen";

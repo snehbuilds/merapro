@@ -6,7 +6,7 @@ import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
-from mera.domain.state_machines.approval import (
+from sparlby.domain.state_machines.approval import (
     InvalidTransition,
     NoCommonApprover,
     PolicyRule,
@@ -182,7 +182,7 @@ def test_adding_a_level_never_lowers_the_required_count(counts: list[int]) -> No
 
 
 def test_vote_refuses_an_unknown_action() -> None:
-    from mera.domain.state_machines.approval import (
+    from sparlby.domain.state_machines.approval import (
         InvalidTransition,
         Quorum,
         VariantApproval,

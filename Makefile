@@ -45,7 +45,7 @@ web-dev:
 # Secrets are never printed. Extra flags: make preflight args="--live --send-test-email you@example.com"
 args ?= --live
 preflight:
-	docker compose exec api python -m mera.preflight $(args)
+	docker compose exec api python -m sparlby.preflight $(args)
 
 # Playwright browser test of the approval loop against the running stack (P2-M0.7).
 e2e:

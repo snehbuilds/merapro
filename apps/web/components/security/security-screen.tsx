@@ -9,12 +9,12 @@ import {
   setMemberAway,
   setPin,
   type SecurityOut,
-} from "@mera/sdk";
+} from "@sparlby/sdk";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Topbar } from "@/components/shell/topbar";
-import { StepUpPrompt, useStepUpProof } from "@/components/mera/step-up";
+import { StepUpPrompt, useStepUpProof } from "@/components/sparlby/step-up";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";

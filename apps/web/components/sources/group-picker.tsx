@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import { GroupDot } from "@/components/mera/group-dot";
+import { GroupDot } from "@/components/sparlby/group-dot";
 import { Chip } from "@/components/ui/chip";
 import { Hint } from "@/components/ui/field";
 import { groupSwatch } from "@/lib/groups";

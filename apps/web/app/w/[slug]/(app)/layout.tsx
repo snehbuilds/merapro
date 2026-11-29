@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { CommandPalette } from "@/components/shell/command-palette";
 import { Rail } from "@/components/shell/rail";
-import { SecondFactorProvider } from "@/components/mera/second-factor";
+import { SecondFactorProvider } from "@/components/sparlby/second-factor";
 import { ShellProvider } from "@/components/shell/shell-provider";
 import { SkipLink } from "@/components/shell/skip-link";
 import { Notice } from "@/components/ui/notice";
@@ -10,7 +10,7 @@ import { getAccounts, getApprovalRequests, getSession, optional } from "@/lib/ap
 import { liveAccounts } from "@/lib/accounts";
 import { findBySlug, toShellUser, toShellWorkspace } from "@/lib/workspace";
 
-/* mera.css .app: rail column + main column; one column at ≤900px. */
+/* sparlby.css .app: rail column + main column; one column at ≤900px. */
 export default async function AppShellLayout({
   children,
   params,

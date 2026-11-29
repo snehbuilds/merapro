@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getLlmSettings, patchLlmSettings } from "@mera/sdk";
+import { getLlmSettings, patchLlmSettings } from "@sparlby/sdk";
 import { browserApi, settle } from "@/lib/api/browser";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";

@@ -85,7 +85,7 @@ export function Rail({ liveCounts }: { liveCounts?: NavCounts }) {
                           "group relative flex h-8 items-center gap-2.5 rounded-lg px-2 text-body text-rail-fg transition-colors",
                           "hover:bg-rail-hover hover:text-rail-hi",
                           "aria-[current=page]:bg-rail-active aria-[current=page]:font-medium aria-[current=page]:text-rail-hi",
-                          // 3px accent bar flush with the rail edge (mera.css .navitem::before).
+                          // 3px accent bar flush with the rail edge (sparlby.css .navitem::before).
                           "aria-[current=page]:before:absolute aria-[current=page]:before:inset-y-[7px] aria-[current=page]:before:-left-2.5 aria-[current=page]:before:w-[3px] aria-[current=page]:before:rounded-r-[2px] aria-[current=page]:before:bg-rail-accent aria-[current=page]:before:content-['']",
                         )}
                       >

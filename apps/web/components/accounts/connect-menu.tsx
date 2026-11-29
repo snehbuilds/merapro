@@ -1,6 +1,6 @@
 "use client";
 
-import { connectAccount, signInAccount } from "@mera/sdk";
+import { connectAccount, signInAccount } from "@sparlby/sdk";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Icon, PlatformMark } from "@/components/icons";

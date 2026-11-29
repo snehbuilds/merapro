@@ -1,6 +1,6 @@
 "use client";
 
-import { listPlatforms, platformSkill, type PlatformOut, type SkillTextOut } from "@mera/sdk";
+import { listPlatforms, platformSkill, type PlatformOut, type SkillTextOut } from "@sparlby/sdk";
 import { useEffect, useId, useState } from "react";
 import { PlatformMark } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -128,7 +128,7 @@ export function SkillsPanel() {
                 {text ? (
                   <>
                     <p className="text-caption text-fg-subtle">
-                      {text.skill}: exactly what the agent receives. Mera&apos;s own rules (grounding, crediting the source, no
+                      {text.skill}: exactly what the agent receives. Sparlby&apos;s own rules (grounding, crediting the source, no
                       invented numbers) win over anything here.
                     </p>
                     <pre className="max-h-96 overflow-auto rounded-md bg-surface-sunken p-3 text-xs leading-relaxed whitespace-pre-wrap">

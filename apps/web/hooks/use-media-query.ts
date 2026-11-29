@@ -19,5 +19,5 @@ export function useMediaQuery(query: string, serverValue = false): boolean {
   );
 }
 
-/** Mirrors the mera.css ≤900px breakpoint where the rail goes off-canvas. */
+/** Mirrors the sparlby.css ≤900px breakpoint where the rail goes off-canvas. */
 export const MOBILE_RAIL_QUERY = "(max-width: 900px)";

@@ -7,10 +7,10 @@ from typing import Any
 
 import pytest
 
-from mera.application.emails import invitation_email, verification_email
-from mera.config import Settings, get_settings
-from mera.domain.ports.notifier import EmailMessage, NotifierError
-from mera.infrastructure.notify import CapturingNotifier, SmtpNotifier, build_notifier
+from sparlby.application.emails import invitation_email, verification_email
+from sparlby.config import Settings, get_settings
+from sparlby.domain.ports.notifier import EmailMessage, NotifierError
+from sparlby.infrastructure.notify import CapturingNotifier, SmtpNotifier, build_notifier
 
 MSG = EmailMessage(to="a@example.com", subject="Hi", text="body", html="<p>body</p>")
 

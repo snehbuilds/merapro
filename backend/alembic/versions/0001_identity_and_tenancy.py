@@ -13,7 +13,7 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql as pg
 
-from mera.infrastructure.db.rls import APP_ROLE, disable_rls, enable_rls
+from sparlby.infrastructure.db.rls import APP_ROLE, disable_rls, enable_rls
 
 revision: str = "0001"
 down_revision: str | None = None

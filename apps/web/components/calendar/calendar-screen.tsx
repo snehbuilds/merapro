@@ -1,11 +1,11 @@
 "use client";
 
-import { calendarMove, cancelScheduled, publishNow, retry, resolveDeadLetter, type DeadLetterOut, type ScheduledPostOut } from "@mera/sdk";
+import { calendarMove, cancelScheduled, publishNow, retry, resolveDeadLetter, type DeadLetterOut, type ScheduledPostOut } from "@sparlby/sdk";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, type DragEvent } from "react";
-import { AccountChip } from "@/components/mera/account-chip";
-import { GroupDot } from "@/components/mera/group-dot";
+import { AccountChip } from "@/components/sparlby/account-chip";
+import { GroupDot } from "@/components/sparlby/group-dot";
 import { Topbar } from "@/components/shell/topbar";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";

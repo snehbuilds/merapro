@@ -11,10 +11,10 @@ import {
   setBindings,
   startServerOauth,
   updateTool,
-} from "@mera/sdk";
+} from "@sparlby/sdk";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
-import { useSecondFactor } from "@/components/mera/second-factor";
+import { useSecondFactor } from "@/components/sparlby/second-factor";
 import { CatalogPanel } from "./catalog-panel";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/field";

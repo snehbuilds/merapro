@@ -8,7 +8,7 @@ import {
   listInsights,
   revertWeight,
   weights,
-} from "@mera/sdk";
+} from "@sparlby/sdk";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";

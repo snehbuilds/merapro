@@ -1,6 +1,6 @@
 "use client";
 
-import { sandboxCaptures, sandboxSend, sandboxTap } from "@mera/sdk";
+import { sandboxCaptures, sandboxSend, sandboxTap } from "@sparlby/sdk";
 import { useCallback, useEffect, useId, useState } from "react";
 import { Topbar } from "@/components/shell/topbar";
 import { Button } from "@/components/ui/button";

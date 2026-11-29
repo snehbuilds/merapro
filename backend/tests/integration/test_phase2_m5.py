@@ -13,11 +13,11 @@ import httpx
 import pytest
 from sqlalchemy import select
 
-from mera.application.services.media_generation_service import MediaGenerationService
-from mera.domain.context import WorkspaceContext
-from mera.infrastructure.db.models import MediaAsset, MediaJob
-from mera.infrastructure.db.session import workspace_transaction
-from mera.infrastructure.media.generators import FakeMediaGenerator
+from sparlby.application.services.media_generation_service import MediaGenerationService
+from sparlby.domain.context import WorkspaceContext
+from sparlby.infrastructure.db.models import MediaAsset, MediaJob
+from sparlby.infrastructure.db.session import workspace_transaction
+from sparlby.infrastructure.media.generators import FakeMediaGenerator
 from tests.integration.test_accounts_m3 import _app, _setup
 from tests.integration.test_approvals_m6 import _decide, _publishable, _sets, _submit
 from tests.integration.test_drafting_m5 import CapturingDeferrer, deferrer  # noqa: F401
@@ -283,8 +283,8 @@ async def test_regenerate_from_the_card_asks_again(
     deferrer: CapturingDeferrer,
     quiet: CapturingDeferrer,
 ) -> None:
-    from mera.application.channels.bot import BotRuntime
-    from mera.infrastructure.channels.fake import FakeChannel
+    from sparlby.application.channels.bot import BotRuntime
+    from sparlby.infrastructure.channels.fake import FakeChannel
     from tests.integration.test_telegram_m7 import _card, _pair, _tap
 
     s, ws = await _setup(api, "mbot")

@@ -1,4 +1,4 @@
-import type { MeraErrorEnvelope, MeraFieldError } from "@mera/sdk";
+import type { SparlbyErrorEnvelope, SparlbyFieldError } from "@sparlby/sdk";
 
 /*
  * The API's one error shape (docs/04 §3.1): branch on `code`, show `message`.
@@ -20,23 +20,23 @@ export interface ApiError {
 }
 
 const FALLBACK_MESSAGE: Record<number, string> = {
-  0: "Can't reach Mera right now. Check your connection and try again.",
+  0: "Can't reach Sparlby right now. Check your connection and try again.",
   401: "You're signed out. Sign in again to continue.",
   403: "You don't have permission to do that.",
   404: "Not found.",
   429: "Too many attempts. Wait a moment and try again.",
-  502: "Can't reach Mera right now. Try again in a moment.",
-  503: "Mera is temporarily unavailable. Try again in a moment.",
+  502: "Can't reach Sparlby right now. Try again in a moment.",
+  503: "Sparlby is temporarily unavailable. Try again in a moment.",
 };
 
-export function isErrorEnvelope(body: unknown): body is MeraErrorEnvelope {
+export function isErrorEnvelope(body: unknown): body is SparlbyErrorEnvelope {
   if (!body || typeof body !== "object") return false;
   const err = (body as { error?: unknown }).error;
   return !!err && typeof err === "object" && typeof (err as { code?: unknown }).code === "string";
 }
 
 /** Map `field_errors` to one message per field. Nested fields ("a.b") keep their dotted path. */
-export function fieldErrorMap(fieldErrors: readonly MeraFieldError[] | null | undefined): {
+export function fieldErrorMap(fieldErrors: readonly SparlbyFieldError[] | null | undefined): {
   messages: Record<string, string>;
   codes: Record<string, string>;
 } {
@@ -120,7 +120,7 @@ export function formErrors<F extends string>(
 }
 
 /** Build an envelope for errors the BFF itself raises. */
-export function errorEnvelope(code: string, message: string): MeraErrorEnvelope {
+export function errorEnvelope(code: string, message: string): SparlbyErrorEnvelope {
   return { error: { code, message, field_errors: [] } };
 }
 
