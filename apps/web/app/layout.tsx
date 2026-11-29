@@ -68,6 +68,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       data-theme="light"
+      data-palette="sparlby"
       suppressHydrationWarning
       className={`${cabinetGrotesk.variable} ${satoshi.variable} ${plexCondensed.variable} ${plexMono.variable}`}
     >
