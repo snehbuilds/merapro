@@ -12,13 +12,16 @@ importers:
     dependencies:
       '@mera/sdk':
         specifier: workspace:*
-        version: link:../../packages/sdk
+        version: link:../../packages/mera-sdk
       '@radix-ui/react-dialog':
         specifier: 1.3.1
         version: 1.3.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-slot':
         specifier: 1.5.0
         version: 1.5.0(@types/react@19.3.0)(react@19.3.1)
+      '@sparlby/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
       '@tanstack/react-table':
         specifier: 9.3.1
         version: 9.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -110,6 +113,16 @@ importers:
       vitest:
         specifier: 5.1.0
         version: 5.1.0(@types/node@24.19.2)(jsdom@31.0.0)(vite@8.3.6(@types/node@24.19.2)(jiti@2.7.0))
+
+  packages/mera-sdk:
+    dependencies:
+      '@sparlby/sdk':
+        specifier: workspace:*
+        version: link:../sdk
+    devDependencies:
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
 
   packages/sdk:
     devDependencies:

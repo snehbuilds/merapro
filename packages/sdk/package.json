@@ -1,8 +1,8 @@
 {
-  "name": "@mera/sdk",
+  "name": "@sparlby/sdk",
   "version": "0.0.0",
   "private": true,
-  "description": "TypeScript SDK generated from the Mera API OpenAPI spec. Do not edit src/gen by hand.",
+  "description": "TypeScript SDK generated from the Sparlby API OpenAPI spec. Do not edit src/gen by hand.",
   "license": "UNLICENSED",
   "type": "module",
   "exports": {

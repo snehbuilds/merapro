@@ -20,8 +20,9 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export const navLinks = [
-  { href: "#product", label: "Product" },
-  { href: "#architecture", label: "Architecture" },
+  { href: "/#product", label: "Product" },
+  { href: "/#architecture", label: "Architecture" },
+  { href: "/pricing", label: "Pricing" },
   { href: "/docs", label: "Docs" },
 ];
 
@@ -170,10 +171,10 @@ const MENUS: Record<DropdownKey, { label: string; items: MenuItem[]; cols: 1 | 2
   },
 };
 
-export function Wordmark() {
+export function Wordmark({ href = "/" }: { href?: string }) {
   return (
     <Link
-      href="#top"
+      href={href}
       data-slot="wordmark"
       className="inline-flex items-center gap-2.5 rounded-lg px-1 py-0.5 transition-opacity hover:opacity-90"
       aria-label="Sparlby home"

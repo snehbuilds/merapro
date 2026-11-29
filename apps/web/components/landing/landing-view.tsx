@@ -2,6 +2,7 @@ import { Agents } from "./lovable/Agents";
 import { FinalCta, Footer } from "./lovable/Closing";
 import { Distribution } from "./lovable/Distribution";
 import { Integrity } from "./lovable/Integrity";
+import { Pricing } from "./lovable/Pricing";
 import { Principles } from "./lovable/Principles";
 import { ProductPrototype } from "./lovable/ProductPrototype";
 import { SparlbyProvablyHero } from "./lovable/SparlbyProvablyHero";
@@ -21,6 +22,7 @@ export function LandingView() {
         <Integrity />
         <Agents />
         <Distribution />
+        <Pricing />
         <FinalCta />
       </main>
       <Footer />

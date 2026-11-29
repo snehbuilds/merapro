@@ -109,4 +109,47 @@ export function Provably({
   )
 }
 
+export function ProvablyHeader({
+  brand = EMPTY_BRAND,
+  navLinks = [],
+  navCta,
+  className,
+}: Pick<ProvablyProps, 'brand' | 'navLinks' | 'navCta' | 'className'>) {
+  const config = useMemo<ProvablyConfig>(
+    () => ({
+      BRAND: brand,
+      NAV_LINKS: navLinks,
+      NAV_CTA: navCta,
+      COPY: EMPTY_COPY,
+      LINKS: EMPTY_LINKS,
+      TOGGLE: EMPTY_TOGGLE,
+      STATS: EMPTY_STATS,
+      CERTIFICATE: EMPTY_CERTIFICATE,
+      CREDENTIALS: [],
+      STATUS_BADGE: EMPTY_STATUS_BADGE,
+      WAVE: DEFAULT_WAVE,
+      PULSES: DEFAULT_PULSES,
+      AUTOPLAY: DEFAULT_AUTOPLAY,
+      ENTRANCE: { ...DEFAULT_ENTRANCE, nav: 0 },
+      FLOAT: DEFAULT_FLOAT,
+      REDUCE: true,
+    }),
+    [brand, navLinks, navCta],
+  )
+
+  return (
+    <ConfigContext.Provider value={config}>
+      <div
+        data-slot='provably-header'
+        style={{ width: '100%', minHeight: 'auto', display: 'block', zIndex: 40 }}
+        className={cn('cv-hero font-cv-sans text-cv-ink antialiased', className)}
+      >
+        <div className='cv-panel' style={{ minHeight: 'auto', overflow: 'visible' }}>
+          <HeroNavbar />
+        </div>
+      </div>
+    </ConfigContext.Provider>
+  )
+}
+
 export default Provably

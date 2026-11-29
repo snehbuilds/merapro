@@ -25,8 +25,8 @@ export function Agents() {
   const a = agents[sel] ?? agents[0]!;
   return (
     <section id="architecture" className="mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:py-32">
-      <SectionHeading eyebrow="Architecture" title={<>Eleven typed agents. <span className="text-primary">Hard boundaries.</span></>}
-        body="Each agent has a declared capability scope and passes work through durable, typed job handoffs. Language models help write; they never hold the keys to publish." />
+      <SectionHeading eyebrow="Architecture" title={<>Eleven typed agents. <span className="text-primary">Hours saved every week.</span></>}
+        body="Save hours of manual research, platform-by-platform rewriting, hashtagging, and scheduling. Eleven specialized agents handle the busywork through durable, typed handoffs—then pause for your 30-second human sign-off before the zero-LLM publisher ships." />
       <div className="mt-14 grid gap-6 lg:grid-cols-[1fr_380px]">
         <Reveal className="relative rounded-xl border border-border bg-card p-4 sm:p-6">
           <div className="pointer-events-none absolute inset-0 rounded-xl bg-grid opacity-60" aria-hidden />

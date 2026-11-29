@@ -146,7 +146,7 @@ export function DocsShell({
             >
               {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
             </button>
-            <Link href="/landing" data-slot="wordmark" className="inline-flex items-center gap-2">
+            <Link href="/" data-slot="wordmark" className="inline-flex items-center gap-2">
               <Image src="/brand/sparlby-mark.png" alt="" width={28} height={28} className="size-7 object-contain" />
               <span className="font-display text-xl font-bold lowercase tracking-tight text-ink">sparlby</span>
             </Link>

@@ -1,6 +1,6 @@
-# @mera/sdk
+# @sparlby/sdk
 
-The TypeScript client for the Mera API, and the only way `apps/web` talks to it: calling
+The TypeScript client for the Sparlby API (backward-compatible with `@mera/sdk`), and the only way `apps/web` talks to it: calling
 `fetch` directly from app code is a lint error (`docs/01-architecture.md` §7.6,
 `docs/10-repo-structure.md` §2).
 
@@ -27,11 +27,13 @@ changed the API without regenerating.
 ## Use
 
 ```ts
-import { createMeraClient, listMembers } from "@mera/sdk";
+import { createSparlbyClient, listMembers } from "@sparlby/sdk";
 
-const api = createMeraClient({ baseUrl: "http://api:8000", accessToken: token });
+const api = createSparlbyClient({ baseUrl: "http://api:8000", accessToken: token });
 const { data, error, response } = await listMembers({ client: api, path: { workspace_id } });
 ```
+
+> **Backward compatibility:** `@mera/sdk` (`packages/mera-sdk`) re-exports `@sparlby/sdk` and `createMeraClient` remains exported as an alias to `createSparlbyClient`.
 
 `createMeraClient({ baseUrl, fetch?, headers?, accessToken? })` returns a client; every
 operation takes it as `{ client }`. The generated paths already contain `/api/v1`, so

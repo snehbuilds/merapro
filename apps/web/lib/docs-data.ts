@@ -330,33 +330,34 @@ curl https://sparlby.com/llm.txt`,
   {
     slug: "sdk",
     group: "SDK",
-    title: "TypeScript SDK (@mera/sdk)",
+    title: "TypeScript SDK (@sparlby/sdk)",
     description: "Fully typed OpenAPI client for browser BFF calls and server-to-server integrations.",
     sections: [
       {
         id: "sdk-setup",
         title: "Creating a client",
         body: [
-          "The @mera/sdk package exports every generated API operation alongside createMeraClient(). Pass baseUrl: \"/api/mera\" with X-Mera-Client: \"web\" in the browser, or point directly to your API origin with an accessToken on the server.",
+          "The @sparlby/sdk package exports every generated API operation alongside createSparlbyClient(). Pass baseUrl: \"/api/mera\" with X-Mera-Client: \"web\" in the browser, or point directly to your API origin with an accessToken on the server.",
+          "Backward compatibility: existing integrations importing from @mera/sdk or calling createMeraClient() continue to work without changes — @mera/sdk re-exports everything from @sparlby/sdk.",
         ],
         code: {
           lang: "typescript",
           filename: "client.ts",
           content: `import {
-  createMeraClient,
+  createSparlbyClient,
   listWorkspaces,
   listPostSets,
-  type MeraErrorEnvelope,
-} from "@mera/sdk";
+  type SparlbyErrorEnvelope,
+} from "@sparlby/sdk";
 
-const api = createMeraClient({
+const api = createSparlbyClient({
   baseUrl: process.env.SPARLBY_API_URL ?? "https://sparlby.com/api/v1",
   accessToken: () => process.env.SPARLBY_API_KEY,
 });
 
 const { data, error } = await listWorkspaces({ client: api });
 if (error) {
-  const err = error as MeraErrorEnvelope;
+  const err = error as SparlbyErrorEnvelope;
   console.error(err.error.code, err.error.message);
 }`,
         },
@@ -369,7 +370,7 @@ if (error) {
         ],
         code: {
           lang: "typescript",
-          content: `const bff = createMeraClient({
+          content: `const bff = createSparlbyClient({
   baseUrl: "/api/mera",
   headers: { "X-Mera-Client": "web" },
 });`,

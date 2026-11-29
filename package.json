@@ -9,9 +9,9 @@
     "dev": "pnpm --filter web dev",
     "build": "pnpm --filter web build",
     "lint": "pnpm --filter web lint",
-    "typecheck": "pnpm --filter @mera/sdk typecheck && pnpm --filter web typecheck",
+    "typecheck": "pnpm --filter @sparlby/sdk typecheck && pnpm --filter web typecheck",
     "test": "pnpm --filter web test",
-    "sdk": "pnpm --filter @mera/sdk generate",
-    "sdk:check": "pnpm --filter @mera/sdk check"
+    "sdk": "pnpm --filter @sparlby/sdk generate",
+    "sdk:check": "pnpm --filter @sparlby/sdk check"
   }
 }

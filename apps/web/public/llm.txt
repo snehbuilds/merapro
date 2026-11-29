@@ -21,4 +21,4 @@
 
 ## SDK
 
-- [TypeScript SDK (@mera/sdk)](https://sparlby.com/docs/sdk): Typed OpenAPI client with `createMeraClient({ baseUrl, fetch, headers, accessToken })` and `MeraErrorEnvelope`.
+- [TypeScript SDK (@sparlby/sdk)](https://sparlby.com/docs/sdk): Typed OpenAPI client with `createSparlbyClient({ baseUrl, fetch, headers, accessToken })` and `SparlbyErrorEnvelope` (`@mera/sdk` and `createMeraClient` remain supported for backward compatibility).
