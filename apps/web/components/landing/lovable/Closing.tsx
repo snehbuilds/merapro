@@ -25,7 +25,7 @@ export function FinalCta() {
 export function Footer() {
   return (
     <footer className="border-t border-border">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div><Wordmark /><p className="mt-4 max-w-xs text-sm text-muted-foreground">Multi-agent social publishing with human approval at its core.</p></div>
         <nav aria-label="Footer">
           <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Navigate</p>
@@ -40,6 +40,15 @@ export function Footer() {
           <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Principles</p>
           <ul className="mt-4 space-y-2 text-sm text-ink">{principles.map((p) => <li key={p.t}>{p.t}</li>)}</ul>
         </div>
+        <nav aria-label="Legal">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Legal</p>
+          <ul className="mt-4 space-y-2 text-sm">
+            <li><a href="/privacy" className="text-ink hover:text-primary">Privacy Policy</a></li>
+            <li><a href="/terms" className="text-ink hover:text-primary">Terms of Service</a></li>
+            <li><a href="/cookies" className="text-ink hover:text-primary">Cookie Policy</a></li>
+            <li><a href="/security" className="text-ink hover:text-primary">Security</a></li>
+          </ul>
+        </nav>
       </div>
       <div className="border-t border-border"><p className="mx-auto max-w-7xl px-5 py-6 font-mono text-[11px] text-muted-foreground sm:px-8">© {new Date().getFullYear()} Sparlby · sparlby.com</p></div>
       <div className="relative overflow-hidden px-5 pt-4 pb-6 sm:px-8" aria-hidden="true">
