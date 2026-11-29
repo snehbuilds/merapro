@@ -1066,15 +1066,46 @@ body {
 .animate-swap { animation: lovable-swap .28s cubic-bezier(.22,1,.36,1); }
 
 .sparlby-landing {
+  --background: #f8f1e5;
+  --foreground: #292323;
+  --ink: #292323;
+  --card: #fffcf7;
+  --card-foreground: #292323;
+  --popover: #fffcf7;
+  --popover-foreground: #292323;
   --primary: #a51d35;
   --primary-foreground: #fffcf7;
+  --secondary: #f9e4df;
+  --secondary-foreground: #701024;
+  --surface-lovable: #f4ece0;
+  --muted: #f1e8d9;
+  --muted-foreground: #5a4f4f;
   --accent-hover: #701024;
   --accent-lovable: #f9e4df;
   --accent-foreground: #701024;
+  --destructive: #c2590a;
+  --destructive-foreground: #fffcf7;
+  --success: #22704a;
+  --warning: #8a5600;
+  --bg: #f8f1e5;
+  --bg-muted: #f1e8d9;
+  --bg-sunken: #e9dec9;
+  --bg-raised: #fffcf7;
+  --bg-hover: #f4ece0;
+  --bg-active: #f9e4df;
+  --bg-inverse: #292323;
+  --fg: #292323;
+  --fg-muted: #5a4f4f;
+  --fg-subtle: #766a6a;
+  --fg-inverse: #f8f1e5;
+  --border: #e5dac8;
+  --border-strong: #d3c4ae;
   --focus: #a51d35;
   --focus-ring: rgba(165, 29, 53, 0.25);
   --selection: rgba(237, 171, 158, 0.35);
   --gradient-accent: linear-gradient(135deg, #a51d35 0%, #a51d35 100%);
+  --grid-line: rgba(41, 35, 35, 0.045);
+  color-scheme: light;
 }
 
 .sparlby-landing a:hover { text-decoration: none; }
