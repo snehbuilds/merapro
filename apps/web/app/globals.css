@@ -76,18 +76,18 @@
   --neutral: #5d5650;
   --neutral-bg: #ebe1d2;
 
-  /* Rail: Warm Cream / Soft Porcelain surface with Signature Cherry active state. */
-  --rail-bg: #fffcf7;
-  --rail-fg: #292323;
-  --rail-subtle: #766a6a;
-  --rail-hover: #f4ece0;
-  --rail-active: #f9e4df;
-  --rail-border: #e5dac8;
-  --rail-hi: #701024;
-  --rail-accent: #a51d35;
-  --rail-focus: #a51d35;
-  --rail-ws-mark-bg: #292323;
-  --rail-ws-mark-fg: #f8f1e5;
+  /* Rail: Charcoal (#292323) control surface with Signature Cherry active state. */
+  --rail-bg: #292323;
+  --rail-fg: #e8ddd0;
+  --rail-subtle: #a89a94;
+  --rail-hover: #352e2e;
+  --rail-active: #a51d35;
+  --rail-border: #3b3333;
+  --rail-hi: #fffcf7;
+  --rail-accent: #edab9e;
+  --rail-focus: #edab9e;
+  --rail-ws-mark-bg: #f8f1e5;
+  --rail-ws-mark-fg: #292323;
   --kill-bg: #2d180b;
   --kill-border: #9a440b;
   --kill-fg: #ffcba4;
@@ -482,17 +482,17 @@
   --border: #e5dac8;
   --border-strong: #d3c4ae;
 
-  --rail-bg: var(--card);
-  --rail-fg: var(--foreground);
-  --rail-subtle: var(--muted-foreground);
-  --rail-hover: var(--surface-lovable);
-  --rail-active: var(--accent-lovable);
-  --rail-border: var(--border);
-  --rail-hi: #701024;
-  --rail-accent: var(--primary);
-  --rail-focus: var(--primary);
-  --rail-ws-mark-bg: var(--ink);
-  --rail-ws-mark-fg: var(--background);
+  --rail-bg: #292323;
+  --rail-fg: #e8ddd0;
+  --rail-subtle: #a89a94;
+  --rail-hover: #352e2e;
+  --rail-active: #a51d35;
+  --rail-border: #3b3333;
+  --rail-hi: #fffcf7;
+  --rail-accent: #edab9e;
+  --rail-focus: #edab9e;
+  --rail-ws-mark-bg: #f8f1e5;
+  --rail-ws-mark-fg: #292323;
   --shadow-popover: 0 2px 4px rgba(41, 35, 35, 0.05), 0 20px 40px -16px rgba(112, 16, 36, 0.16);
   --shadow-card: 0 1px 2px rgba(41, 35, 35, 0.04), 0 8px 24px -12px rgba(41, 35, 35, 0.1);
   --shadow-lift: 0 2px 4px rgba(41, 35, 35, 0.05), 0 20px 40px -16px rgba(112, 16, 36, 0.18);

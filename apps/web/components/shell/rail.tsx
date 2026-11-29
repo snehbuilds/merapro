@@ -91,7 +91,7 @@ export function Rail({ liveCounts }: { liveCounts?: NavCounts }) {
                       >
                         <Icon
                           name={item.icon}
-                          className="text-rail-subtle group-hover:text-rail-hi group-aria-[current=page]:text-accent"
+                          className="text-rail-subtle group-hover:text-rail-hi group-aria-[current=page]:text-rail-hi"
                         />
                         {item.navLabel}
                         {count !== undefined ? (
