@@ -478,7 +478,7 @@ export const HeroNavbar = () => {
         ref={navRef}
         aria-label='Main'
         onMouseLeave={() => setOpenDropdown(null)}
-        className='cv-container relative grid h-16 grid-cols-[1fr_auto_1fr] items-center lg:h-[max(64px,calc(76*var(--cv-u)))] lg:pt-[calc(24*var(--cv-u))]'
+        className='cv-container relative flex h-16 items-center justify-between lg:grid lg:h-[max(64px,calc(76*var(--cv-u)))] lg:grid-cols-[1fr_auto_1fr] lg:pt-[calc(24*var(--cv-u))]'
       >
         <ul className='-ml-3.5 hidden items-center gap-1 lg:flex'>
           {NAV_LINKS.map(link => {
@@ -508,17 +508,7 @@ export const HeroNavbar = () => {
             )
           })}
         </ul>
-        <button
-          type='button'
-          aria-expanded={menuOpen}
-          aria-controls='cv-mobile-menu'
-          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-          onClick={() => setMenuOpen(o => !o)}
-          className='cv-sweep cv-outline size-11 justify-self-start lg:hidden'
-        >
-          {menuOpen ? <XIcon className='size-5' /> : <MenuIcon className='size-5' />}
-        </button>
-        <a href={BRAND.href} className='flex items-center gap-2 lg:gap-2.5' aria-label={`${BRAND.name} home`}>
+        <a href={BRAND.href} className='flex items-center gap-2 lg:gap-2.5 lg:justify-self-center' aria-label={`${BRAND.name} home`}>
           {BRAND.logoSrc ? (
             <Image
               src={BRAND.logoSrc}
@@ -533,18 +523,28 @@ export const HeroNavbar = () => {
             {BRAND.name}
           </span>
         </a>
-        {NAV_CTA ? (
-          <a
-            href={NAV_CTA.href}
-            aria-label={NAV_CTA.label}
-            className='cv-sweep cv-outline size-11 gap-2 justify-self-end text-[14.5px] font-semibold whitespace-nowrap sm:w-auto sm:pr-[18px] sm:pl-5 lg:h-[46px]'
+        <div className='flex items-center gap-2 lg:justify-self-end'>
+          {NAV_CTA ? (
+            <a
+              href={NAV_CTA.href}
+              aria-label={NAV_CTA.label}
+              className='cv-sweep cv-outline hidden h-[46px] gap-2 px-5 text-[14.5px] font-semibold whitespace-nowrap lg:inline-flex'
+            >
+              <span className='cv-label'>{NAV_CTA.label}</span>
+              <ArrowRightIcon className='cv-sweep-arrow size-4' strokeWidth={2.3} aria-hidden />
+            </a>
+          ) : null}
+          <button
+            type='button'
+            aria-expanded={menuOpen}
+            aria-controls='cv-mobile-menu'
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            onClick={() => setMenuOpen(o => !o)}
+            className='cv-sweep cv-outline size-11 lg:hidden'
           >
-            <span className='cv-label hidden sm:block'>{NAV_CTA.label}</span>
-            <ArrowRightIcon className='cv-sweep-arrow size-4' strokeWidth={2.3} aria-hidden />
-          </a>
-        ) : (
-          <span />
-        )}
+            {menuOpen ? <XIcon className='size-5' /> : <MenuIcon className='size-5' />}
+          </button>
+        </div>
         <AnimatePresence>
           {activeLink?.items ? (
             <motion.div
@@ -593,28 +593,74 @@ export const HeroNavbar = () => {
       </nav>
       <AnimatePresence>
         {menuOpen && (
-          <motion.div
-            id='cv-mobile-menu'
-            className='absolute inset-x-3 top-[60px] rounded-2xl border border-black/5 bg-white p-2 shadow-[0_24px_48px_-24px_rgb(70_60_200/0.35)] lg:hidden'
-            initial={{ opacity: 0, transform: 'translateY(-8px)' }}
-            animate={{ opacity: 1, transform: 'translateY(0px)' }}
-            exit={{ opacity: 0, transform: 'translateY(-8px)' }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <ul>
-              {NAV_LINKS.map(link => (
-                <li key={link.label}>
-                  <a
-                    href={link.href}
-                    onClick={() => setMenuOpen(false)}
-                    className='text-cv-ink flex h-12 items-center rounded-xl px-4 text-[15px] font-medium hover:bg-black/[0.03]'
-                  >
-                    {link.label}
+          <>
+            <motion.div
+              className='fixed inset-0 z-40 bg-[#292323]/40 backdrop-blur-xs lg:hidden'
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setMenuOpen(false)}
+              aria-hidden
+            />
+            <motion.aside
+              id='cv-mobile-menu'
+              aria-label='Mobile navigation'
+              className='fixed inset-y-0 right-0 z-50 flex w-72 max-w-[85vw] flex-col justify-between border-l border-[#e5dac8] bg-[#fffcf7] p-5 shadow-[-24px_0_48px_-20px_rgba(41,35,35,0.22)] lg:hidden'
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <div>
+                <div className='flex items-center justify-between border-b border-[#e5dac8] pb-4'>
+                  <a href={BRAND.href} onClick={() => setMenuOpen(false)} className='flex items-center gap-2'>
+                    {BRAND.logoSrc ? (
+                      <Image src={BRAND.logoSrc} alt='' width={32} height={32} className='size-8 object-contain' />
+                    ) : null}
+                    <span className='text-lg font-semibold tracking-[-0.03em] text-[#292323]'>{BRAND.name}</span>
                   </a>
-                </li>
-              ))}
-            </ul>
-          </motion.div>
+                  <button
+                    type='button'
+                    onClick={() => setMenuOpen(false)}
+                    aria-label='Close menu'
+                    className='grid size-9 place-items-center rounded-lg border border-[#e5dac8] text-[#292323] hover:bg-[#f4ece0]'
+                  >
+                    <XIcon className='size-4' />
+                  </button>
+                </div>
+                <ul className='mt-4 flex flex-col gap-1'>
+                  {NAV_LINKS.map(link => (
+                    <li key={link.label}>
+                      <a
+                        href={link.href}
+                        onClick={() => setMenuOpen(false)}
+                        className='flex h-11 items-center rounded-xl px-3.5 text-[15px] font-medium text-[#292323] transition-colors hover:bg-[#f4ece0]'
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className='grid gap-2.5 border-t border-[#e5dac8] pt-4'>
+                <a
+                  href='/login'
+                  onClick={() => setMenuOpen(false)}
+                  className='flex h-11 items-center justify-center rounded-xl border border-[#e5dac8] bg-[#f8f1e5] text-sm font-semibold text-[#292323] transition-colors hover:bg-[#f4ece0]'
+                >
+                  Login
+                </a>
+                <a
+                  href='/register'
+                  onClick={() => setMenuOpen(false)}
+                  className='flex h-11 items-center justify-center rounded-xl bg-[#a51d35] text-sm font-semibold text-[#fffcf7] transition-colors hover:bg-[#701024]'
+                >
+                  Get started free
+                </a>
+              </div>
+            </motion.aside>
+          </>
         )}
       </AnimatePresence>
     </motion.header>

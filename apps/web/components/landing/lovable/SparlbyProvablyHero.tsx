@@ -154,7 +154,7 @@ export const SPARLBY_NAV_LINKS: ProvablyLink[] = [
   },
 ];
 
-export const SPARLBY_NAV_CTA = { label: "Get started free", href: "/register" };
+export const SPARLBY_NAV_CTA = { label: "Login", href: "/login" };
 
 export function SparlbyHeader() {
   return (
