@@ -23,8 +23,8 @@ const FAQS = [
     a: "Yes. Upgrade, downgrade, or cancel at any time from Workspace Settings. Annual plans save 20% compared to monthly billing.",
   },
   {
-    q: "Is self-hosting supported?",
-    a: "Yes. Sparlby ships with Docker Compose, PostgreSQL, Redis, and @sparlby/sdk so teams can run the entire stack on their own infrastructure.",
+    q: "How is workspace data isolated?",
+    a: "Every workspace is isolated at the database level with PostgreSQL Row-Level Security, and connected social account tokens are encrypted at rest.",
   },
 ] as const;
 

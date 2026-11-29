@@ -42,7 +42,7 @@ const voices = [
     handle: "@sparlby",
     tone: "Plain, source-first",
     limit: "≤ 300 chars",
-    body: "Introducing Sparlby (sparlby.com): self-hosted multi-agent social publishing with PostgreSQL Row-Level Security, MCP server support, and signed human approvals on every post.",
+    body: "Introducing Sparlby (sparlby.com): multi-agent social publishing with PostgreSQL Row-Level Security, MCP server support, and signed human approvals on every post.",
     tags: [],
   },
   {
@@ -364,7 +364,7 @@ export function Voices() {
         eyebrow="One source, distinct voices"
         title={
           <>
-            Not cross-posting. <span className="text-primary">Re-authoring.</span>
+            Not cross-posting. <span className="whitespace-nowrap text-primary">Re-authoring.</span>
           </>
         }
         body="Every target account gets its own post set, written for its platform, audience and tone. The same researched story never goes out as a blind duplicate."

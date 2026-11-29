@@ -26,7 +26,7 @@ export function Footer() {
   return (
     <footer className="border-t border-border">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
-        <div><Wordmark /><p className="mt-4 max-w-xs text-sm text-muted-foreground">Self-hosted multi-agent social publishing with human approval at its core.</p></div>
+        <div><Wordmark /><p className="mt-4 max-w-xs text-sm text-muted-foreground">Multi-agent social publishing with human approval at its core.</p></div>
         <nav aria-label="Footer">
           <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Navigate</p>
           <ul className="mt-4 space-y-2 text-sm">

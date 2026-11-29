@@ -69,7 +69,7 @@ export const PRICING_TIERS: readonly PricingTier[] = [
       "Role-based approvals & full audit log",
       "26-tool MCP server for Claude & Cursor",
       "Full REST API & @sparlby/sdk access",
-      "Dedicated self-hosted & webhook support",
+      "Dedicated onboarding & webhook support",
     ],
   },
 ];
@@ -126,7 +126,7 @@ const COMPARISON_GROUPS: readonly ComparisonGroup[] = [
       { label: "Engagement inbox & analytics lift", starter: "Basic", pro: "Full", agency: "Full + export" },
       { label: "REST API & @sparlby/sdk", starter: false, pro: "Read & draft", agency: "Full access" },
       { label: "26-tool MCP server (Claude / Cursor)", starter: false, pro: true, agency: true },
-      { label: "Self-hosted Docker & webhook support", starter: "Community", pro: "Email", agency: "Dedicated" },
+      { label: "Priority & webhook support", starter: "Community", pro: "Email", agency: "Dedicated" },
     ],
   },
 ];
