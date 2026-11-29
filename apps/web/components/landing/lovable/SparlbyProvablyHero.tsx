@@ -15,24 +15,24 @@ import Provably, { type ProvablyCredential } from "@/components/ui/provably";
 const POST_SETS: ProvablyCredential[] = [
   {
     title: "LinkedIn · @sparlby",
-    recipient: "Grid Storage Brief",
+    recipient: "Sparlby Launch Brief",
     accent: "#A51D35",
     icon: "pen",
-    skills: ["Operator tone", "Long-form", "120-day window", "3 sources cited"],
+    skills: ["Operator tone", "Long-form", "11 typed agents", "Human sign-off"],
   },
   {
     title: "X · @sparlby",
-    recipient: "Grid Storage Brief",
+    recipient: "Sparlby Launch Brief",
     accent: "#701024",
     icon: "type",
-    skills: ["Punchy opener", "≤ 280 chars", "Thread hook", "Source linked"],
+    skills: ["Punchy opener", "≤ 280 chars", "Thread hook", "Staggered"],
   },
   {
     title: "Threads · @sparlby",
-    recipient: "Grid Storage Brief",
+    recipient: "Sparlby Launch Brief",
     accent: "#C2590A",
     icon: "chart",
-    skills: ["Conversational", "Casual voice", "Solar + storage", "Unique angle"],
+    skills: ["Conversational", "Casual voice", "Kill switch", "Unique angle"],
   },
 ];
 

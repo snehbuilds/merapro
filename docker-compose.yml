@@ -3,8 +3,8 @@
 # (docs/runbooks/telegram-bot-setup.md); without a token cards go to /sandbox.
 # Phase 2 adds mcp (Mera's MCP server), mcp-sandbox (stdio servers) and mcp-egress (the
 # sandbox's only way out). Pin image digests before release (M1.2).
-x-backend-env: &backend-env
-  # .env.example supplies safe sandbox defaults; a local .env (optional) overrides them.
+x-backend-env:
+  &backend-env # .env.example supplies safe sandbox defaults; a local .env (optional) overrides them.
   env_file:
     - path: .env.example
     - path: .env
@@ -79,7 +79,13 @@ services:
     # sandbox_rpc: to reach mcp-sandbox and the egress grant API (server discovery).
     networks: [default, sandbox_rpc]
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/readyz')"]
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/readyz')",
+        ]
       interval: 10s
       timeout: 3s
       retries: 10
@@ -89,8 +95,14 @@ services:
     <<: *backend-env
     environment:
       <<: [*backend-environment, *sandbox-client-env]
-    command: ["python", "-m", "mera.workers.main",
-              "--queues", "ingest,agents,media,publish,accounts,metrics,approvals,notify,integrations"]
+    command:
+      [
+        "python",
+        "-m",
+        "mera.workers.main",
+        "--queues",
+        "ingest,agents,media,publish,accounts,metrics,approvals,notify,integrations",
+      ]
     depends_on:
       migrate: { condition: service_completed_successfully }
     volumes: ["media:/var/lib/mera/media"]
@@ -121,7 +133,13 @@ services:
       api: { condition: service_healthy }
     expose: ["8001"]
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/healthz')"]
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8001/healthz')",
+        ]
       interval: 10s
       timeout: 3s
       retries: 10
@@ -149,13 +167,19 @@ services:
       api: { condition: service_healthy }
     expose: ["8002"]
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/healthz')"]
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8002/healthz')",
+        ]
       interval: 10s
       timeout: 3s
       retries: 10
 
-    depends_on:
-      postgres: { condition: service_healthy }
+    # depends_on:
+    #   postgres: { condition: service_healthy }
 
   mcp-sandbox:
     # Third-party stdio MCP servers (P2-M9, docs/05 §2.4). No database, no API, no route

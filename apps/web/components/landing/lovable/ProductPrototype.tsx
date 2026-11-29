@@ -260,13 +260,13 @@ export function ProductPrototype() {
                           <span className="font-mono text-[10px] text-muted-foreground">Energy Grid Monitor · 6m ago</span>
                         </div>
                         <p className="mt-3 font-display text-lg leading-snug text-ink">
-                          Regulator publishes first national framework for grid-scale battery storage
+                          Sparlby launches multi-agent social publishing with signed human approvals
                         </p>
                         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                          Establishes a fixed 120-day interconnection study window, capacity credit for standalone storage, and a unified solar + storage permit path.
+                          Turns one brief into distinct platform-native post sets across 11 typed agents, with Telegram &amp; WhatsApp sign-off and staggered delivery.
                         </p>
                         <div className="mt-4 flex flex-wrap gap-2">
-                          {["FERC Order 2026", "Utility Dive", "GridBrief"].map((src) => (
+                          {["sparlby.com/docs", "11-Agent Spec", "MCP Server"].map((src) => (
                             <span key={src} className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-0.5 font-mono text-[10px] text-ink">
                               <Check className="size-3 text-ok" /> {src}
                             </span>
@@ -278,8 +278,8 @@ export function ProductPrototype() {
                           <p className="font-mono text-[10px] uppercase tracking-wider text-primary">Research Agent Output</p>
                           <ul className="mt-3 space-y-2 text-xs text-ink">
                             <li className="flex items-start gap-2"><Check className="mt-0.5 size-3.5 shrink-0 text-ok" /> 3 primary sources cross-checked</li>
-                            <li className="flex items-start gap-2"><Check className="mt-0.5 size-3.5 shrink-0 text-ok" /> Target angle: mid-size utility operators</li>
-                            <li className="flex items-start gap-2"><Check className="mt-0.5 size-3.5 shrink-0 text-ok" /> Ready for 4 connected accounts</li>
+                            <li className="flex items-start gap-2"><Check className="mt-0.5 size-3.5 shrink-0 text-ok" /> Target angle: multi-account creators &amp; teams</li>
+                            <li className="flex items-start gap-2"><Check className="mt-0.5 size-3.5 shrink-0 text-ok" /> Ready for 6 connected accounts</li>
                           </ul>
                         </div>
                         <div className="mt-4 flex items-center justify-between rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground">
@@ -304,22 +304,22 @@ export function ProductPrototype() {
                           platform: "linkedin" as const,
                           name: "LinkedIn",
                           tone: "Operator brief",
-                          body: "Three immediate shifts for mid-size utilities under the new grid-storage framework:\n1. 120-day study cap\n2. Capacity credit…",
-                          chars: "248 / 3,000",
+                          body: "Sparlby is live — 11 typed agents, version-bound Telegram approvals, and deterministic publishing:\n1. Create once\n2. Fly everywhere…",
+                          chars: "212 / 3,000",
                         },
                         {
                           platform: "x" as const,
                           name: "X",
                           tone: "Punchy hook",
-                          body: "Grid-scale storage finally has a rulebook. 120-day studies, capacity credit, one solar+storage permit path. What changes 👇",
-                          chars: "131 / 280",
+                          body: "Meet Sparlby: 11 typed agents draft bespoke posts per account, and nothing ships until you tap Approve 👇",
+                          chars: "110 / 280",
                         },
                         {
                           platform: "threads" as const,
                           name: "Threads",
                           tone: "Conversational",
-                          body: "Sleeper detail in this week's energy ruling: co-located solar + storage now shares a single permit path.",
-                          chars: "107 / 500",
+                          body: "Cross-posting identical copy never works. Sparlby authors a fresh voice per account — with human sign-off on every post.",
+                          chars: "123 / 500",
                         },
                       ].map((v, i) => (
                         <motion.div
@@ -367,7 +367,7 @@ export function ProductPrototype() {
                           </span>
                         </div>
                         <p className="mt-3 rounded-lg border border-border bg-background p-3 text-xs leading-relaxed text-ink">
-                          “Grid-scale storage finally has a rulebook. 120-day studies, capacity credit, one solar+storage permit path.”
+                          “Meet Sparlby: 11 typed agents draft bespoke posts per account, and nothing ships until you tap Approve.”
                         </p>
                         <p className="mt-3 font-mono text-[10px] text-muted-foreground">
                           hash: sha256:8f4a21c9… · account: @sparlby (X) · v1

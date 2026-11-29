@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Reveal } from "./Reveal";
 import { cn } from "@/lib/utils";
 
-const ORIGINAL = "Grid-scale storage finally has a rulebook. Fixed 120-day interconnection studies and one permit path for solar + storage.";
+const ORIGINAL = "Meet Sparlby — 11 typed agents, version-bound Telegram approvals, and staggered publishing across every account.";
 const ACCOUNT = "@sparlby";
 
 /** Illustrative non-cryptographic hash (FNV-1a variant) for the front-end demo only. */

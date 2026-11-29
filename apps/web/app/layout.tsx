@@ -12,14 +12,19 @@ import "./globals.css";
  * behind a TLS-intercepting proxy (P2-M0.5), and the product stays self-hosted
  * (docs/12 F1.4). Weights match the mera.css @import.
  */
-const plexSans = localFont({
+const cabinetGrotesk = localFont({
+  src: [{ path: "./fonts/CabinetGrotesk-Variable.woff2", weight: "100 900", style: "normal" }],
+  display: "swap",
+  variable: "--font-cabinet-grotesk",
+});
+
+const satoshi = localFont({
   src: [
-    { path: "../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2", weight: "400" },
-    { path: "../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2", weight: "500" },
-    { path: "../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2", weight: "600" },
+    { path: "./fonts/Satoshi-Variable.woff2", weight: "300 900", style: "normal" },
+    { path: "./fonts/Satoshi-VariableItalic.woff2", weight: "300 900", style: "italic" },
   ],
   display: "swap",
-  variable: "--font-plex-sans",
+  variable: "--font-satoshi",
 });
 
 const plexCondensed = localFont({
@@ -64,7 +69,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="en"
       data-theme="light"
       suppressHydrationWarning
-      className={`${plexSans.variable} ${plexCondensed.variable} ${plexMono.variable}`}
+      className={`${cabinetGrotesk.variable} ${satoshi.variable} ${plexCondensed.variable} ${plexMono.variable}`}
     >
       <body>
         <Script id="theme-prepaint" strategy="afterInteractive">
