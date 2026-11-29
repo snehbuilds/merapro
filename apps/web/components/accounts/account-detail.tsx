@@ -334,7 +334,7 @@ function DisconnectRow({
 
   return (
     <div className="grid gap-2.5">
-      <SettingRow danger title="Disconnect this account" hint={`Revokes Mera's access at ${platform} first, then removes it here.`}>
+      <SettingRow danger title="Disconnect this account" hint={`Revokes Sparlby's access at ${platform} first, then removes it here.`}>
         {confirming ? null : (
           <Button size="sm" variant="danger" onClick={() => setConfirming(true)}>
             Disconnect
@@ -356,7 +356,7 @@ function DisconnectRow({
             </>
           }
         >
-          Mera revokes its token at {platform} first, then removes the account from every group. Posts scheduled for it
+          Sparlby revokes its token at {platform} first, then removes the account from every group. Posts scheduled for it
           won&apos;t publish. Connecting it again later starts fresh.
         </Notice>
       ) : null}

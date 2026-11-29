@@ -147,7 +147,7 @@ export function WorkspaceProfilePanel({ workspace, canEdit }: { workspace: Works
                 ))}
               </Select>
             </Field>
-            <Field label="Timezone" hint="Schedules, quiet hours and every time Mera shows use it." error={errors.timezone}>
+            <Field label="Timezone" hint="Schedules, quiet hours and every time Sparlby shows use it." error={errors.timezone}>
               <Input
                 value={timezone}
                 onChange={(e) => setTimezone(e.target.value)}

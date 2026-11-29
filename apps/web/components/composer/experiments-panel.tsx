@@ -130,7 +130,7 @@ export function ExperimentsPanel({
               </ul>
             ) : (
               <p className="text-sm text-fg-muted">
-                Try a different version for the selected account. Each needs {minImpressions} impressions before Mera calls a winner.
+                Try a different version for the selected account. Each needs {minImpressions} impressions before Sparlby calls a winner.
               </p>
             )}
             {created ? (

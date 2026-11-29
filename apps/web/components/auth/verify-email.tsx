@@ -53,7 +53,7 @@ export function VerifyEmail({ token }: { token: string }) {
         ) : null}
         {state === "done" ? (
           <Button asChild variant="primary" className="w-full">
-            <Link href="/">Continue to Mera</Link>
+            <Link href="/">Continue to Sparlby</Link>
           </Button>
         ) : (
           <Button variant="primary" className="w-full" onClick={verify} disabled={state === "pending"}>

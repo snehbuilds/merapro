@@ -136,7 +136,7 @@ export function WebhooksPanel({ workspaceId, archived }: { workspaceId: string; 
       <PanelHead title="Webhooks" />
       <PanelBody className="grid gap-3">
         <p className="text-sm text-fg-muted">
-          Mera POSTs each event as JSON, signed in the <code>Mera-Signature</code> header (<code>t=…,v1=…</code>, HMAC-SHA256
+          Sparlby POSTs each event as JSON, signed in the <code>Mera-Signature</code> header (<code>t=…,v1=…</code>, HMAC-SHA256
           of <code>t.body</code> with your secret). Failed deliveries are retried with back-off; 20 failures in a row turn
           the endpoint off.
         </p>
@@ -356,7 +356,7 @@ export function MyDataPanel({ passwordSet, mfaEnabled }: { passwordSet: boolean;
           <Button size="sm" onClick={() => void download()}>
             Download my data
           </Button>
-          <span className="text-sm text-fg-muted">Everything Mera holds about you, as JSON.</span>
+          <span className="text-sm text-fg-muted">Everything Sparlby holds about you, as JSON.</span>
         </div>
         {error ? (
           <Notice tone="danger" role="alert">

@@ -82,7 +82,7 @@ describe("/verify-email/[token]", () => {
     await userEvent.click(screen.getByRole("button", { name: "Verify email" }));
     expect(sdk.verifyEmail).toHaveBeenCalledWith(expect.objectContaining({ body: { token: "verify-token-1" } }));
     expect(await screen.findByRole("heading", { name: "Email verified" })).toBeVisible();
-    expect(screen.getByRole("link", { name: "Continue to Mera" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Continue to Sparlby" })).toHaveAttribute("href", "/");
   });
 
   it("explains an invalid or expired link", async () => {

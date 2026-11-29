@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { LandingView } from "@/components/landing";
 
 export const metadata: Metadata = {
-  title: { absolute: "Talonic — One story. Every account. A voice of its own." },
+  title: { absolute: "Sparlby — Small spark. Big reach." },
   description:
-    "Self-hosted multi-agent social publishing: research stories, write distinct posts per account, and publish only after signed human approval.",
+    "Create once. Fly everywhere. Research stories, write distinct posts per account, and publish only after signed human approval.",
 };
 
 export default function LandingRoutePage() {

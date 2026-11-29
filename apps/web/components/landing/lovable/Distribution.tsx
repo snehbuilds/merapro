@@ -4,11 +4,11 @@ import { Reveal, SectionHeading, useInView } from "./Reveal";
 import { cn } from "@/lib/utils";
 
 const rows = [
-  { acct: "@talonic · LinkedIn", at: 0 },
-  { acct: "@talonic · X", at: 18 },
-  { acct: "@talonic · Threads", at: 37 },
-  { acct: "@talonic · Bluesky", at: 59 },
-  { acct: "@talonic · X", at: 82 },
+  { acct: "@sparlby · LinkedIn", at: 0 },
+  { acct: "@sparlby · X", at: 18 },
+  { acct: "@sparlby · Threads", at: 37 },
+  { acct: "@sparlby · Bluesky", at: 59 },
+  { acct: "@sparlby · X", at: 82 },
 ];
 
 export function Distribution() {
@@ -26,10 +26,10 @@ export function Distribution() {
                 <li key={`${r.acct}-${r.at}`} className="grid grid-cols-[minmax(0,9rem)_1fr] items-center gap-3 sm:grid-cols-[12rem_1fr]">
                   <span className="truncate text-xs text-ink sm:text-sm">{r.acct}</span>
                   <div className="relative h-7 rounded bg-muted">
-                    <div className={cn("absolute inset-y-0 left-0 origin-left rounded bg-accent transition-transform duration-[1400ms] ease-out", inView ? "scale-x-100" : "scale-x-0")}
-                      style={{ width: `${r.at}%`, transitionDelay: `${i * 260}ms` }} />
-                    <span className={cn("absolute top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 rounded-full bg-primary px-2 py-0.5 font-mono text-[10px] text-primary-foreground shadow-card transition-all duration-500", inView ? "scale-100 opacity-100" : "scale-75 opacity-0")}
-                      style={{ left: `${Math.max(r.at, 6)}%`, transitionDelay: `${i * 260 + 1200}ms` }}>
+                    <div className={cn("absolute inset-y-0 left-0 origin-left rounded bg-accent-soft transition-transform duration-700 ease-out", inView ? "scale-x-100" : "scale-x-0")}
+                      style={{ width: `${r.at}%`, transitionDelay: `${i * 110}ms` }} />
+                    <span className={cn("absolute top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 rounded-full bg-primary px-2 py-0.5 font-mono text-[10px] text-primary-foreground shadow-card transition-all duration-300", inView ? "scale-100 opacity-100" : "scale-75 opacity-0")}
+                      style={{ left: `${Math.max(r.at, 6)}%`, transitionDelay: `${i * 110 + 480}ms` }}>
                       +{Math.round(r.at * 0.9)}m
                     </span>
                   </div>

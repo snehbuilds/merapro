@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NAV_GROUPS, PALETTE_ORDER, SCREENS, paletteScreens, screenFromPath, visibleNav } from "@/lib/nav";
-import { resolveTheme } from "@/lib/theme";
+import { resolveTheme, THEME_PALETTES } from "@/lib/theme";
 
 describe("navigation model", () => {
   it("covers every screen exactly once in the rail and the palette", () => {
@@ -32,9 +32,15 @@ describe("navigation model", () => {
 });
 
 describe("theme", () => {
-  it("keeps the application in light mode", () => {
-    expect(resolveTheme("system", "dark")).toBe("light");
+  it("resolves light, dark, and system theme preferences", () => {
+    expect(resolveTheme("system", "dark")).toBe("dark");
+    expect(resolveTheme("system", "light")).toBe("light");
     expect(resolveTheme("light", "dark")).toBe("light");
-    expect(resolveTheme("dark", "light")).toBe("light");
+    expect(resolveTheme("dark", "light")).toBe("dark");
+  });
+
+  it("exposes at least 5 distinct color palettes", () => {
+    expect(THEME_PALETTES.length).toBeGreaterThanOrEqual(5);
+    expect(new Set(THEME_PALETTES.map((p) => p.id)).size).toBe(THEME_PALETTES.length);
   });
 });

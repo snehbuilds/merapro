@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import Script from "next/script";
 import type { ReactNode } from "react";
 import { THEME_PREPAINT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
@@ -11,14 +12,19 @@ import "./globals.css";
  * behind a TLS-intercepting proxy (P2-M0.5), and the product stays self-hosted
  * (docs/12 F1.4). Weights match the mera.css @import.
  */
-const plexSans = localFont({
+const cabinetGrotesk = localFont({
+  src: [{ path: "./fonts/CabinetGrotesk-Variable.woff2", weight: "100 900", style: "normal" }],
+  display: "swap",
+  variable: "--font-cabinet-grotesk",
+});
+
+const satoshi = localFont({
   src: [
-    { path: "../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2", weight: "400" },
-    { path: "../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2", weight: "500" },
-    { path: "../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2", weight: "600" },
+    { path: "./fonts/Satoshi-Variable.woff2", weight: "300 900", style: "normal" },
+    { path: "./fonts/Satoshi-VariableItalic.woff2", weight: "300 900", style: "italic" },
   ],
   display: "swap",
-  variable: "--font-plex-sans",
+  variable: "--font-satoshi",
 });
 
 const plexCondensed = localFont({
@@ -46,13 +52,13 @@ const plexMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Talonic", template: "%s · Talonic" },
-  description: "Speak as several accounts at once, with approval on every post.",
-  applicationName: "Talonic",
+  title: { default: "Sparlby", template: "%s · Sparlby" },
+  description: "Small spark. Big reach. Create once, fly everywhere with human approval on every post.",
+  applicationName: "Sparlby",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f5f3ed",
+  themeColor: "#F8F1E5",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -61,13 +67,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     // not warn that the server-rendered <html> attributes differ.
     <html
       lang="en"
+      data-theme="light"
+      data-palette="sparlby"
       suppressHydrationWarning
-      className={`${plexSans.variable} ${plexCondensed.variable} ${plexMono.variable}`}
+      className={`${cabinetGrotesk.variable} ${satoshi.variable} ${plexCondensed.variable} ${plexMono.variable}`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_PREPAINT_SCRIPT }} />
-      </head>
-      <body>{children}</body>
+      <body>
+        <Script id="theme-prepaint" strategy="afterInteractive">
+          {THEME_PREPAINT_SCRIPT}
+        </Script>
+        {children}
+      </body>
     </html>
   );
 }

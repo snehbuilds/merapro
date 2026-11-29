@@ -1,0 +1,24 @@
+# Sparlby
+
+> Small spark. Big reach. Create once. Fly everywhere.
+> Self-hosted multi-agent social publishing with version-bound human approval on every post.
+
+## Documentation
+
+- [Introduction to Sparlby](https://sparlby.com/docs): Overview, human-in-the-loop governance, and core principles.
+- [Quickstart](https://sparlby.com/docs/quickstart): Create a workspace, connect social accounts, pair Telegram/WhatsApp, and publish.
+- [11-Agent Architecture](https://sparlby.com/docs/architecture): Typed agent pipeline (Research, Writer, Hashtag, Media, Editor & Compliance, Approval Bot, Scheduler, Publisher, Engagement, Analytics & Feedback, Orchestration) and three-tier kill switch.
+- [Approval Channels](https://sparlby.com/docs/channels): Telegram BotFather setup and WhatsApp Cloud API pairing.
+
+## API Reference
+
+- [REST API Overview](https://sparlby.com/docs/api): Base URL `/api/v1`, Bearer JWT / API key auth, BFF proxy (`/api/mera`, `X-Mera-Client: web`), core endpoints, and HMAC-SHA256 `Mera-Signature` webhooks.
+- [Error Reference](https://sparlby.com/docs/errors): Single JSON error envelope `{"error": {code, message, detail, field_errors, request_id, docs_url}}` and standard error codes.
+
+## MCP & AI Agents
+
+- [MCP Server & Tools](https://sparlby.com/docs/mcp): Streamable HTTP MCP endpoint (`/mcp`), OAuth 2.1 + PKCE, human-in-the-loop confirmations, and 26 scoped tools (`list_workspaces`, `list_accounts`, `list_groups`, `list_post_sets`, `get_post_set`, `list_pending_approvals`, `get_calendar`, `analytics_overview`, `list_inbox`, `list_agent_runs`, `get_post_status`, `list_media`, `get_media`, `list_mcp_servers`, `create_post`, `update_post`, `add_first_comment`, `schedule_post`, `reschedule_post`, `cancel_post`, `upload_media`, `delete_media`, `request_approval`, `draft_reply`, `stop_automation`, `delete_comment`, `propose_mcp_server`).
+
+## SDK
+
+- [TypeScript SDK (@mera/sdk)](https://sparlby.com/docs/sdk): Typed OpenAPI client with `createMeraClient({ baseUrl, fetch, headers, accessToken })` and `MeraErrorEnvelope`.

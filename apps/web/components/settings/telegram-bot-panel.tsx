@@ -44,7 +44,7 @@ export function TelegramBotPanel({ workspaceId, slug, archived }: { workspaceId:
       <ol className="mt-2 list-decimal space-y-1 pl-5">
         <li>Open the verified <a href="https://t.me/BotFather" target="_blank" rel="noreferrer" className="underline">@BotFather</a> chat in Telegram.</li>
         <li>Send <code>/newbot</code>, then choose a display name and a unique username ending in <code>bot</code>.</li>
-        <li>Copy the HTTP API token BotFather sends you. Paste it below and save. Mera validates it, encrypts it, and configures the webhook.</li>
+        <li>Copy the HTTP API token BotFather sends you. Paste it below and save. Sparlby validates it, encrypts it, and configures the webhook.</li>
         <li>Open <Link href={`/w/${slug}/channels`} className="underline">Channels</Link>, pair your phone, and send a test message. For troubleshooting, read the <Link href={`/w/${slug}/docs#telegram`} className="underline">Telegram guide</Link>.</li>
       </ol>
     </details>
