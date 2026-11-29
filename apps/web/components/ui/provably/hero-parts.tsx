@@ -2,6 +2,7 @@
 
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRightIcon, ArrowUpRightIcon, ChevronDownIcon, MenuIcon, PlayIcon, XIcon } from 'lucide-react'
@@ -465,6 +466,15 @@ export const HeroNavbar = () => {
     }
   }, [])
 
+  useEffect(() => {
+    if (!menuOpen) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prev
+    }
+  }, [menuOpen])
+
   const activeLink = NAV_LINKS.find(l => l.label === openDropdown && l.items?.length)
 
   return (
@@ -591,78 +601,83 @@ export const HeroNavbar = () => {
           ) : null}
         </AnimatePresence>
       </nav>
-      <AnimatePresence>
-        {menuOpen && (
-          <>
-            <motion.div
-              className='fixed inset-0 z-40 bg-[#292323]/40 backdrop-blur-xs lg:hidden'
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={() => setMenuOpen(false)}
-              aria-hidden
-            />
-            <motion.aside
-              id='cv-mobile-menu'
-              aria-label='Mobile navigation'
-              className='fixed inset-y-0 right-0 z-50 flex w-72 max-w-[85vw] flex-col justify-between border-l border-[#e5dac8] bg-[#fffcf7] p-5 shadow-[-24px_0_48px_-20px_rgba(41,35,35,0.22)] lg:hidden'
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <div>
-                <div className='flex items-center justify-between border-b border-[#e5dac8] pb-4'>
-                  <a href={BRAND.href} onClick={() => setMenuOpen(false)} className='flex items-center gap-2'>
-                    {BRAND.logoSrc ? (
-                      <Image src={BRAND.logoSrc} alt='' width={32} height={32} className='size-8 object-contain' />
-                    ) : null}
-                    <span className='text-lg font-semibold tracking-[-0.03em] text-[#292323]'>{BRAND.name}</span>
-                  </a>
-                  <button
-                    type='button'
+      {typeof document !== 'undefined'
+        ? createPortal(
+            <AnimatePresence>
+              {menuOpen && (
+                <>
+                  <motion.div
+                    className='fixed inset-0 z-[100] bg-[#292323]/45 backdrop-blur-xs lg:hidden'
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.2 }}
                     onClick={() => setMenuOpen(false)}
-                    aria-label='Close menu'
-                    className='grid size-9 place-items-center rounded-lg border border-[#e5dac8] text-[#292323] hover:bg-[#f4ece0]'
+                    aria-hidden
+                  />
+                  <motion.aside
+                    id='cv-mobile-menu'
+                    aria-label='Mobile navigation'
+                    className='fixed inset-y-0 right-0 z-[110] flex h-dvh w-72 max-w-[85vw] flex-col justify-between border-l border-[#e5dac8] bg-[#fffcf7] p-5 shadow-[-24px_0_48px_-20px_rgba(41,35,35,0.28)] lg:hidden'
+                    initial={{ x: '100%' }}
+                    animate={{ x: 0 }}
+                    exit={{ x: '100%' }}
+                    transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                   >
-                    <XIcon className='size-4' />
-                  </button>
-                </div>
-                <ul className='mt-4 flex flex-col gap-1'>
-                  {NAV_LINKS.map(link => (
-                    <li key={link.label}>
+                    <div>
+                      <div className='flex items-center justify-between border-b border-[#e5dac8] pb-4'>
+                        <a href={BRAND.href} onClick={() => setMenuOpen(false)} className='flex items-center gap-2'>
+                          {BRAND.logoSrc ? (
+                            <Image src={BRAND.logoSrc} alt='' width={32} height={32} className='size-8 object-contain' />
+                          ) : null}
+                          <span className='text-lg font-semibold tracking-[-0.03em] text-[#292323]'>{BRAND.name}</span>
+                        </a>
+                        <button
+                          type='button'
+                          onClick={() => setMenuOpen(false)}
+                          aria-label='Close menu'
+                          className='grid size-9 place-items-center rounded-lg border border-[#e5dac8] bg-[#fffcf7] text-[#292323] hover:bg-[#f4ece0]'
+                        >
+                          <XIcon className='size-4' />
+                        </button>
+                      </div>
+                      <ul className='mt-4 flex flex-col gap-1'>
+                        {NAV_LINKS.map(link => (
+                          <li key={link.label}>
+                            <a
+                              href={link.href}
+                              onClick={() => setMenuOpen(false)}
+                              className='flex h-11 items-center rounded-xl px-3.5 text-[15px] font-medium text-[#292323] transition-colors hover:bg-[#f4ece0]'
+                            >
+                              {link.label}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className='grid gap-2.5 border-t border-[#e5dac8] pt-4'>
                       <a
-                        href={link.href}
+                        href='/login'
                         onClick={() => setMenuOpen(false)}
-                        className='flex h-11 items-center rounded-xl px-3.5 text-[15px] font-medium text-[#292323] transition-colors hover:bg-[#f4ece0]'
+                        className='flex h-11 items-center justify-center rounded-xl border border-[#e5dac8] bg-[#f8f1e5] text-sm font-semibold text-[#292323] transition-colors hover:bg-[#f4ece0]'
                       >
-                        {link.label}
+                        Login
                       </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className='grid gap-2.5 border-t border-[#e5dac8] pt-4'>
-                <a
-                  href='/login'
-                  onClick={() => setMenuOpen(false)}
-                  className='flex h-11 items-center justify-center rounded-xl border border-[#e5dac8] bg-[#f8f1e5] text-sm font-semibold text-[#292323] transition-colors hover:bg-[#f4ece0]'
-                >
-                  Login
-                </a>
-                <a
-                  href='/register'
-                  onClick={() => setMenuOpen(false)}
-                  className='flex h-11 items-center justify-center rounded-xl bg-[#a51d35] text-sm font-semibold text-[#fffcf7] transition-colors hover:bg-[#701024]'
-                >
-                  Get started free
-                </a>
-              </div>
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
+                      <a
+                        href='/register'
+                        onClick={() => setMenuOpen(false)}
+                        className='flex h-11 items-center justify-center rounded-xl bg-[#a51d35] text-sm font-semibold text-[#fffcf7] transition-colors hover:bg-[#701024]'
+                      >
+                        Get started free
+                      </a>
+                    </div>
+                  </motion.aside>
+                </>
+              )}
+            </AnimatePresence>,
+            document.body,
+          )
+        : null}
     </motion.header>
   )
 }
