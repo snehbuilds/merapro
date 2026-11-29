@@ -65,7 +65,7 @@ export async function handleMfa(
     return errorResponse(400, "bad_request", "Send the code as JSON.");
   }
   const client = createSparlbyClient({ baseUrl: deps.apiBaseUrl ?? apiBaseUrl(), fetch: deps.fetch });
-  const headers = trustedHeaders(request.headers, deps.proxySecret ?? (process.env.MERA_WEB_PROXY_SECRET || undefined));
+  const headers = trustedHeaders(request.headers, deps.proxySecret ?? (process.env.SPARLBY_WEB_PROXY_SECRET || process.env.MERA_WEB_PROXY_SECRET || undefined));
   const result = await verifyMfa({ client, headers, body: { mfa_token: token, code } }).catch(() => null);
   if (!result?.response) return errorResponse(502, "upstream_unavailable", "Can't reach the Sparlby API right now. Try again in a moment.");
   if (!result.data || !result.response.ok) {

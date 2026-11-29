@@ -11,13 +11,18 @@ import { findBySlug, isAdminRole } from "@/lib/workspace";
 export const metadata: Metadata = { title: SCREENS.mcp.title };
 
 function resolveMcpEndpoint(): string {
-  if (process.env.MERA_PUBLIC_MCP_URL && !process.env.MERA_PUBLIC_MCP_URL.includes("localhost")) {
-    return process.env.MERA_PUBLIC_MCP_URL;
+  const publicMcp = process.env.SPARLBY_PUBLIC_MCP_URL || process.env.MERA_PUBLIC_MCP_URL;
+  if (publicMcp && !publicMcp.includes("localhost")) {
+    return publicMcp;
   }
   if (process.env.MCP_RESOURCE_URL && !process.env.MCP_RESOURCE_URL.includes("localhost")) {
     return process.env.MCP_RESOURCE_URL;
   }
-  const publicApi = process.env.MERA_PUBLIC_API_URL || process.env.MERA_API_URL;
+  const publicApi =
+    process.env.SPARLBY_PUBLIC_API_URL ||
+    process.env.MERA_PUBLIC_API_URL ||
+    process.env.SPARLBY_API_URL ||
+    process.env.MERA_API_URL;
   if (publicApi && !publicApi.includes("localhost") && !publicApi.includes("127.0.0.1")) {
     try {
       const fixed = publicApi.startsWith("http") ? publicApi : `https://${publicApi}`;
@@ -27,7 +32,7 @@ function resolveMcpEndpoint(): string {
       // ignore
     }
   }
-  const publicUrl = process.env.MERA_PUBLIC_URL;
+  const publicUrl = process.env.SPARLBY_PUBLIC_URL || process.env.MERA_PUBLIC_URL;
   if (publicUrl && !publicUrl.includes("localhost") && !publicUrl.includes("127.0.0.1")) {
     try {
       const fixed = publicUrl.startsWith("http") ? publicUrl : `https://${publicUrl}`;
@@ -37,7 +42,7 @@ function resolveMcpEndpoint(): string {
       // ignore
     }
   }
-  return process.env.MERA_PUBLIC_MCP_URL || "https://mcp.drtea.cloud/mcp";
+  return publicMcp || "https://mcp.sparlby.com/mcp";
 }
 
 /* MCP: Mera as a server (P2-M8: clients, how to connect, recent calls) and the external

@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const apiInternal = process.env.MERA_API_URL || "http://api:8000";
+const apiInternal = process.env.SPARLBY_API_URL || process.env.MERA_API_URL || "http://api:8000";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,

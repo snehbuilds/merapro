@@ -21,7 +21,7 @@ export interface SessionRouteDeps {
 }
 
 function upstreamHeaders(request: Request, deps: SessionRouteDeps): Record<string, string> {
-  return trustedHeaders(request.headers, deps.proxySecret ?? (process.env.MERA_WEB_PROXY_SECRET || undefined));
+  return trustedHeaders(request.headers, deps.proxySecret ?? (process.env.SPARLBY_WEB_PROXY_SECRET || process.env.MERA_WEB_PROXY_SECRET || undefined));
 }
 
 type Json = Record<string, unknown>;

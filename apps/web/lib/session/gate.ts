@@ -27,7 +27,7 @@ export async function gateRequest(request: NextRequest, deps: Partial<RefreshDep
 
   if (!refreshToken) return toLogin();
 
-  const upstreamHeaders = trustedHeaders(request.headers, process.env.MERA_WEB_PROXY_SECRET || undefined);
+  const upstreamHeaders = trustedHeaders(request.headers, process.env.SPARLBY_WEB_PROXY_SECRET || process.env.MERA_WEB_PROXY_SECRET || undefined);
   const outcome = await refreshSession(refreshToken, { apiBaseUrl: apiBaseUrl(), upstreamHeaders, ...deps });
   if (outcome.kind === "ok") {
     const names = sessionCookieNames();

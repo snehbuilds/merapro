@@ -52,7 +52,7 @@ class EnvironmentObservabilitySettings:
     def __init__(self) -> None:
         self.log_level = os.environ.get("LOG_LEVEL", "INFO")
         self.log_format = os.environ.get("LOG_FORMAT", "json")
-        self.mera_env = Env(os.environ.get("MERA_ENV", "development"))
+        self.mera_env = Env(os.environ.get("SPARLBY_ENV") or os.environ.get("MERA_ENV", "development"))
         self.otel_exporter_otlp_endpoint = os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT") or None
         self.otel_exporter_otlp_headers = os.environ.get("OTEL_EXPORTER_OTLP_HEADERS") or None
 

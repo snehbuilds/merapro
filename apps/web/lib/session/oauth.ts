@@ -62,14 +62,14 @@ export async function pkceChallenge(verifier: string): Promise<string> {
   return base64url(new Uint8Array(digest));
 }
 
-/** Where the browser is sent to reach the API (MERA_API_URL is often a private hostname). */
+/** Where the browser is sent to reach the API (SPARLBY_API_URL is often a private hostname). */
 export function publicApiUrl(): string {
-  return (process.env.MERA_PUBLIC_API_URL ?? apiBaseUrl()).replace(/\/+$/, "");
+  return (process.env.SPARLBY_PUBLIC_API_URL ?? process.env.MERA_PUBLIC_API_URL ?? apiBaseUrl()).replace(/\/+$/, "");
 }
 
 /** This app's public origin, for the redirect_uri the API sends the browser back to. */
 export function publicAppUrl(request: NextRequest): string {
-  return (process.env.MERA_PUBLIC_URL ?? request.nextUrl.origin).replace(/\/+$/, "");
+  return (process.env.SPARLBY_PUBLIC_URL ?? process.env.MERA_PUBLIC_URL ?? request.nextUrl.origin).replace(/\/+$/, "");
 }
 
 export const OAUTH_ERROR_MESSAGES: Readonly<Record<string, string>> = {
@@ -160,7 +160,7 @@ export async function handleOAuthCallback(
   }
 
   const client = createSparlbyClient({ baseUrl: deps.apiBaseUrl ?? apiBaseUrl(), fetch: deps.fetch });
-  const headers = trustedHeaders(request.headers, deps.proxySecret ?? (process.env.MERA_WEB_PROXY_SECRET || undefined));
+  const headers = trustedHeaders(request.headers, deps.proxySecret ?? (process.env.SPARLBY_WEB_PROXY_SECRET || process.env.MERA_WEB_PROXY_SECRET || undefined));
   const result = await oauthExchange({ client, headers, body: { code, code_verifier: stored.verifier } }).catch(() => null);
   if (!result?.data || !result.response?.ok) {
     const challenge = mfaChallenge(result?.error);
@@ -196,7 +196,7 @@ export async function handleStepUp(
   let fragment = "step_up_error=1";
   if (stored?.stepUp && code && accessToken) {
     const client = createSparlbyClient({ baseUrl: deps.apiBaseUrl ?? apiBaseUrl(), accessToken, fetch: deps.fetch });
-    const headers = trustedHeaders(request.headers, deps.proxySecret ?? (process.env.MERA_WEB_PROXY_SECRET || undefined));
+    const headers = trustedHeaders(request.headers, deps.proxySecret ?? (process.env.SPARLBY_WEB_PROXY_SECRET || process.env.MERA_WEB_PROXY_SECRET || undefined));
     const result = await stepUp({ client, headers, body: { code, code_verifier: stored.verifier } }).catch(() => null);
     if (result?.data && result.response?.ok) fragment = `step_up=${encodeURIComponent(result.data.proof)}`;
   }
