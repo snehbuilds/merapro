@@ -50,14 +50,15 @@ export function Footer() {
           </ul>
         </nav>
       </div>
-      <div className="border-t border-border"><p className="mx-auto max-w-7xl px-5 py-6 font-mono text-[11px] text-muted-foreground sm:px-8">© {new Date().getFullYear()} Sparlby · Sparlby Technologies ❤️ (UDYAM-WB-14-0330563)</p></div>
-      <div className="relative overflow-hidden px-5 pt-4 pb-6 sm:px-8" aria-hidden="true">
-        <Parallax speed={-0.1} className="pointer-events-none mx-auto flex max-w-7xl items-center justify-center select-none">
+      <div className="border-t border-border"><p className="mx-auto max-w-7xl px-5 py-6 font-mono text-[11px] text-muted-foreground sm:px-8">© {new Date().getFullYear()} Sparlby by <a href="https://sparlby.com" target="_blank" rel="noopener noreferrer" className="text-ink hover:text-primary"><b>Sparlby Technologies</b></a> ❤️ </p></div>
+      <div className="relative overflow-hidden px-5 pt-4 pb-8 sm:px-8" aria-hidden="true">
+        <Parallax speed={-0.1} className="pointer-events-none mx-auto flex max-w-7xl items-baseline justify-center select-none [mask-image:linear-gradient(to_bottom,rgba(0,0,0,0.95)_25%,transparent_95%)] blur-[0.4px]">
           <span
-            className="font-display text-[clamp(4.5rem,18vw,13rem)] font-bold lowercase leading-[0.82] tracking-[-0.04em] text-ink/10 [mask-image:linear-gradient(to_bottom,rgba(0,0,0,0.95)_25%,transparent_95%)] blur-[0.4px]"
+            className="font-display text-[clamp(4.5rem,18vw,13rem)] font-bold lowercase leading-[0.92] tracking-[-0.04em] text-ink/10"
           >
             sparlby
           </span>
+          <span className="ml-[0.06em] inline-block shrink-0 text-[clamp(4.5rem,18vw,13rem)] size-[0.128em] rounded-full bg-[#a51d35]" />
         </Parallax>
       </div>
     </footer>
