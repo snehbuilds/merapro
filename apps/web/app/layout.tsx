@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import localFont from "next/font/local";
 import Script from "next/script";
 import type { ReactNode } from "react";
+import { Analytics } from "@vercel/analytics/next";
 import { THEME_PREPAINT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
@@ -79,6 +80,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           {THEME_PREPAINT_SCRIPT}
         </Script>
         {children}
+        <Analytics />
       </body>
     </html>
   );
