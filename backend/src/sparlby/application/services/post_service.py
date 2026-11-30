@@ -36,6 +36,7 @@ from sparlby.application.errors import (
 )
 from sparlby.application.hashtags import account_evidence, apply_evidence, registry_tags
 from sparlby.application.ingest import agent_runs
+from sparlby.application.services.account_service import persisted_avatar_url
 from sparlby.application.services.base import WorkspaceScopedService
 from sparlby.application.services.principals import load_user_principal
 from sparlby.domain.context import WorkspaceContext
@@ -1288,7 +1289,7 @@ async def _set_view(
                 social_account_id=v.social_account_id,
                 nickname=a.nickname,
                 handle=a.handle,
-                avatar_url=a.avatar_url,
+                avatar_url=persisted_avatar_url(a.workspace_id, a.id, a.avatar_url),
                 account_type=a.account_type,
                 platform=v.platform,
                 via_account_group_id=v.via_account_group_id,

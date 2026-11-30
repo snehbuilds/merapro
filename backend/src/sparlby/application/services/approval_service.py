@@ -47,6 +47,7 @@ from sparlby.application.errors import (
 from sparlby.application.events import emit
 from sparlby.application.hashtags import banned_tags_in, registry_tags
 from sparlby.application.publishing.scheduler import schedule_approved
+from sparlby.application.services.account_service import persisted_avatar_url
 from sparlby.application.services.base import WorkspaceScopedService
 from sparlby.application.services.principals import acting_user, load_user_principal
 from sparlby.domain.errors import PermissionDenied
@@ -1333,7 +1334,7 @@ class ApprovalService(WorkspaceScopedService):
                     platform=acct.platform,
                     nickname=acct.nickname,
                     handle=acct.handle,
-                    avatar_url=acct.avatar_url,
+                    avatar_url=persisted_avatar_url(acct.workspace_id, acct.id, acct.avatar_url),
                     state=r.state,
                     required=r.required_count,
                     quorum=r.quorum_mode,

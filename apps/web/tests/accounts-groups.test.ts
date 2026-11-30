@@ -1,6 +1,7 @@
 import type { AccountOut, NotificationOut, PlatformCapabilities } from "@sparlby/sdk";
 import { describe, expect, it } from "vitest";
 import { defaultsPatch } from "@/components/settings/workspace-panels";
+import { resolveAvatarUrl } from "@/components/sparlby/account-chip";
 import {
   PLATFORM_CATALOGUE,
   accountCapabilityTags,
@@ -340,5 +341,14 @@ describe("settings display", () => {
       quiet_hours: { start: "22:00", end: "07:00" },
     });
     expect(defaultsPatch(initial, { ...initial, quietStart: "22:00" }).errors.quiet).toBeDefined();
+  });
+
+  it("maps internal /api/v1 avatar paths to the same-origin BFF proxy", () => {
+    expect(resolveAvatarUrl(null)).toBeNull();
+    expect(resolveAvatarUrl(undefined)).toBeNull();
+    expect(resolveAvatarUrl("/api/v1/workspaces/ws-1/social-accounts/acc-1/avatar")).toBe(
+      "/api/sparlby/workspaces/ws-1/social-accounts/acc-1/avatar",
+    );
+    expect(resolveAvatarUrl("https://cdn.example.com/pic.jpg")).toBe("https://cdn.example.com/pic.jpg");
   });
 });

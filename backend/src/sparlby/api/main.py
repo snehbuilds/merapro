@@ -160,6 +160,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         key_provider = LocalKeyProvider.from_base64(settings.mera_master_key.get_secret_value())
         app.state.key_provider = key_provider
         app.state.connectors = build_connectors(settings)
+        object_store = build_object_store(settings)
+        storage = await object_store.check_ready()
+        log.info("media.storage_ready", **storage)
+        app.state.object_store = object_store
+        media_fetcher = build_media_fetcher(settings)
+        app.state.media_fetcher = media_fetcher
         app.state.account_service = AccountService(
             sessionmaker,
             connectors=app.state.connectors,
@@ -167,6 +173,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             api_url=settings.mera_api_url,
             public_url=settings.mera_public_url,
             max_accounts=settings.max_accounts_per_workspace,
+            object_store=object_store,
+            media_fetcher=media_fetcher,
         )
         app.state.group_service = GroupService(sessionmaker)
         ingestion = build_ingestion(settings, sessionmaker)
@@ -185,12 +193,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.voice_service = VoiceService(sessionmaker, drafting)
         app.state.hashtag_service = HashtagService(sessionmaker)
         app.state.template_service = TemplateService(sessionmaker)
-        object_store = build_object_store(settings)
-        storage = await object_store.check_ready()
-        log.info("media.storage_ready", **storage)
-        app.state.object_store = object_store
         app.state.media_service = MediaService(
-            sessionmaker, object_store, build_media_fetcher(settings), drafting=drafting
+            sessionmaker, object_store, media_fetcher, drafting=drafting
         )
         app.state.agent_run_service = AgentRunService(sessionmaker, settings)
         app.state.approval_service = ApprovalService(

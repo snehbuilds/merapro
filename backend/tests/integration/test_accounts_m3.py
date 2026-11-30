@@ -902,3 +902,71 @@ async def test_a_refresh_does_not_overwrite_a_newer_reconnect(
         assert await maintenance.refresh_if_due(uuid.UUID(ws), uuid.UUID(acct)) == "superseded"
     finally:
         connector.refresh = original
+
+
+async def test_avatar_is_persisted_and_served_with_cache_headers(
+    api: httpx.AsyncClient,
+    owner_engine: AsyncEngine,
+) -> None:
+    from types import SimpleNamespace
+
+    from sparlby.application.services.account_service import avatar_object_key
+    from sparlby.domain.ports.object_store import ObjectNotFound
+
+    s, ws = await _setup(api, "avatar")
+    acct = (await _connect(api, s, ws, "x", account_id="x-avatar"))["connected"]
+
+    # No avatar_url -> 404
+    r = await api.get(f"/api/v1/workspaces/{ws}/social-accounts/{acct}/avatar", headers=_h(s))
+    assert r.status_code == 404
+
+    # Set an external avatar_url in DB and mock media_fetcher to return JPEG bytes
+    fake_jpeg = b"\xff\xd8\xff\xe0" + b"0" * 32
+    fetch_calls = 0
+
+    class _FakeFetcher:
+        async def get(self, url: str, **_kwargs: Any) -> Any:
+            nonlocal fetch_calls
+            fetch_calls += 1
+            return SimpleNamespace(body=fake_jpeg, content_type="image/jpeg")
+
+    async with owner_engine.begin() as conn:
+        await conn.execute(
+            text("UPDATE social_account SET avatar_url = :u WHERE id = :i"),
+            {"u": "https://cdn.example.com/avatar.jpg", "i": acct},
+        )
+
+    app = _app(api)
+    svc = app.state.account_service
+    saved_fetcher = svc._media_fetcher
+    svc._media_fetcher = _FakeFetcher()
+    try:
+        # AccountOut exposes the internal persisted avatar URL
+        listed = await api.get(f"/api/v1/workspaces/{ws}/social-accounts", headers=_h(s))
+        assert listed.status_code == 200
+        expected_url = f"/api/v1/workspaces/{ws}/social-accounts/{acct}/avatar"
+        assert listed.json()["data"][0]["avatar_url"] == expected_url
+
+        # First fetch downloads via fetcher, persists in object_store, and returns 200 + Cache-Control
+        r1 = await api.get(expected_url, headers=_h(s))
+        assert r1.status_code == 200
+        assert r1.content == fake_jpeg
+        assert r1.headers["content-type"] == "image/jpeg"
+        assert "max-age=604800" in r1.headers["cache-control"]
+        assert fetch_calls == 1
+
+        # Second fetch serves directly from object_store without hitting fetcher again
+        r2 = await api.get(expected_url, headers=_h(s))
+        assert r2.status_code == 200
+        assert r2.content == fake_jpeg
+        assert fetch_calls == 1
+
+        # Purging the account deletes the persisted avatar
+        del_r = await api.delete(
+            f"/api/v1/workspaces/{ws}/social-accounts/{acct}?purge=true", headers=_h(s)
+        )
+        assert del_r.status_code == 204
+        with pytest.raises(ObjectNotFound):
+            await app.state.object_store.get(avatar_object_key(uuid.UUID(ws), uuid.UUID(acct)))
+    finally:
+        svc._media_fetcher = saved_fetcher

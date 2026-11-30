@@ -24,6 +24,7 @@ from sparlby.application.errors import ConflictError, Forbidden, InvalidInput, N
 from sparlby.application.events import emit
 from sparlby.application.publishing import scheduler
 from sparlby.application.publishing.scheduler import place_variant, rollup_set
+from sparlby.application.services.account_service import persisted_avatar_url
 from sparlby.application.services.base import WorkspaceScopedService
 from sparlby.application.services.principals import load_user_principal
 from sparlby.domain.errors import PermissionDenied
@@ -926,7 +927,7 @@ class PublishingService(WorkspaceScopedService):
             social_account_id=sp.social_account_id,
             account_nickname=acct.nickname if acct else "",
             account_handle=acct.handle if acct else "",
-            account_avatar_url=acct.avatar_url if acct else None,
+            account_avatar_url=persisted_avatar_url(acct.workspace_id, acct.id, acct.avatar_url) if acct else None,
             platform=acct.platform if acct else "",
             account_group_id=sp.account_group_id,
             group_name=grp.name if grp else None,

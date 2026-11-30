@@ -11,7 +11,8 @@ from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, StringConstraints, field_validator
 
 from sparlby.api.deps import Accounts, CurrentUser, Groups, HumanUser, Meta
-from sparlby.application.services.account_service import AccountView
+from sparlby.application.errors import NotFoundError
+from sparlby.application.services.account_service import AccountView, persisted_avatar_url
 from sparlby.application.services.group_service import GroupChanges, GroupView
 from sparlby.application.settings_model import LevelSettings, PostingTime
 from sparlby.domain.policies.settings_resolution import Resolved
@@ -197,8 +198,10 @@ class MemberPatch(BaseModel):
     enabled_by_default: bool | None = None
 
 
-def _account(v: AccountView) -> AccountOut:
+def _account(v: AccountView, workspace_id: uuid.UUID | None = None) -> AccountOut:
     out = AccountOut.model_validate(v, from_attributes=True)
+    if workspace_id is not None and out.avatar_url:
+        out.avatar_url = persisted_avatar_url(workspace_id, out.id, out.avatar_url)
     if out.capabilities is None:
         try:
             out.capabilities = capabilities_for(out.platform)
@@ -287,7 +290,7 @@ async def list_accounts(
     rows = await svc.list_accounts(
         user, workspace_id, meta, platform=platform, status=account_status, group_id=group_id
     )
-    return Page(data=[_account(a) for a in rows])
+    return Page(data=[_account(a, workspace_id) for a in rows])
 
 
 @router.post(f"{WS}/social-accounts/connect/{{platform}}", response_model=ConnectOut)
@@ -415,7 +418,37 @@ async def connect_choose_many(
 async def get_account(
     workspace_id: uuid.UUID, account_id: uuid.UUID, user: CurrentUser, svc: Accounts, meta: Meta
 ) -> AccountOut:
-    return _account(await svc.get(user, workspace_id, account_id, meta))
+    return _account(await svc.get(user, workspace_id, account_id, meta), workspace_id)
+
+
+@router.get(
+    f"{WS}/social-accounts/{{account_id}}/avatar",
+    response_class=Response,
+    responses={200: {"content": {"image/jpeg": {}, "image/png": {}, "image/webp": {}}}},
+)
+async def account_avatar(
+    workspace_id: uuid.UUID,
+    account_id: uuid.UUID,
+    user: CurrentUser,
+    svc: Accounts,
+    meta: Meta,
+) -> Response:
+    """Serve the account's persisted avatar from local storage, fetching and caching on first access."""
+    view = await svc.get(user, workspace_id, account_id, meta)
+    cached = await svc.ensure_avatar_cached(workspace_id, account_id, view.avatar_url)
+    if cached is None:
+        raise NotFoundError("Avatar not found.")
+    data, content_type = cached
+    return Response(
+        content=data,
+        media_type=content_type,
+        headers={
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": "default-src 'none'; sandbox",
+            "Cross-Origin-Resource-Policy": "same-site",
+            "Cache-Control": "private, max-age=604800, stale-while-revalidate=86400",
+        },
+    )
 
 
 @router.patch(f"{WS}/social-accounts/{{account_id}}", response_model=AccountOut)
@@ -442,7 +475,7 @@ async def update_account(
         clear_posting_times="default_posting_times" in body.model_fields_set and times is None,
         settings=body.settings,
     )
-    return _account(view)
+    return _account(view, workspace_id)
 
 
 @router.delete(f"{WS}/social-accounts/{{account_id}}", status_code=status.HTTP_204_NO_CONTENT)
@@ -481,7 +514,7 @@ async def account_capabilities(
 async def check_account_health(
     workspace_id: uuid.UUID, account_id: uuid.UUID, user: CurrentUser, svc: Accounts, meta: Meta
 ) -> AccountOut:
-    return _account(await svc.check_health_now(user, workspace_id, account_id, meta))
+    return _account(await svc.check_health_now(user, workspace_id, account_id, meta), workspace_id)
 
 
 @router.get(f"{WS}/social-accounts/{{account_id}}/settings", response_model=Page[ResolvedOut])

@@ -1,6 +1,15 @@
 import type { ComponentProps, ReactNode } from "react";
 import { PlatformMark, PLATFORM_LABELS, type Platform } from "@/components/icons";
+import { PROXY_BASE } from "@/lib/session/constants";
 import { cn } from "@/lib/utils";
+
+export function resolveAvatarUrl(url?: string | null): string | null {
+  if (!url) return null;
+  if (url.startsWith("/api/v1/")) {
+    return `${PROXY_BASE}${url.slice("/api/v1".length)}`;
+  }
+  return url;
+}
 
 /*
  * sparlby.css .acct: the recurring atom. A round ink mark carrying the platform
@@ -31,7 +40,8 @@ export function AccountMark({
   size?: "md" | "lg";
   className?: string;
 }) {
-  if (avatar_url) {
+  const src = resolveAvatarUrl(avatar_url);
+  if (src) {
     return (
       <span className={cn("relative shrink-0 inline-flex items-center justify-center", className)}>
         <span
@@ -45,7 +55,7 @@ export function AccountMark({
         </span>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={avatar_url}
+          src={src}
           alt=""
           referrerPolicy="no-referrer"
           className={cn(

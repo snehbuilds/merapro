@@ -41,10 +41,12 @@ from sparlby.domain.policies import rbac
 from sparlby.domain.policies.rbac import Permission
 from sparlby.domain.policies.settings_resolution import Level, Resolved, resolve_all
 from sparlby.domain.ports.key_provider import KeyProvider
+from sparlby.domain.ports.object_store import ObjectNotFound, ObjectStore
 from sparlby.domain.principal import Principal
 from sparlby.domain.value_objects.ids import uuid7
 from sparlby.domain.value_objects.platform import AccountStatus, Platform
 from sparlby.infrastructure.crypto.api_keys import hash_key
+from sparlby.infrastructure.http.safe_fetch import FetchError, SafeFetcher
 from sparlby.infrastructure.db.models import (
     AccountConnectFlow,
     AccountGroup,
@@ -133,6 +135,35 @@ class AccountView:
     connected_at: datetime | None
 
 
+MAX_AVATAR_BYTES = 2 * 1024 * 1024
+
+
+def avatar_object_key(workspace_id: uuid.UUID, account_id: uuid.UUID) -> str:
+    return f"ws/{workspace_id}/avatars/{account_id}.jpg"
+
+
+def persisted_avatar_url(
+    workspace_id: uuid.UUID, account_id: uuid.UUID, raw_url: str | None
+) -> str | None:
+    if not raw_url:
+        return None
+    return f"/api/v1/workspaces/{workspace_id}/social-accounts/{account_id}/avatar"
+
+
+def detect_image_content_type(data: bytes) -> str | None:
+    if data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    if data.startswith((b"GIF87a", b"GIF89a")):
+        return "image/gif"
+    if len(data) >= 12 and data[4:8] == b"ftyp" and data[8:12] in (b"avif", b"avis"):
+        return "image/avif"
+    return None
+
+
 class AccountService(WorkspaceScopedService):
     def __init__(
         self,
@@ -143,6 +174,8 @@ class AccountService(WorkspaceScopedService):
         api_url: str,
         public_url: str,
         max_accounts: int = 25,
+        object_store: ObjectStore | None = None,
+        media_fetcher: SafeFetcher | None = None,
     ) -> None:
         super().__init__(sessionmaker)
         self._connectors = connectors
@@ -150,6 +183,8 @@ class AccountService(WorkspaceScopedService):
         self._api_url = api_url.rstrip("/")
         self._public_url = public_url.rstrip("/")
         self._max_accounts = max_accounts
+        self._object_store = object_store
+        self._media_fetcher = media_fetcher
 
     def callback_uri(self, platform: Platform) -> str:
         # One fixed URI per platform: platforms only accept pre-registered redirect URIs,
@@ -742,7 +777,11 @@ class AccountService(WorkspaceScopedService):
                     after={"platform": platform.value, "handle": account.handle},
                 ),
             )
-            return outcome, account.id, ws_id
+            connected_account_id = account.id
+            raw_avatar = account.avatar_url
+        if raw_avatar:
+            await self.ensure_avatar_cached(ws_id, connected_account_id, raw_avatar, force=True)
+        return outcome, connected_account_id, ws_id
 
     async def finish_connect_many(
         self,
@@ -928,7 +967,15 @@ class AccountService(WorkspaceScopedService):
             # Mark the flow consumed only after all pages are successfully connected.
             flow.completed_at = now
             flow.pending_identity_ct = None
-            return results
+            avatar_targets = [
+                (account_id, _safe_url(identity_by_id[pid]["avatar_url"]))
+                for (_outcome, account_id, _ws_id), pid in zip(results, unique_choices, strict=True)
+                if pid in identity_by_id
+            ]
+        for account_id, raw_avatar in avatar_targets:
+            if raw_avatar:
+                await self.ensure_avatar_cached(ws_id, account_id, raw_avatar, force=True)
+        return results
 
     async def disconnect(
         self,
@@ -988,38 +1035,41 @@ class AccountService(WorkspaceScopedService):
                 )
                 await s.delete(account)
                 await s.flush()
-                return
-
-            account.credentials_ct = None
-            account.status = AccountStatus.DISCONNECTED.value
-            account.status_reason = "disconnected by a member"
-            account.disconnected_at = datetime.now(UTC)
-            await s.flush()
-            await record(
-                s,
-                self._actor_entry(
-                    user,
-                    meta,
-                    "account.disconnected",
-                    workspace_id=workspace_id,
-                    subject_type="social_account",
-                    subject_id=account_id,
-                    social_account_id=account_id,
-                    after={"platform_revoked": revoke_error is None, "revoke_error": revoke_error},
-                ),
-            )
-            if revoke_error is not None:
-                s.add(
-                    _notification(
-                        workspace_id,
-                        account,
-                        kind="account.revoke_failed",
-                        severity="warning",
-                        title=f"{account.nickname}: Mera forgot its access, but could not "
-                        "tell the platform",
-                        body=f"{account.nickname}'s credentials were removed from Mera, but revoking access at {platform.value} failed with {revoke_error}.",
-                    )
+                purged = True
+            else:
+                purged = False
+                account.credentials_ct = None
+                account.status = AccountStatus.DISCONNECTED.value
+                account.status_reason = "disconnected by a member"
+                account.disconnected_at = datetime.now(UTC)
+                await s.flush()
+                await record(
+                    s,
+                    self._actor_entry(
+                        user,
+                        meta,
+                        "account.disconnected",
+                        workspace_id=workspace_id,
+                        subject_type="social_account",
+                        subject_id=account_id,
+                        social_account_id=account_id,
+                        after={"platform_revoked": revoke_error is None, "revoke_error": revoke_error},
+                    ),
                 )
+                if revoke_error is not None:
+                    s.add(
+                        _notification(
+                            workspace_id,
+                            account,
+                            kind="account.revoke_failed",
+                            severity="warning",
+                            title=f"{account.nickname}: Mera forgot its access, but could not "
+                            "tell the platform",
+                            body=f"{account.nickname}'s credentials were removed from Mera, but revoking access at {platform.value} failed with {revoke_error}.",
+                        )
+                    )
+        if purged:
+            await self.delete_cached_avatar(workspace_id, account_id)
 
     # ------------------------------------------------------------------ reads & edits
 
@@ -1072,6 +1122,76 @@ class AccountService(WorkspaceScopedService):
                 principal, Permission.READ, workspace_id, account_id, group_ids
             )
             return _view(account, _visible_groups(principal, group_ids))
+
+    async def ensure_avatar_cached(
+        self,
+        workspace_id: uuid.UUID,
+        account_id: uuid.UUID,
+        raw_url: str | None,
+        *,
+        force: bool = False,
+    ) -> tuple[bytes, str] | None:
+        """Return cached avatar bytes + content type, fetching and persisting on first access."""
+        store = self._object_store
+        if store is None:
+            return None
+        key = avatar_object_key(workspace_id, account_id)
+        if not force:
+            try:
+                data = await store.get(key)
+                return data, detect_image_content_type(data) or "image/jpeg"
+            except ObjectNotFound:
+                pass
+        if not raw_url or not raw_url.startswith(("https://", "http://")):
+            return None
+        fetcher = self._media_fetcher
+        if fetcher is None:
+            return None
+        try:
+            fetched = await fetcher.get(
+                raw_url,
+                headers={"Accept": "image/jpeg, image/png, image/webp, image/avif, image/*"},
+                max_bytes=MAX_AVATAR_BYTES,
+                overall_timeout=8.0,
+                accept_statuses=frozenset({200}),
+            )
+        except (FetchError, Exception) as exc:
+            log.warning(
+                "account.avatar_fetch_failed",
+                workspace_id=str(workspace_id),
+                account_id=str(account_id),
+                error=type(exc).__name__,
+            )
+            return None
+        if not fetched.body:
+            return None
+        content_type = detect_image_content_type(fetched.body)
+        if content_type is None:
+            raw_ct = (fetched.content_type or "").split(";")[0].strip().lower()
+            if raw_ct.startswith("image/"):
+                content_type = raw_ct
+            else:
+                return None
+        try:
+            await store.put(key, fetched.body, content_type)
+        except Exception as exc:
+            log.warning(
+                "account.avatar_store_failed",
+                workspace_id=str(workspace_id),
+                account_id=str(account_id),
+                error=type(exc).__name__,
+            )
+        return fetched.body, content_type
+
+    async def delete_cached_avatar(
+        self, workspace_id: uuid.UUID, account_id: uuid.UUID
+    ) -> None:
+        if self._object_store is None:
+            return
+        try:
+            await self._object_store.delete(avatar_object_key(workspace_id, account_id))
+        except Exception:
+            pass
 
     async def update(
         self,
