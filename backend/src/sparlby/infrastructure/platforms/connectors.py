@@ -53,6 +53,8 @@ class HealthReport:
     scopes_ok: bool
     rate_remaining: int | None
     last_error: str | None = None
+    # Safe to return to the UI; unlike credentials it contains only permission names.
+    missing_scopes: list[str] = field(default_factory=list)
 
 
 class PlatformConnector(Protocol):

@@ -92,6 +92,15 @@ def test_parse_signed_request_missing_user_id() -> None:
 async def test_meta_connector_captures_app_scoped_user_id() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         url = str(request.url)
+        if "/debug_token" in url:
+            return httpx.Response(
+                200,
+                json={
+                    "data": {
+                        "scopes": ["pages_show_list", "pages_manage_engagement", "read_insights"]
+                    }
+                },
+            )
         if "/oauth/access_token" in url and "fb_exchange_token" not in url:
             return httpx.Response(200, json={"access_token": "short-tok"})
         if "/oauth/access_token" in url and "fb_exchange_token" in url:
@@ -126,6 +135,7 @@ async def test_meta_connector_captures_app_scoped_user_id() -> None:
     fb_id = await fb.exchange(code="c1", code_verifier="v1", redirect_uri="https://x/cb")
     assert fb_id.external_user_id == "meta_user_99"
     assert fb_id.platform_account_id == "page_1"
+    assert fb_id.granted_scopes == ["pages_manage_engagement", "pages_show_list", "read_insights"]
 
     ig = MetaConnector(
         Platform.INSTAGRAM, ClientCredentials("app-id", "app-secret"), transport=transport

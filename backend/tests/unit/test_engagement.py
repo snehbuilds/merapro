@@ -17,6 +17,7 @@ from sparlby.infrastructure.platforms.adapters.http import PlatformHTTP
 from sparlby.infrastructure.platforms.engagement import (
     BlueskyEngagement,
     FacebookEngagement,
+    InstagramEngagement,
     MastodonEngagement,
     build_engagement,
 )
@@ -121,6 +122,27 @@ async def test_facebook_fetch_marks_own_and_filters_by_cursor() -> None:
         {"access_token": "t"}, post, datetime(2026, 11, 10, tzinfo=UTC)
     )
     assert [c.platform_comment_id for c in newer] == ["c2"]
+
+
+async def test_instagram_fetch_follows_graph_pagination() -> None:
+    calls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(str(request.url))
+        if request.url.params.get("after") == "cursor-1":
+            return httpx.Response(200, json={"data": [{"id": "c1", "text": "older"}]})
+        return httpx.Response(
+            200,
+            json={
+                "data": [{"id": "c2", "text": "newer"}],
+                "paging": {"next": "https://graph.facebook.com/v27.0/media/comments?after=cursor-1"},
+            },
+        )
+
+    eng = InstagramEngagement(PlatformHTTP(transport=httpx.MockTransport(handler)))
+    comments = await eng.fetch_comments({"access_token": "t"}, PostRef("media", "ig"), None)
+    assert [c.platform_comment_id for c in comments] == ["c2", "c1"]
+    assert len(calls) == 2
 
 
 async def test_bluesky_reply_carries_root_and_parent() -> None:

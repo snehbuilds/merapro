@@ -207,6 +207,32 @@ class FacebookPageAdapter:
                 return PublishResult(str(p["id"]), p.get("permalink_url"))
         return None
 
+    async def publish_comment(
+        self, credentials: dict[str, Any], *, platform_account_id: str,
+        platform_post_id: str, body: str, idempotency_key: str,
+    ) -> str:
+        """Publish the queued first comment after the Page post is durable."""
+        out = await self._http.json(
+            "POST", f"{GRAPH}/{platform_post_id}/comments",
+            data={"message": body, "access_token": str(credentials.get("access_token", ""))},
+        )
+        return str(out.get("id") or "")
+
+    async def find_comment(
+        self, credentials: dict[str, Any], *, platform_account_id: str,
+        platform_post_id: str, body: str,
+    ) -> str | None:
+        out = await self._http.json(
+            "GET", f"{GRAPH}/{platform_post_id}/comments",
+            params={"fields": "id,message,from{id}", "limit": 100,
+                    "access_token": str(credentials.get("access_token", ""))},
+        )
+        for comment in out.get("data") or []:
+            is_author = str((comment.get("from") or {}).get("id")) == platform_account_id
+            if comment.get("message") == body and is_author:
+                return str(comment["id"])
+        return None
+
     async def post_metrics(
         self, credentials: dict[str, Any], platform_account_id: str, platform_post_id: str
     ) -> list[MetricReading]:
@@ -356,6 +382,16 @@ class InstagramAdapter:
             if same_text(p.get("caption"), want):
                 return PublishResult(str(p["id"]), p.get("permalink"))
         return None
+
+    async def publish_comment(
+        self, credentials: dict[str, Any], *, platform_account_id: str,
+        platform_post_id: str, body: str, idempotency_key: str,
+    ) -> str:
+        out = await self._http.json(
+            "POST", f"{GRAPH}/{platform_post_id}/comments",
+            data={"message": body, "access_token": str(credentials.get("access_token", ""))},
+        )
+        return str(out.get("id") or "")
 
     async def post_metrics(
         self, credentials: dict[str, Any], platform_account_id: str, platform_post_id: str

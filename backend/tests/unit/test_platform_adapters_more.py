@@ -222,6 +222,19 @@ async def test_facebook_single_photo_reconcile_and_metrics() -> None:
     assert _by(await fb.account_metrics(CREDS, "p")) == {"followers": 1500.0}
 
 
+async def test_facebook_first_comment_uses_page_post_comment_endpoint() -> None:
+    cas = Cassette(
+        [("POST", "https://graph.facebook.com/v23.0/p_1/comments", _json({"id": "comment_1"}))]
+    )
+    assert await FacebookPageAdapter(cas.http()).publish_comment(
+        CREDS,
+        platform_account_id="p",
+        platform_post_id="p_1",
+        body="More context",
+        idempotency_key="k",
+    ) == "comment_1"
+
+
 async def test_instagram_reconcile_metrics_and_timeout() -> None:
     p = _payload(platform="instagram", platform_account_id="ig", link_placement="none")
     want = caption(p.body, p.hashtags, p.link_url, p.link_placement)

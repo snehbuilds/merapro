@@ -387,6 +387,10 @@ function HealthActions({
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<{ error: boolean; text: string } | null>(null);
+  const missingPermissions = account.health.scopes_ok === false;
+  const missing = Array.isArray(account.health.missing_permissions)
+    ? account.health.missing_permissions.filter((scope): scope is string => typeof scope === "string")
+    : [];
 
   async function check() {
     setPending(true);
@@ -412,15 +416,20 @@ function HealthActions({
       </Button>
       <Button
           size="sm"
-          variant={account.status === "needs_reauth" ? "primary" : "default"}
+          variant={account.status === "needs_reauth" || missingPermissions ? "primary" : "default"}
           onClick={() => onReconnect(account.id)}
           disabled={reconnecting}
         >
-          {reconnecting ? "Opening…" : "Reconnect"}
+          {reconnecting ? "Opening…" : missingPermissions ? "Reconnect to grant permissions" : "Reconnect"}
         </Button>
       {message ? (
         <span role={message.error ? "alert" : "status"} className={message.error ? "text-caption text-danger" : "text-caption text-fg-subtle"}>
           {message.text}
+        </span>
+      ) : null}
+      {missing.length > 0 ? (
+        <span className="basis-full text-caption text-fg-subtle">
+          Missing: {missing.join(", ")}
         </span>
       ) : null}
     </div>

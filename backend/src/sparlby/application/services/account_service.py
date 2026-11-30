@@ -68,7 +68,7 @@ from sparlby.infrastructure.platforms.connectors import (
     ReauthRequired,
     s256,
 )
-from sparlby.infrastructure.platforms.oauth_connectors import ClientCredentials
+from sparlby.infrastructure.platforms.oauth_connectors import ClientCredentials, MetaConnector
 from sparlby.infrastructure.platforms.workspace_oauth import (
     APP_SNAPSHOT,
     PLATFORM_PROVIDER,
@@ -86,6 +86,28 @@ MASTODON_PURPOSE = "mastodon_app.client_secret"
 CONNECT_CODE_TTL = timedelta(minutes=5)
 CONNECT_FLOW_TTL = timedelta(minutes=10)
 REFRESH_AT_FRACTION = 0.8  # refresh at 80% of the token's lifetime (docs/09 §4.4)
+
+
+def _initial_health(platform: Platform, granted_scopes: list[str]) -> dict[str, Any]:
+    """Make Meta feature availability accurate immediately after the consent redirect."""
+    # The sandbox connector's documented synthetic grant remains permission-neutral.
+    if platform not in (Platform.FACEBOOK, Platform.INSTAGRAM) or set(granted_scopes) == {
+        "read",
+        "write",
+    }:
+        return {"token_valid": True, "scopes_ok": True, "last_error": None}
+    required = set(
+        MetaConnector.IG_SCOPES if platform is Platform.INSTAGRAM else MetaConnector.PAGE_SCOPES
+    )
+    missing = sorted(required - set(granted_scopes))
+    return {
+        "token_valid": True,
+        "scopes_ok": not missing,
+        "missing_permissions": missing,
+        "last_error": ("Reconnect the account to grant: " + ", ".join(missing))
+        if missing
+        else None,
+    }
 
 
 @dataclass(frozen=True, slots=True)
@@ -690,7 +712,7 @@ class AccountService(WorkspaceScopedService):
             account.connected_by = user.user_id
             account.connected_at = now
             account.disconnected_at = None
-            account.health = {"token_valid": True, "scopes_ok": True, "last_error": None}
+            account.health = _initial_health(platform, account.granted_scopes)
             account.last_health_check_at = now
             await s.flush()
             # A reactivated account rejoins its groups: it must not create two same-platform
@@ -874,7 +896,7 @@ class AccountService(WorkspaceScopedService):
                 account.connected_by = user.user_id
                 account.connected_at = now
                 account.disconnected_at = None
-                account.health = {"token_valid": True, "scopes_ok": True, "last_error": None}
+                account.health = _initial_health(platform, account.granted_scopes)
                 account.last_health_check_at = now
                 await s.flush()
                 if existing is not None:
@@ -1268,6 +1290,7 @@ class AccountMaintenance:
                 "scopes_ok": report.scopes_ok,
                 "rate_remaining": report.rate_remaining,
                 "last_error": report.last_error,
+                "missing_permissions": report.missing_scopes,
             }
         async with workspace_transaction(self._sm, WorkspaceContext(workspace_id)) as s:
             account = await s.get(SocialAccount, account_id, with_for_update=True)

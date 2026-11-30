@@ -25,9 +25,11 @@ import html
 import re
 from datetime import UTC, datetime
 from typing import Any
+from urllib.parse import urlparse
 
 from sparlby.domain.ports.engagement import CommentRef, EngagementAdapter, PlatformComment, PostRef
 from sparlby.infrastructure.platforms.adapters.http import PlatformHTTP
+from sparlby.infrastructure.platforms.adapters.meta import graph_auth_error
 
 GRAPH = "https://graph.facebook.com/v27.0"
 THREADS = "https://graph.threads.net/v1.0"
@@ -141,7 +143,7 @@ class FacebookEngagement:
     can_delete = True
 
     def __init__(self, http: PlatformHTTP | None = None) -> None:
-        self._http = http or PlatformHTTP()
+        self._http = http or PlatformHTTP(is_auth_error=graph_auth_error)
 
     async def fetch_comments(
         self, credentials: dict[str, Any], post: PostRef, since: datetime | None
@@ -210,7 +212,7 @@ class InstagramEngagement:
     can_delete = True
 
     def __init__(self, http: PlatformHTTP | None = None) -> None:
-        self._http = http or PlatformHTTP()
+        self._http = http or PlatformHTTP(is_auth_error=graph_auth_error)
 
     async def fetch_comments(
         self, credentials: dict[str, Any], post: PostRef, since: datetime | None
@@ -225,10 +227,20 @@ class InstagramEngagement:
             params={"fields": fields, "limit": 50, "access_token": _token(credentials)},
         )
         out = []
-        for c in data.get("data") or []:
-            out.append(self._one(c, None, post))
-            for r in (c.get("replies") or {}).get("data") or []:
-                out.append(self._one(r, str(c["id"]), post))
+        # Graph returns a cursor in paging.next. Follow it rather than silently missing
+        # older comments on busy media.  Only accept Graph URLs to avoid treating an
+        # untrusted provider payload as an arbitrary outbound URL.
+        while True:
+            for c in data.get("data") or []:
+                out.append(self._one(c, None, post))
+                replies = c.get("replies") or {}
+                for r in replies.get("data") or []:
+                    out.append(self._one(r, str(c["id"]), post))
+            next_url = (data.get("paging") or {}).get("next")
+            parsed = urlparse(str(next_url or ""))
+            if not next_url or parsed.scheme != "https" or parsed.netloc != "graph.facebook.com":
+                break
+            data = await self._http.json("GET", str(next_url))
         return _newer(out, since)
 
     @staticmethod

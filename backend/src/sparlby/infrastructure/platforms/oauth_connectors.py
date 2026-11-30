@@ -291,6 +291,8 @@ class MetaConnector:
         "pages_show_list",
         "pages_manage_posts",
         "pages_read_engagement",
+        "pages_manage_engagement",
+        "pages_read_user_content",
         "read_insights",
     )
     IG_SCOPES = (
@@ -298,6 +300,7 @@ class MetaConnector:
         "pages_read_engagement",
         "instagram_basic",
         "instagram_content_publish",
+        "instagram_manage_comments",
         "instagram_manage_insights",
         "business_management",
     )
@@ -432,16 +435,48 @@ class MetaConnector:
             linked = [p for p in data if p.get("instagram_business_account")]
             if not linked:
                 raise ConnectorError("no Page here has an Instagram business account linked")
-            identities = tuple(self._instagram(p, user_token, meta_user_id) for p in linked)
+            granted = await self._granted_scopes(user_token, long)
+            identities = tuple(
+                self._instagram(p, user_token, meta_user_id, granted) for p in linked
+            )
         else:
-            identities = tuple(self._page(p, user_token, meta_user_id) for p in data)
+            granted = await self._granted_scopes(user_token, long)
+            identities = tuple(self._page(p, user_token, meta_user_id, granted) for p in data)
         # Several Pages under one login: the person picks one when redeeming (P2-M1.5).
         if len(identities) == 1:
             return identities[0]
         return replace(identities[0], choices=identities)
 
+    async def _granted_scopes(self, user_token: str, token_response: dict[str, Any]) -> list[str]:
+        """Return Meta's actual grant, never the scopes we merely requested.
+
+        A user can decline individual granular permissions.  Treating the requested set as
+        granted would make the UI advertise comment and insight features that Meta will
+        reject.  ``debug_token`` is app-authenticated and its response contains the grant.
+        """
+        fallback = token_response.get("scope") or token_response.get("scopes") or []
+        if isinstance(fallback, str):
+            fallback = fallback.replace(",", " ").split()
+        try:
+            body = await _call(
+                "GET",
+                f"{GRAPH}/debug_token",
+                transport=self._t,
+                params={
+                    "input_token": user_token,
+                    "access_token": f"{self._c.client_id}|{self._c.client_secret}",
+                },
+            )
+            scopes = (body.get("data") or {}).get("scopes") or fallback
+        except ConnectorError:
+            # OAuth responses sometimes include scope; retaining that is useful, but an
+            # absent value deliberately remains empty and prompts a reconnect/check.
+            scopes = fallback
+        return sorted({str(scope) for scope in scopes if scope})
+
     def _instagram(
-        self, page: dict[str, Any], user_token: str, meta_user_id: str | None = None
+        self, page: dict[str, Any], user_token: str, meta_user_id: str | None = None,
+        granted_scopes: list[str] | None = None,
     ) -> ConnectedIdentity:
         ig = page["instagram_business_account"]
         return ConnectedIdentity(
@@ -455,13 +490,14 @@ class MetaConnector:
                 "page_id": page["id"],
                 "user_token": user_token,
             },
-            granted_scopes=list(self.IG_SCOPES),
+            granted_scopes=granted_scopes or [],
             expires_at=None,
             external_user_id=meta_user_id,
         )
 
     def _page(
-        self, page: dict[str, Any], user_token: str, meta_user_id: str | None = None
+        self, page: dict[str, Any], user_token: str, meta_user_id: str | None = None,
+        granted_scopes: list[str] | None = None,
     ) -> ConnectedIdentity:
         pic = (
             page.get("picture", {}).get("data", {}).get("url")
@@ -475,7 +511,7 @@ class MetaConnector:
             avatar_url=pic,
             account_type=AccountType.PAGE,
             credentials={"access_token": page["access_token"], "user_token": user_token},
-            granted_scopes=list(self.PAGE_SCOPES),
+            granted_scopes=granted_scopes or [],
             expires_at=None,  # Page tokens from a long-lived user token do not expire
             external_user_id=meta_user_id,
         )
@@ -496,7 +532,18 @@ class MetaConnector:
         data = body.get("data") or {}
         if not data.get("is_valid", False):
             raise ReauthRequired("Meta reports the token is no longer valid")
-        return HealthReport(token_valid=True, scopes_ok=True, rate_remaining=None)
+        granted = {str(s) for s in data.get("scopes") or []}
+        required = set(self.IG_SCOPES if self.platform is Platform.INSTAGRAM else self.PAGE_SCOPES)
+        missing = sorted(required - granted)
+        return HealthReport(
+            token_valid=True,
+            scopes_ok=not missing,
+            rate_remaining=None,
+            last_error=("Reconnect the account to grant: " + ", ".join(missing))
+            if missing
+            else None,
+            missing_scopes=missing,
+        )
 
     async def revoke(self, credentials: dict[str, Any]) -> None:
         token = credentials.get("user_token") or credentials.get("access_token", "")
