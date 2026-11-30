@@ -45,6 +45,10 @@ from sparlby.infrastructure.platforms.connectors import (
 log = structlog.get_logger(__name__)
 
 
+class MetaTokenOwnershipError(ConnectorError):
+    """The grant was issued to another Meta app and must never be persisted."""
+
+
 @dataclass(frozen=True, slots=True)
 class ClientCredentials:
     client_id: str
@@ -316,17 +320,29 @@ class MetaConnector:
         self._c = client
         self._t = transport
 
-    def authorization_url(self, *, state: str, code_challenge: str, redirect_uri: str) -> str:
+    def authorization_url(
+        self, *, state: str, code_challenge: str, redirect_uri: str, rerequest: bool = False
+    ) -> str:
         scopes = self.IG_SCOPES if self.platform is Platform.INSTAGRAM else self.PAGE_SCOPES
-        return f"{self.DIALOG}?" + urlencode(
-            {
-                "client_id": self._c.client_id,
-                "redirect_uri": redirect_uri,
-                "state": state,
-                "response_type": "code",
-                "scope": ",".join(scopes),
-            }
+        params = {
+            "client_id": self._c.client_id,
+            "redirect_uri": redirect_uri,
+            "state": state,
+            "response_type": "code",
+            "scope": ",".join(scopes),
+        }
+        if rerequest:
+            # Meta otherwise silently keeps a previous decline; use this only for an
+            # explicit account reconnect so a first connection is never needlessly noisy.
+            params["auth_type"] = "rerequest"
+        log.info(
+            "meta.oauth.authorization_requested",
+            platform=self.platform.value,
+            app_id=self._c.client_id,
+            requested_scopes=list(scopes),
+            auth_type=params.get("auth_type"),
         )
+        return f"{self.DIALOG}?" + urlencode(params)
 
     async def exchange(
         self, *, code: str, code_verifier: str, redirect_uri: str
@@ -381,16 +397,7 @@ class MetaConnector:
         if not data:
             # With Meta Granular Scopes, inspect debug_token for selected target IDs.
             try:
-                debug_info = await _call(
-                    "GET",
-                    f"{GRAPH}/debug_token",
-                    transport=self._t,
-                    params={
-                        "input_token": user_token,
-                        "access_token": f"{self._c.client_id}|{self._c.client_secret}",
-                    },
-                )
-                debug_data = debug_info.get("data", {})
+                debug_data = await self._debug_token(user_token)
                 if not meta_user_id and debug_data.get("user_id"):
                     meta_user_id = str(debug_data["user_id"])
                 target_ids: set[str] = set()
@@ -447,32 +454,93 @@ class MetaConnector:
             return identities[0]
         return replace(identities[0], choices=identities)
 
+    async def _debug_token(self, user_token: str) -> dict[str, Any]:
+        body = await _call(
+            "GET",
+            f"{GRAPH}/debug_token",
+            transport=self._t,
+            params={
+                "input_token": user_token,
+                "access_token": f"{self._c.client_id}|{self._c.client_secret}",
+            },
+        )
+        data = body.get("data") or {}
+        token_app_id = data.get("app_id")
+        if token_app_id is not None and str(token_app_id) != self._c.client_id:
+            # Never accept a grant minted for a different Meta app. IDs are safe
+            # diagnostics; tokens and secrets are deliberately not included.
+            log.warning(
+                "meta.oauth.token_app_mismatch",
+                platform=self.platform.value,
+                expected_app_id=self._c.client_id,
+                token_app_id=str(token_app_id),
+            )
+            raise MetaTokenOwnershipError("the Meta token belongs to a different app")
+        return data
+
     async def _granted_scopes(self, user_token: str, token_response: dict[str, Any]) -> list[str]:
         """Return Meta's actual grant, never the scopes we merely requested.
 
         A user can decline individual granular permissions.  Treating the requested set as
         granted would make the UI advertise comment and insight features that Meta will
-        reject.  ``debug_token`` is app-authenticated and its response contains the grant.
+        reject. ``/me/permissions`` is authoritative for the user grant; the
+        app-authenticated ``debug_token`` response is a resilient fallback.
         """
+        requested = set(self.IG_SCOPES if self.platform is Platform.INSTAGRAM else self.PAGE_SCOPES)
         fallback = token_response.get("scope") or token_response.get("scopes") or []
         if isinstance(fallback, str):
             fallback = fallback.replace(",", " ").split()
+        scope_source = "oauth_response"
+        declined: set[str] = set()
         try:
-            body = await _call(
-                "GET",
-                f"{GRAPH}/debug_token",
-                transport=self._t,
-                params={
-                    "input_token": user_token,
-                    "access_token": f"{self._c.client_id}|{self._c.client_secret}",
-                },
-            )
-            scopes = (body.get("data") or {}).get("scopes") or fallback
+            debug_data = await self._debug_token(user_token)
+            scopes = debug_data.get("scopes") or fallback
+            scope_source = "debug_token"
+        except MetaTokenOwnershipError:
+            raise
         except ConnectorError:
             # OAuth responses sometimes include scope; retaining that is useful, but an
             # absent value deliberately remains empty and prompts a reconnect/check.
             scopes = fallback
-        return sorted({str(scope) for scope in scopes if scope})
+        granted = {str(scope) for scope in scopes if scope}
+        try:
+            permissions = await _call(
+                "GET",
+                f"{GRAPH}/me/permissions",
+                transport=self._t,
+                params={"access_token": user_token},
+            )
+            rows = permissions.get("data") or []
+            reported = {
+                str(row.get("permission")): str(row.get("status", "")).lower()
+                for row in rows
+                if isinstance(row, dict) and str(row.get("permission", "")) in requested
+            }
+            if reported:
+                granted = {
+                    permission for permission, status in reported.items() if status == "granted"
+                }
+                declined = {
+                    permission for permission, status in reported.items() if status != "granted"
+                }
+                scope_source = "me_permissions"
+        except ConnectorError:
+            # debug_token remains a safe fallback when Meta temporarily refuses the
+            # permissions endpoint; this does not fabricate a grant.
+            pass
+        missing = sorted(requested - granted)
+        log.info(
+            "meta.oauth.permissions_resolved",
+            platform=self.platform.value,
+            app_id=self._c.client_id,
+            requested_scopes=sorted(requested),
+            granted_scopes=sorted(granted),
+            declined_scopes=sorted(declined),
+            missing_scopes=missing,
+            scope_source=scope_source,
+            permission_subject="user",
+        )
+        return sorted(granted)
 
     def _instagram(
         self, page: dict[str, Any], user_token: str, meta_user_id: str | None = None,

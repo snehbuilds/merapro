@@ -291,9 +291,17 @@ class AccountService(WorkspaceScopedService):
                     context=context,
                 )
             )
-        return connector.authorization_url(
-            state=state, code_challenge=s256(verifier), redirect_uri=self.callback_uri(platform)
-        )
+        args = {
+            "state": state,
+            "code_challenge": s256(verifier),
+            "redirect_uri": self.callback_uri(platform),
+        }
+        if isinstance(connector, MetaConnector):
+            return connector.authorization_url(
+                **args,
+                rerequest=reconnect_account_id is not None,
+            )
+        return connector.authorization_url(**args)
 
     async def complete_connect(
         self,

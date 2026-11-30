@@ -8,6 +8,7 @@ import hmac
 import json
 from datetime import UTC, datetime
 from typing import Any
+from urllib.parse import parse_qs, urlparse
 
 import httpx
 import pytest
@@ -24,6 +25,7 @@ from sparlby.application.services.meta_compliance_service import (
     parse_signed_request,
 )
 from sparlby.domain.value_objects.platform import Platform
+from sparlby.infrastructure.platforms.connectors import ConnectorError
 from sparlby.infrastructure.platforms.oauth_connectors import ClientCredentials, MetaConnector
 
 
@@ -86,6 +88,81 @@ def test_parse_signed_request_missing_user_id() -> None:
 
 
 # ---------------------------------------------------------------------- MetaConnector /me capture
+
+
+def test_meta_authorization_url_requests_all_scopes_and_rerequests_on_reconnect() -> None:
+    connector = MetaConnector(Platform.FACEBOOK, ClientCredentials("1666397675076789", "secret"))
+    query = parse_qs(
+        urlparse(
+            connector.authorization_url(
+                state="state",
+                code_challenge="challenge",
+                redirect_uri="https://api.sparlby.com/callback",
+                rerequest=True,
+            )
+        ).query
+    )
+
+    assert query["client_id"] == ["1666397675076789"]
+    assert set(query["scope"][0].split(",")) == set(MetaConnector.PAGE_SCOPES)
+    assert query["auth_type"] == ["rerequest"]
+
+    instagram_query = parse_qs(
+        urlparse(
+            MetaConnector(
+                Platform.INSTAGRAM, ClientCredentials("1666397675076789", "secret")
+            ).authorization_url(
+                state="state",
+                code_challenge="challenge",
+                redirect_uri="https://api.sparlby.com/callback",
+            )
+        ).query
+    )
+    assert set(instagram_query["scope"][0].split(",")) == set(MetaConnector.IG_SCOPES)
+    assert "auth_type" not in instagram_query
+
+
+@pytest.mark.asyncio
+async def test_meta_connector_uses_user_permissions_and_rejects_another_apps_token() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if "/debug_token" in str(request.url):
+            return httpx.Response(
+                200,
+                json={
+                    "data": {
+                        "app_id": "1666397675076789",
+                        "scopes": ["pages_show_list", "pages_manage_posts"],
+                    }
+                },
+            )
+        if "/me/permissions" in str(request.url):
+            return httpx.Response(
+                200,
+                json={"data": [
+                    {"permission": "pages_show_list", "status": "granted"},
+                    {"permission": "pages_manage_posts", "status": "granted"},
+                    {"permission": "pages_manage_engagement", "status": "declined"},
+                ]},
+            )
+        return httpx.Response(404)
+
+    connector = MetaConnector(
+        Platform.FACEBOOK,
+        ClientCredentials("1666397675076789", "secret"),
+        transport=httpx.MockTransport(handler),
+    )
+    scopes = await connector._granted_scopes("user-token", {})
+    assert scopes == ["pages_manage_posts", "pages_show_list"]
+
+    wrong_app = MetaConnector(
+        Platform.FACEBOOK,
+        ClientCredentials("1666397675076789", "secret"),
+        transport=httpx.MockTransport(
+            lambda _: httpx.Response(200, json={"data": {"app_id": "different-app"}})
+        ),
+    )
+    with pytest.raises(ConnectorError, match="different app"):
+        await wrong_app._granted_scopes("user-token", {})
 
 
 @pytest.mark.asyncio

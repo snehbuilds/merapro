@@ -15,7 +15,7 @@ import threading
 from collections.abc import MutableMapping
 from types import TracebackType
 from typing import Protocol
-from urllib.parse import unquote, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, unquote, urlencode, urlsplit, urlunsplit
 
 import structlog
 from fastapi import FastAPI
@@ -28,6 +28,48 @@ _tracing_configured = False
 _httpx_instrumented = False
 _exception_hooks_installed = False
 _stdlib_otel_handler_installed = False
+_SENSITIVE_QUERY_PARAMETERS = frozenset(
+    {
+        "access_token",
+        "appsecret_proof",
+        "client_secret",
+        "code",
+        "refresh_token",
+        "signed_request",
+        "state",
+        "token",
+    }
+)
+
+
+def redact_access_path(path: str) -> str:
+    """Remove OAuth and webhook credentials from HTTP access log paths."""
+    parsed = urlsplit(path)
+    if not parsed.query:
+        return path
+    query = [
+        (key, "[REDACTED]" if key.lower() in _SENSITIVE_QUERY_PARAMETERS else value)
+        for key, value in parse_qsl(parsed.query, keep_blank_values=True)
+    ]
+    return urlunsplit(
+        (parsed.scheme, parsed.netloc, parsed.path, urlencode(query), parsed.fragment)
+    )
+
+
+class UvicornAccessRedactionFilter(logging.Filter):
+    """Redact Uvicorn's third access-log argument (the request target)."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        path = record.args[2] if isinstance(record.args, tuple) and len(record.args) >= 3 else None
+        if (
+            isinstance(record.args, tuple)
+            and len(record.args) >= 3
+            and isinstance(path, str)
+        ):
+            args = list(record.args)
+            args[2] = redact_access_path(path)
+            record.args = tuple(args)
+        return True
 
 
 class LoggingSettings(Protocol):
@@ -157,6 +199,9 @@ def configure_logging(settings: LoggingSettings) -> None:
     logging.basicConfig(level=level, stream=sys.stdout, format="%(message)s")
     # HTTPX's INFO messages include the full request URL, including OAuth query secrets.
     logging.getLogger("httpx").setLevel(logging.WARNING)
+    access_log = logging.getLogger("uvicorn.access")
+    if not any(isinstance(active, UvicornAccessRedactionFilter) for active in access_log.filters):
+        access_log.addFilter(UvicornAccessRedactionFilter())
     install_exception_hooks()
 
 
