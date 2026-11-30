@@ -1,8 +1,8 @@
-# Shared media storage on Coolify
+# Shared Sparlby media storage on Coolify
 
-Mera's API writes uploads and the publishing worker reads them. When those services are
+Sparlby's API writes uploads and the publishing worker reads them. When those services are
 separate Coolify resources, each resource's automatically-created named volume is private,
-even if both mounts use `/var/lib/mera/media` inside the container. Use one Coolify host
+even if both mounts use `/var/lib/sparlby/media` inside the container. Use one Coolify host
 directory for both services.
 
 ## Configure the shared directory
@@ -10,7 +10,7 @@ directory for both services.
 On the Docker host, create a persistent directory owned by the non-root Mera container user:
 
 ```sh
-sudo install -d -o 10001 -g 999 -m 0750 /data/coolify/mera/media
+sudo install -d -o 10001 -g 999 -m 0750 /data/coolify/sparlby/media
 ```
 
 Or, from a checkout of this repository on the Docker host, run:
@@ -22,12 +22,12 @@ sudo infra/scripts/setup-shared-media-storage.sh prepare
 Set the same environment variable on the API and worker resources:
 
 ```dotenv
-MERA_MEDIA_HOST_PATH=/data/coolify/mera/media
-MEDIA_ROOT=/var/lib/mera/media
+SPARLBY_MEDIA_HOST_PATH=/data/coolify/sparlby/media
+MEDIA_ROOT=/var/lib/sparlby/media
 ```
 
 `docker-compose.api.yml` and `docker-compose.worker.yml` bind that host directory to
-`/var/lib/mera/media`. Keep the API and worker on the same Coolify server. If Coolify's UI
+`/var/lib/sparlby/media`. Keep the API and worker on the same Coolify server. If Coolify's UI
 manages storage instead of these Compose files, add a **Directory Mount** with the same
 source and destination to both resources.
 
@@ -38,8 +38,8 @@ the API's existing volume and copy its contents while publishing is paused:
 
 ```sh
 docker inspect <api-container> --format '{{json .Mounts}}'
-sudo cp -a <existing-media-source>/. /data/coolify/mera/media/
-sudo chown -R 10001:999 /data/coolify/mera/media
+sudo cp -a <existing-media-source>/. /data/coolify/sparlby/media/
+sudo chown -R 10001:999 /data/coolify/sparlby/media
 ```
 
 The helper can safely copy from the API's currently mounted directory without overwriting
@@ -53,8 +53,8 @@ sudo infra/scripts/setup-shared-media-storage.sh copy-from-api <api-container>
 Then redeploy API and worker and verify the same object from both containers:
 
 ```sh
-docker exec <api-container> test -r /var/lib/mera/media/ws/<workspace>/<asset>.jpg
-docker exec <worker-container> test -r /var/lib/mera/media/ws/<workspace>/<asset>.jpg
+docker exec <api-container> test -r /var/lib/sparlby/media/ws/<workspace>/<asset>.jpg
+docker exec <worker-container> test -r /var/lib/sparlby/media/ws/<workspace>/<asset>.jpg
 ```
 
 Also verify the actual Docker mount sources—not just the in-container paths—match:

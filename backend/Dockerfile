@@ -18,7 +18,7 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY . .
 RUN uv sync --frozen --no-dev
 ENV PATH="/app/.venv/bin:$PATH"
-RUN useradd --system --uid 10001 mera && mkdir -p /var/lib/mera/media && chown mera /var/lib/mera/media
+RUN useradd --system --uid 10001 sparlby && mkdir -p /var/lib/sparlby/media && chown sparlby /var/lib/sparlby/media
 USER mera
 
 FROM base AS migrate

@@ -112,7 +112,7 @@ async def make_api(
             "database_url": postgres_urls[1],
             "sandbox_llm": True,
             # Uploads and renditions go to a throwaway directory, not the working tree.
-            "media_root": tempfile.mkdtemp(prefix="mera-media-"),
+            "media_root": tempfile.mkdtemp(prefix="sparlby-media-"),
             **overrides,
         }
     )

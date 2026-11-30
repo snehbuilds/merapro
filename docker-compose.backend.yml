@@ -22,7 +22,7 @@ x-backend-env: &backend-env
     DATABASE_MIGRATION_URL: ${DATABASE_MIGRATION_URL}
     WEB_PROXY_SECRET: ${SPARLBY_WEB_PROXY_SECRET:-${MERA_WEB_PROXY_SECRET:-}}
     SANDBOX_LLM: ${SANDBOX_LLM:-false}
-    MEDIA_ROOT: /var/lib/mera/media
+    MEDIA_ROOT: /var/lib/sparlby/media
     FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
     LINKEDIN_CLIENT_ID: ${LINKEDIN_CLIENT_ID:-}
     LINKEDIN_CLIENT_SECRET: ${LINKEDIN_CLIENT_SECRET:-}
@@ -88,7 +88,7 @@ services:
       - "traefik.http.routers.api.tls=true"
       - "traefik.http.routers.api.tls.certresolver=letsencrypt"
       - "traefik.http.services.api.loadbalancer.server.port=8000"
-    volumes: ["media:/var/lib/mera/media"]
+    volumes: ["media:/var/lib/sparlby/media"]
     networks: [default, sandbox_rpc]
     healthcheck:
       test:
@@ -117,7 +117,7 @@ services:
       ]
     depends_on:
       migrate: { condition: service_completed_successfully }
-    volumes: ["media:/var/lib/mera/media"]
+    volumes: ["media:/var/lib/sparlby/media"]
     networks: [default, sandbox_rpc]
     stop_grace_period: 60s
     healthcheck:
@@ -133,7 +133,7 @@ services:
     command: ["python", "-m", "sparlby.seed"]
     depends_on:
       api: { condition: service_healthy }
-    volumes: ["media:/var/lib/mera/media"]
+    volumes: ["media:/var/lib/sparlby/media"]
     restart: "no"
 
   bots:

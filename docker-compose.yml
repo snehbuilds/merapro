@@ -22,7 +22,7 @@ x-backend-env:
     DATABASE_MIGRATION_URL: postgresql+asyncpg://mera:${POSTGRES_PASSWORD}@postgres:5432/mera
     WEB_PROXY_SECRET: ${SPARLBY_WEB_PROXY_SECRET:-${MERA_WEB_PROXY_SECRET:-}}
     SANDBOX_LLM: ${SANDBOX_LLM:-true}
-    MEDIA_ROOT: /var/lib/mera/media
+    MEDIA_ROOT: /var/lib/sparlby/media
     FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
     LOG_LEVEL: ${LOG_LEVEL:-INFO}
     LOG_FORMAT: ${LOG_FORMAT:-json}
@@ -75,7 +75,7 @@ services:
     depends_on:
       migrate: { condition: service_completed_successfully }
     expose: ["8000"]
-    volumes: ["media:/var/lib/mera/media"]
+    volumes: ["media:/var/lib/sparlby/media"]
     # sandbox_rpc: to reach mcp-sandbox and the egress grant API (server discovery).
     networks: [default, sandbox_rpc]
     healthcheck:
@@ -105,7 +105,7 @@ services:
       ]
     depends_on:
       migrate: { condition: service_completed_successfully }
-    volumes: ["media:/var/lib/mera/media"]
+    volumes: ["media:/var/lib/sparlby/media"]
     networks: [default, sandbox_rpc]
     stop_grace_period: 60s
     healthcheck:
@@ -123,7 +123,7 @@ services:
     command: ["python", "-m", "sparlby.seed"]
     depends_on:
       api: { condition: service_healthy }
-    volumes: ["media:/var/lib/mera/media"]
+    volumes: ["media:/var/lib/sparlby/media"]
     restart: "no"
 
   bots:

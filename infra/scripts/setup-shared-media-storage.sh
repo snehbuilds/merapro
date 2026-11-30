@@ -15,10 +15,10 @@ Commands:
   copy-from-api  Copy existing API media into the persistent directory without overwriting
                  files already there. Stop publishing (and preferably the API) first.
   verify         Require both deployed containers to bind-mount the same host directory at
-                 /var/lib/mera/media. Exits non-zero on a mismatch.
+                 /var/lib/sparlby/media. Exits non-zero on a mismatch.
 
-The default media directory is /data/coolify/mera/media. After prepare/copy, configure
-the same value as MERA_MEDIA_HOST_PATH (or SPARLBY_MEDIA_HOST_PATH) for both Coolify
+The default media directory is /data/coolify/sparlby/media. After prepare/copy, configure
+the same value as SPARLBY_MEDIA_HOST_PATH for both Coolify
 resources, then redeploy API and worker before running verify.
 EOF
 }
@@ -38,28 +38,28 @@ require_docker() {
 
 mount_source() {
   local container=$1
-  docker inspect --format '{{range .Mounts}}{{if eq .Destination "/var/lib/mera/media"}}{{.Source}}{{end}}{{end}}' "$container"
+  docker inspect --format '{{range .Mounts}}{{if eq .Destination "/var/lib/sparlby/media"}}{{.Source}}{{end}}{{end}}{{range .Mounts}}{{if eq .Destination "/var/lib/mera/media"}}{{.Source}}{{end}}{{end}}' "$container"
 }
 
 command=${1:-}
 case "$command" in
   prepare)
     require_root
-    media_dir=${2:-/data/coolify/mera/media}
+    media_dir=${2:-/data/coolify/sparlby/media}
     [[ $# -le 2 ]] || { usage; exit 2; }
     install -d -o 10001 -g 999 -m 0750 "$media_dir"
     echo "Prepared $media_dir"
-    echo "Set MERA_MEDIA_HOST_PATH=$media_dir on BOTH the API and worker Coolify resources."
+    echo "Set SPARLBY_MEDIA_HOST_PATH=$media_dir on BOTH the API and worker Coolify resources."
     ;;
   copy-from-api)
     require_root
     require_docker
     api_container=${2:-}
-    media_dir=${3:-/data/coolify/mera/media}
+    media_dir=${3:-/data/coolify/sparlby/media}
     [[ -n "$api_container" && $# -le 3 ]] || { usage; exit 2; }
     install -d -o 10001 -g 999 -m 0750 "$media_dir"
     source_dir=$(mount_source "$api_container")
-    [[ -n "$source_dir" ]] || die "$api_container has no /var/lib/mera/media mount"
+    [[ -n "$source_dir" ]] || die "$api_container has no Sparlby media mount"
     [[ "$source_dir" != "$media_dir" ]] || die "API already mounts $media_dir; nothing to copy"
     [[ -d "$source_dir" ]] || die "API media source is not accessible on this host: $source_dir"
     echo "Copying existing API media from $source_dir to $media_dir (existing destination files are kept)."
@@ -72,13 +72,13 @@ case "$command" in
     require_docker
     api_container=${2:-}
     worker_container=${3:-}
-    media_dir=${4:-/data/coolify/mera/media}
+    media_dir=${4:-/data/coolify/sparlby/media}
     [[ -n "$api_container" && -n "$worker_container" && $# -le 4 ]] || { usage; exit 2; }
     api_source=$(mount_source "$api_container")
     worker_source=$(mount_source "$worker_container")
     [[ "$api_source" == "$media_dir" ]] || die "API mounts '${api_source:-nothing}', expected '$media_dir'"
     [[ "$worker_source" == "$media_dir" ]] || die "worker mounts '${worker_source:-nothing}', expected '$media_dir'"
-    echo "Verified: API and worker both mount $media_dir at /var/lib/mera/media."
+    echo "Verified: API and worker both mount $media_dir at /var/lib/sparlby/media."
     ;;
   -h|--help|help|"")
     usage

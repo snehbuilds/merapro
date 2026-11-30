@@ -108,7 +108,7 @@ class FilesystemObjectStore:
     # ------------------------------------------------------------------ signed URLs
 
     def _signature(self, key: str, expires: int) -> str:
-        msg = f"mera-media-file-v1\n{key}\n{expires}".encode()
+        msg = f"sparlby-media-file-v1\n{key}\n{expires}".encode()
         return hmac.new(self._signing_key, msg, hashlib.sha256).hexdigest()
 
     async def presigned_url(self, key: str, ttl: timedelta) -> str:
@@ -131,4 +131,4 @@ class FilesystemObjectStore:
 
 def signing_key_from_secret(secret: str) -> bytes:
     """A key for media URLs only, so a leaked URL signature says nothing about the secret."""
-    return hmac.new(secret.encode(), b"mera-media-url-v1", hashlib.sha256).digest()
+    return hmac.new(secret.encode(), b"sparlby-media-url-v1", hashlib.sha256).digest()
