@@ -83,18 +83,22 @@ def _write(writer: TextIO, data: dict[str, Any]) -> None:
 
 
 def main() -> None:
-    key = os.environ.get("MERA_API_KEY", "")
+    key = os.environ.get("SPARLBY_API_KEY") or os.environ.get("MERA_API_KEY", "")
     if not key:
-        print("MERA_API_KEY is required (a workspace API key).", file=sys.stderr)
+        print("SPARLBY_API_KEY is required (a workspace API key).", file=sys.stderr)
         raise SystemExit(2)
     api = MeraApi(
-        os.environ.get("MERA_API_URL", "http://localhost:8000"),
+        os.environ.get("SPARLBY_API_URL") or os.environ.get("MERA_API_URL", "http://localhost:8000"),
         key,
         service_secret=os.environ.get("MCP_SERVICE_SECRET") or None,
     )
     state_key = hashlib.sha256(b"mcp-stdio|" + key.encode()).digest()
     asyncio.run(
-        serve(api, state_key=state_key, default_workspace=os.environ.get("MERA_WORKSPACE_ID"))
+        serve(
+            api,
+            state_key=state_key,
+            default_workspace=os.environ.get("SPARLBY_WORKSPACE_ID") or os.environ.get("MERA_WORKSPACE_ID"),
+        )
     )
 
 

@@ -186,7 +186,7 @@ export function WebhooksPanel({ workspaceId, archived }: { workspaceId: string; 
         {!archived ? (
           <div className="grid gap-2">
             <Field label="Endpoint URL" hint="https only.">
-              <Input value={url} placeholder="https://example.com/hooks/mera" onChange={(e) => setUrl(e.target.value)} />
+              <Input value={url} placeholder="https://example.com/hooks/sparlby" onChange={(e) => setUrl(e.target.value)} />
             </Field>
             <fieldset className="grid gap-1">
               <legend className="text-sm font-semibold">Events</legend>
@@ -334,7 +334,7 @@ export function MyDataPanel({ passwordSet, mfaEnabled }: { passwordSet: boolean;
     const blob = new Blob([JSON.stringify(r.data, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "mera-my-data.json";
+    a.download = "sparlby-my-data.json";
     a.click();
     URL.revokeObjectURL(a.href);
   }

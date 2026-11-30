@@ -44,9 +44,9 @@ export function McpScreen({ workspace, clients, calls, endpoint, canManage, chil
   const apiUrl =
     endpoint && !endpoint.includes("YOUR-")
       ? endpoint.replace(/\/mcp\/?$/, "")
-      : "https://api.drtea.cloud";
+      : "https://api.sparlby.com";
   const stdio = JSON.stringify(
-    { mcpServers: { mera: { command: "python", args: ["-m", "mera.mcp"], env: { MERA_API_URL: apiUrl, MERA_API_KEY: "mera_sk_live_…" } } } },
+    { mcpServers: { sparlby: { command: "python", args: ["-m", "sparlby.mcp"], env: { SPARLBY_API_URL: apiUrl, SPARLBY_API_KEY: "sparlby_sk_live_…" } } } },
     null,
     2,
   );
