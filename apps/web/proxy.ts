@@ -1,11 +1,17 @@
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { gateRequest } from "@/lib/session/gate";
 import { contentSecurityPolicy } from "@/lib/security/headers";
 
 /*
- * Next 16 "proxy" (formerly middleware). Gates the signed-in pages; the logic
- * is lib/session/gate.ts. The API routes do their own checks.
+ * Next 16 "proxy" (formerly middleware). It runs for document routes to
+ * attach the per-request CSP nonce, but only workspace/onboarding routes are
+ * sent through the session gate. Public/legal/auth/OAuth routes must never be
+ * gated here: doing so would turn /login into a redirect loop.
  */
+export function isProtectedRoute(pathname: string): boolean {
+  return pathname.startsWith("/w/") || pathname === "/welcome" || pathname.startsWith("/invite/");
+}
+
 export async function proxy(request: NextRequest) {
   const nonce = btoa(crypto.randomUUID());
   const policy = contentSecurityPolicy(nonce);
@@ -14,7 +20,10 @@ export async function proxy(request: NextRequest) {
   // inline theme bootstrap script. The CSP itself is sent only as a response
   // header, never trusted from the client.
   requestHeaders.set("x-nonce", nonce);
-  const response = await gateRequest(new NextRequest(request, { headers: requestHeaders }));
+  const requestWithNonce = new NextRequest(request, { headers: requestHeaders });
+  const response = isProtectedRoute(request.nextUrl.pathname)
+    ? await gateRequest(requestWithNonce)
+    : NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", policy);
   return response;
 }

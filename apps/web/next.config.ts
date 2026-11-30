@@ -6,10 +6,24 @@ const apiInternal = process.env.SPARLBY_API_URL || process.env.MERA_API_URL || "
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Canonical public URLs omit a trailing slash. Vercel's domain setting still
+  // owns the DNS-level redirect; this covers requests that reach the app on
+  // the apex hostname.
+  trailingSlash: false,
   // @sparlby/sdk (and @mera/sdk compat shim) ship TypeScript source; compile with the app.
   transpilePackages: ["@sparlby/sdk", "@mera/sdk"],
   async headers() {
     return [{ source: "/:path*", headers: [...securityHeaders] }];
+  },
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "sparlby\\.com" }],
+        destination: "https://www.sparlby.com/:path*",
+        permanent: true,
+      },
+    ];
   },
   async rewrites() {
     return [

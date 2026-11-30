@@ -5,7 +5,7 @@ import { PolicyShell, type PolicyHighlight, type PolicySection } from "@/compone
 export const metadata: Metadata = {
   title: "Data Deletion",
   description:
-    "How to request deletion of Facebook, Instagram, and Sparlby account data from Sparlby Technologies, and how automated Meta deletion requests work.",
+    "How to request deletion of Facebook, Instagram, Threads, and Sparlby account data from Sparlby Technologies, and how automated Meta deletion requests work.",
   alternates: {
     canonical: "https://www.sparlby.com/data-deletion",
   },
@@ -68,16 +68,16 @@ const SECTIONS: readonly PolicySection[] = [
   },
   {
     id: "facebook-instagram-deletion",
-    title: "2. How to Delete Facebook & Instagram Platform Data",
+    title: "2. How to Delete Facebook, Instagram & Threads Platform Data",
     body: (
       <>
         <p>
-          You can delete Facebook Pages and Instagram Business data stored by Sparlby in two ways:
+          You can delete Facebook Page, Instagram, and Threads data stored by Sparlby in two ways:
         </p>
         <ol className="list-decimal space-y-2.5 pl-5">
           <li>
             <strong className="text-[#292323]">Via Facebook / Instagram Settings (Automated):</strong> Go to your
-            Facebook or Instagram account&apos;s <em>Settings &amp; Privacy → Settings → Apps and Websites</em>, locate{" "}
+            Facebook, Instagram, or Threads account&apos;s <em>Settings &amp; Privacy → Settings → Apps and Websites</em> (or the equivalent Accounts Center controls), locate{" "}
             <strong className="text-[#292323]">Sparlby</strong>, remove the app, and choose to send a data deletion
             request. Meta sends a cryptographically signed request (<code className="rounded bg-[#f1e8d9] px-1.5 py-0.5 font-mono text-xs text-[#292323]">signed_request</code>) to our callback endpoint, which immediately clears your Meta credentials and returns a confirmation code and status URL.
           </li>
@@ -86,7 +86,7 @@ const SECTIONS: readonly PolicySection[] = [
             <a href="mailto:support@sparlby.com" className="font-semibold text-[#a51d35] underline-offset-4 hover:underline">
               support@sparlby.com
             </a>{" "}
-            with the subject line <code className="rounded bg-[#f1e8d9] px-1.5 py-0.5 font-mono text-xs text-[#292323]">Meta Data Deletion Request</code> from your registered Sparlby account email address, specifying the Facebook Page or Instagram handle(s) and workspace slug.
+            with the subject line <code className="rounded bg-[#f1e8d9] px-1.5 py-0.5 font-mono text-xs text-[#292323]">Meta Data Deletion Request</code> from your registered Sparlby account email address, specifying the Facebook Page, Instagram handle, or Threads profile and workspace slug.
           </li>
         </ol>
         <div className="rounded-xl border border-[#e5dac8] bg-[#f4ece0]/65 p-4 text-sm text-[#292323]">
@@ -124,7 +124,7 @@ const SECTIONS: readonly PolicySection[] = [
             <tr>
               <td className="px-4 py-3 font-medium text-[#292323]">Delete Meta Platform Data</td>
               <td className="px-4 py-3">
-                Clears encrypted Meta OAuth tokens and app-scoped Meta user IDs, anonymizes Meta account profile fields and own cached Meta comment author identifiers, and cancels pending Meta publishing jobs.
+                Clears encrypted Meta OAuth tokens and app-scoped Meta user IDs, anonymizes Meta account profile fields (including linked Facebook, Instagram, or Threads identifiers), and cancels pending Meta publishing jobs.
               </td>
               <td className="px-4 py-3">
                 Unrelated workspaces, non-Meta social accounts (e.g., LinkedIn, X, Bluesky), and immutable audit trail records (without credentials) are preserved.

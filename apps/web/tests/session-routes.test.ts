@@ -4,7 +4,7 @@ import { POST as proxyPost, GET as proxyGet } from "@/app/api/mera/[...path]/rou
 import { POST as loginPost } from "@/app/api/session/login/route";
 import { POST as logoutPost } from "@/app/api/session/logout/route";
 import { POST as registerPost } from "@/app/api/session/register/route";
-import { config as proxyConfig } from "@/proxy";
+import { config as proxyConfig, isProtectedRoute, proxy } from "@/proxy";
 import { displayMessage, toApiError } from "@/lib/api/errors";
 import { sessionCookieWrites } from "@/lib/session/cookies";
 import { csrfRejection } from "@/lib/session/csrf";
@@ -166,7 +166,7 @@ describe("session routes", () => {
 });
 
 describe("page gate (proxy.ts)", () => {
-  it("gates the app but not the auth pages or the email verification link", () => {
+  it("attaches CSP to every document route but gates only private app routes", () => {
     // The proxy now covers document routes to attach a per-response CSP nonce;
     // only API and static asset paths are excluded by its matcher.
     expect(proxyConfig.matcher).toEqual(
@@ -174,6 +174,33 @@ describe("page gate (proxy.ts)", () => {
         expect.objectContaining({ source: "/((?!api|_next/static|_next/image|favicon.ico).*)" }),
       ]),
     );
+    for (const path of ["/w/acme", "/w/acme/dashboard", "/welcome", "/invite/token"]) {
+      expect(isProtectedRoute(path)).toBe(true);
+    }
+    for (const path of ["/", "/login", "/register", "/oauth/authorize", "/verify-email/token", "/privacy", "/terms", "/cookies", "/security", "/data-deletion", "/data-deletion/status"]) {
+      expect(isProtectedRoute(path)).toBe(false);
+    }
+  });
+
+  it("allows unauthenticated public, legal, and auth pages without a login redirect", async () => {
+    for (const path of ["/privacy", "/terms", "/cookies", "/security", "/data-deletion", "/login", "/login?next=%2Fdata-deletion", "/register", "/oauth/authorize"]) {
+      const res = await proxy(new NextRequest(`${ORIGIN}${path}`));
+      expect(res.status).toBe(200);
+      expect(res.headers.get("location")).toBeNull();
+      expect(res.headers.get("content-security-policy")).toContain("script-src 'self' 'nonce-");
+    }
+  });
+
+  it("allows HEAD requests to data deletion for Meta crawlers", async () => {
+    const res = await proxy(new NextRequest(`${ORIGIN}/data-deletion`, { method: "HEAD" }));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("location")).toBeNull();
+  });
+
+  it("keeps unauthenticated dashboard requests behind the session gate", async () => {
+    const res = await proxy(new NextRequest(`${ORIGIN}/w/acme/dashboard`));
+    expect(res.status).toBe(307);
+    expect(new URL(res.headers.get("location")!).pathname).toBe("/login");
   });
 
   it("redirects an unauthenticated workspace request to /login with a safe next", async () => {

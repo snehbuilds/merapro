@@ -10,11 +10,13 @@ describe("Data deletion page & legal footer", () => {
     expect(metadata.alternates?.canonical).toBe("https://www.sparlby.com/data-deletion");
   });
 
-  it("renders Sparlby Technologies business details, contact email, and deletion distinctions", () => {
+  it("renders Sparlby Technologies business details and Facebook, Instagram, and Threads deletion instructions", () => {
     const html = renderToStaticMarkup(<DataDeletionPage />);
     expect(html).toContain("Sparlby Technologies");
     expect(html).toContain("30 November 2026");
     expect(html).toContain("support@sparlby.com");
+    expect(html).toContain("Facebook, Instagram &amp; Threads");
+    expect(html).toContain("Threads profile");
     expect(html).toContain("hello@sparlby.com");
     expect(html).toContain("Disconnect a Social Account");
     expect(html).toContain("Delete Meta Platform Data");
