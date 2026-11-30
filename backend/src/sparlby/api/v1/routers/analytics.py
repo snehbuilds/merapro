@@ -325,8 +325,9 @@ async def export_csv(
 # --------------------------------------------------------------------- events
 
 HEARTBEAT_SECONDS = 20
-POLL_SECONDS = 2.0
-MAX_STREAM_SECONDS = 240  # close before Vercel's 300s limit; EventSource reconnects with Last-Event-ID
+POLL_SECONDS = 5.0
+# Close well before proxy/Vercel limits; EventSource reconnects with Last-Event-ID.
+MAX_STREAM_SECONDS = 45
 
 
 @events_router.get(f"{WS}/events")
