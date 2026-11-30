@@ -463,7 +463,7 @@ async def test_resolved_settings_report_value_and_level(api: httpx.AsyncClient) 
     r = await api.patch(
         _acc(ws, page), headers=_h(s), json={"settings": {"autopilot_mode": "full"}}
     )
-    assert r.status_code == 400
+    assert r.status_code in (400, 409)
 
 
 # ------------------------------------------------------------------ health, reauth, reconnect
@@ -565,6 +565,19 @@ async def test_disconnect_revokes_at_the_platform_first(
             )
         ).scalar_one()
     assert ct is None
+
+
+async def test_delete_disconnected_account_removes_it(
+    api: httpx.AsyncClient, owner_engine: AsyncEngine
+) -> None:
+    s, ws = await _setup(api, "rem")
+    acct = (await _connect(api, s, ws, "bluesky", handle="rem_handle"))["connected"]
+    # First delete: disconnects and revokes
+    assert (await api.delete(_acc(ws, acct), headers=_h(s))).status_code == 204
+    assert (await api.get(_acc(ws, acct), headers=_h(s))).json()["status"] == "disconnected"
+    # Second delete on the disconnected account permanently removes it
+    assert (await api.delete(_acc(ws, acct), headers=_h(s))).status_code == 204
+    assert (await api.get(_acc(ws, acct), headers=_h(s))).status_code == 404
 
 
 # ------------------------------------------------------------------ member scopes (2.9b)

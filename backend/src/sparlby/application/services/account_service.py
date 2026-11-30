@@ -936,10 +936,16 @@ class AccountService(WorkspaceScopedService):
         workspace_id: uuid.UUID,
         account_id: uuid.UUID,
         meta: RequestMeta,
+        *,
+        purge: bool = False,
     ) -> None:
         """Revokes at the platform first (docs/04 §4.2), then forgets the credentials. If the
         platform cannot be reached, Mera still forgets them and says so: holding a grant it
-        was told to drop would be worse than an untidy grant left at the platform."""
+        was told to drop would be worse than an untidy grant left at the platform.
+        
+        If ``purge`` is True or the account is already disconnected, permanently removes the
+        account record from the workspace.
+        """
         self._require_human(user)
         async with self._tx(user, workspace_id, meta) as s:
             principal = await load_user_principal(s, user, workspace_id)
@@ -948,6 +954,7 @@ class AccountService(WorkspaceScopedService):
             await second_factor.require(s, user, workspace_id, "account_disconnect", meta)
             creds = self._open(account) if account.credentials_ct else None
             platform = Platform(account.platform)
+            is_already_disconnected = account.status == AccountStatus.DISCONNECTED.value
         revoke_error: str | None = None
         if creds is not None:
             try:
@@ -961,6 +968,28 @@ class AccountService(WorkspaceScopedService):
                 revoke_error = type(exc).__name__
         async with self._tx(user, workspace_id, meta) as s:
             account = await self._account(s, account_id, lock=True)
+            if purge or is_already_disconnected:
+                await record(
+                    s,
+                    self._actor_entry(
+                        user,
+                        meta,
+                        "account.removed",
+                        workspace_id=workspace_id,
+                        subject_type="social_account",
+                        subject_id=account_id,
+                        social_account_id=account_id,
+                        after={
+                            "nickname": account.nickname,
+                            "handle": account.handle,
+                            "platform": account.platform,
+                        },
+                    ),
+                )
+                await s.delete(account)
+                await s.flush()
+                return
+
             account.credentials_ct = None
             account.status = AccountStatus.DISCONNECTED.value
             account.status_reason = "disconnected by a member"
@@ -988,7 +1017,7 @@ class AccountService(WorkspaceScopedService):
                         severity="warning",
                         title=f"{account.nickname}: Mera forgot its access, but could not "
                         "tell the platform",
-                        body="Remove Mera's access in the platform's own settings to finish.",
+                        body=f"{account.nickname}'s credentials were removed from Mera, but revoking access at {platform.value} failed with {revoke_error}.",
                     )
                 )
 

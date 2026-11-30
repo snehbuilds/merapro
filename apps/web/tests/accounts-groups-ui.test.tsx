@@ -42,6 +42,7 @@ window.matchMedia ??= ((query: string) => ({
 const { StaggerPanel, staggerFormState } = await import("@/components/groups/stagger-panel");
 const { MemberTable } = await import("@/components/groups/member-table");
 const { AccountsScreen } = await import("@/components/accounts/accounts-screen");
+const { AccountDetail } = await import("@/components/accounts/account-detail");
 
 function ok<T>(data: T, status = 200) {
   return Promise.resolve({ data, response: new Response(null, { status }) });
@@ -235,5 +236,50 @@ describe("AccountsScreen connect return", () => {
     await act(async () => {});
     expect(window.location.search).toBe("");
     expect(sdk.completeConnect).not.toHaveBeenCalled();
+  });
+
+  it("offers Reconnect and Remove for a disconnected account", () => {
+    const disconnectedAcct: AccountOut = {
+      id: "acc-disc",
+      platform: "facebook",
+      platform_account_id: "fb-1",
+      handle: "@fbpage",
+      display_name: "FB Page",
+      nickname: "FB Page",
+      account_type: "page",
+      granted_scopes: ["pages_manage_posts"],
+      status: "disconnected",
+      status_reason: "disconnected by a member",
+      group_ids: [],
+      health: { tone: "danger", label: "Disconnected" },
+      token_expires_at: null,
+      last_health_check_at: null,
+      default_posting_times: null,
+      default_brand_voice_id: null,
+      connected_at: "2026-11-01T00:00:00Z",
+      avatar_url: null,
+      settings: {},
+    };
+
+    render(
+      <AccountDetail
+        account={disconnectedAcct}
+        workspaceId="ws-1"
+        tz="UTC"
+        canEdit={true}
+        onReconnect={vi.fn()}
+        reconnecting={false}
+        onDisconnected={vi.fn()}
+        headingId="detail-heading"
+      />,
+    );
+
+    // Reconnect button should be present
+    expect(screen.getByRole("button", { name: "Reconnect" })).toBeInTheDocument();
+    // "Check now" should not be rendered for disconnected accounts
+    expect(screen.queryByRole("button", { name: "Check now" })).toBeNull();
+    // "Remove" button should be present instead of "Disconnect"
+    expect(screen.getByRole("button", { name: "Remove" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Disconnect" })).toBeNull();
   });
 });

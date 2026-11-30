@@ -315,12 +315,20 @@ function DisconnectRow({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const platform = platformLabel(account.platform);
+  const isDisconnected = account.status === "disconnected";
 
-  async function disconnect() {
+  async function handleAction() {
     setPending(true);
     setError(null);
     const r = await withSecondFactor((headers) =>
-      settle(disconnectAccount({ client: browserApi, headers, path: { workspace_id: workspaceId, account_id: account.id } })),
+      settle(
+        disconnectAccount({
+          client: browserApi,
+          headers,
+          path: { workspace_id: workspaceId, account_id: account.id },
+          ...(isDisconnected ? { query: { purge: true } as never } : {}),
+        }),
+      ),
     );
     setPending(false);
     if (!r.ok) {
@@ -332,9 +340,46 @@ function DisconnectRow({
     router.refresh();
   }
 
+  if (isDisconnected) {
+    return (
+      <div className="grid gap-2.5">
+        <SettingRow danger title="Remove this account" hint={`Permanently removes this disconnected ${platform} account from the workspace.`}>
+          {confirming ? null : (
+            <Button size="sm" variant="danger" onClick={() => setConfirming(true)}>
+              Remove
+            </Button>
+          )}
+        </SettingRow>
+        {confirming ? (
+          <Notice
+            tone="danger"
+            title={`Remove ${account.nickname}?`}
+            actions={
+              <>
+                <Button size="sm" variant="danger" onClick={handleAction} disabled={pending}>
+                  {pending ? "Removing…" : `Remove ${account.nickname}`}
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setConfirming(false)} disabled={pending}>
+                  Cancel
+                </Button>
+              </>
+            }
+          >
+            This permanently removes {account.nickname} from this workspace. You can connect it again at any time.
+          </Notice>
+        ) : null}
+        {error ? (
+          <p role="alert" className="text-caption text-danger">
+            {error}
+          </p>
+        ) : null}
+      </div>
+    );
+  }
+
   return (
     <div className="grid gap-2.5">
-      <SettingRow danger title="Disconnect this account" hint={`Revokes Sparlby's access at ${platform} first, then removes it here.`}>
+      <SettingRow danger title="Disconnect this account" hint={`Revokes Sparlby's access at ${platform} first, then marks it disconnected.`}>
         {confirming ? null : (
           <Button size="sm" variant="danger" onClick={() => setConfirming(true)}>
             Disconnect
@@ -347,7 +392,7 @@ function DisconnectRow({
           title={`Disconnect ${account.nickname}?`}
           actions={
             <>
-              <Button size="sm" variant="danger" onClick={disconnect} disabled={pending}>
+              <Button size="sm" variant="danger" onClick={handleAction} disabled={pending}>
                 {pending ? "Disconnecting…" : `Disconnect ${account.nickname}`}
               </Button>
               <Button size="sm" variant="ghost" onClick={() => setConfirming(false)} disabled={pending}>
@@ -356,8 +401,7 @@ function DisconnectRow({
             </>
           }
         >
-          Sparlby revokes its token at {platform} first, then removes the account from every group. Posts scheduled for it
-          won&apos;t publish. Connecting it again later starts fresh.
+          Sparlby revokes its token at {platform} first. Posts scheduled for it won&apos;t publish. You can reconnect it or remove it afterwards.
         </Notice>
       ) : null}
       {error ? (
@@ -408,20 +452,23 @@ function HealthActions({
   }
 
   // Both need CONNECT_ACCOUNTS (owner/admin): a health check spends the account's platform quota.
-  if (!canEdit || account.status === "disconnected") return null;
+  if (!canEdit) return null;
+  const isDisconnected = account.status === "disconnected";
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Button size="sm" onClick={check} disabled={pending}>
-        {pending ? "Checking…" : "Check now"}
-      </Button>
-      <Button
-          size="sm"
-          variant={account.status === "needs_reauth" || missingPermissions ? "primary" : "default"}
-          onClick={() => onReconnect(account.id)}
-          disabled={reconnecting}
-        >
-          {reconnecting ? "Opening…" : missingPermissions ? "Reconnect to grant permissions" : "Reconnect"}
+      {!isDisconnected ? (
+        <Button size="sm" onClick={check} disabled={pending}>
+          {pending ? "Checking…" : "Check now"}
         </Button>
+      ) : null}
+      <Button
+        size="sm"
+        variant={account.status === "needs_reauth" || isDisconnected || missingPermissions ? "primary" : "default"}
+        onClick={() => onReconnect(account.id)}
+        disabled={reconnecting}
+      >
+        {reconnecting ? "Opening…" : isDisconnected ? "Reconnect" : missingPermissions ? "Reconnect to grant permissions" : "Reconnect"}
+      </Button>
       {message ? (
         <span role={message.error ? "alert" : "status"} className={message.error ? "text-caption text-danger" : "text-caption text-fg-subtle"}>
           {message.text}
@@ -498,7 +545,7 @@ export function AccountDetail({ account, workspaceId, tz, canEdit, onReconnect, 
           <SettingRow title="Autopilot" hint="Assisted and Full Autopilot arrive in Phase 3. Resolves to the strictest of account, group and workspace.">
             <Tag tone="outline">Manual</Tag>
           </SettingRow>
-          {canEdit && account.status !== "disconnected" ? (
+          {canEdit ? (
             <>
               <Divider />
               <DisconnectRow account={account} workspaceId={workspaceId} onDisconnected={onDisconnected} />

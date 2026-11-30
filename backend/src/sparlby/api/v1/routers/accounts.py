@@ -438,9 +438,19 @@ async def update_account(
 
 @router.delete(f"{WS}/social-accounts/{{account_id}}", status_code=status.HTTP_204_NO_CONTENT)
 async def disconnect_account(
-    workspace_id: uuid.UUID, account_id: uuid.UUID, user: CurrentUser, svc: Accounts, meta: Meta
+    workspace_id: uuid.UUID,
+    account_id: uuid.UUID,
+    user: CurrentUser,
+    svc: Accounts,
+    meta: Meta,
+    purge: Annotated[
+        bool,
+        Query(
+            description="Permanently delete the account from the workspace instead of marking disconnected"
+        ),
+    ] = False,
 ) -> None:
-    await svc.disconnect(user, workspace_id, account_id, meta)
+    await svc.disconnect(user, workspace_id, account_id, meta, purge=purge)
 
 
 @router.get(
