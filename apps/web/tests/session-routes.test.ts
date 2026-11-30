@@ -167,10 +167,13 @@ describe("session routes", () => {
 
 describe("page gate (proxy.ts)", () => {
   it("gates the app but not the auth pages or the email verification link", () => {
-    expect(proxyConfig.matcher).toEqual(expect.arrayContaining(["/w/:path*", "/welcome", "/invite/:path*"]));
-    for (const open of ["/", "/login", "/register", "/verify-email", "/data-deletion"]) {
-      expect(proxyConfig.matcher.some((m) => m === open || m.startsWith(`${open}/`))).toBe(false);
-    }
+    // The proxy now covers document routes to attach a per-response CSP nonce;
+    // only API and static asset paths are excluded by its matcher.
+    expect(proxyConfig.matcher).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ source: "/((?!api|_next/static|_next/image|favicon.ico).*)" }),
+      ]),
+    );
   });
 
   it("redirects an unauthenticated workspace request to /login with a safe next", async () => {

@@ -1,11 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { apiBaseUrl } from "@/lib/session/constants";
+import { internalApiFetch } from "@/lib/api/internal";
 
 export async function POST(request: NextRequest): Promise<Response> {
   try {
     const body = await request.arrayBuffer();
     const contentType = request.headers.get("content-type") ?? "application/x-www-form-urlencoded";
-    const upstream = await fetch(`${apiBaseUrl()}/webhooks/meta/data-deletion`, {
+    const upstream = await internalApiFetch("/webhooks/meta/data-deletion", {
       method: "POST",
       headers: { "content-type": contentType },
       body,

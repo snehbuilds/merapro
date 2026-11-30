@@ -247,7 +247,7 @@ const StackCard = ({
       aria-hidden={!isTop}
       aria-haspopup='dialog'
       aria-keyshortcuts='ArrowLeft ArrowRight'
-      aria-label={`${credential.title}, ${CERTIFICATE.sampleLabel.toLowerCase()}: ${CERTIFICATE.hover.toLowerCase()}`}
+      aria-label={`${credential.title}, ${CERTIFICATE.sampleLabel.toLowerCase()}: ${CERTIFICATE.hover.toLowerCase()}. ${CERTIFICATE.recipientLabel} ${credential.recipient}. ${credential.skills.join(", ")}`}
       onClick={onOpen}
       onKeyDown={onKey}
       onHoverStart={() => isTop && onHover(true)}
@@ -776,7 +776,7 @@ export const StatusBadge = () => {
             ref={frontRef}
             type='button'
             inert={flipped}
-            aria-label={`Inspect seal: ${status.toLowerCase()}`}
+            aria-label={`${status}. ${STATUS_BADGE.tail}. Inspect seal`}
             aria-expanded={flipped}
             onClick={() => {
               setHovered(false)

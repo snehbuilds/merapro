@@ -20,7 +20,8 @@ import { refreshSession, type RefreshDeps } from "./refresh";
  */
 export async function gateRequest(request: NextRequest, deps: Partial<RefreshDeps> = {}): Promise<NextResponse> {
   const { accessToken, refreshToken } = readSessionTokens(request.cookies);
-  if (accessToken) return NextResponse.next();
+  const continueRequest = () => NextResponse.next({ request: { headers: request.headers } });
+  if (accessToken) return continueRequest();
 
   const toLogin = () =>
     NextResponse.redirect(new URL(loginHref(`${request.nextUrl.pathname}${request.nextUrl.search}`), request.url));
@@ -46,5 +47,5 @@ export async function gateRequest(request: NextRequest, deps: Partial<RefreshDep
   }
   // in_progress (another instance rotated it) or unavailable: let the page
   // render; it redirects to login itself if the API still says no.
-  return NextResponse.next();
+  return continueRequest();
 }

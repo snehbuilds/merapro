@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import localFont from "next/font/local";
 import Script from "next/script";
 import type { ReactNode } from "react";
@@ -61,7 +62,8 @@ export const viewport: Viewport = {
   themeColor: "#F8F1E5",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     // data-theme is set by the pre-paint script before hydration, so React must
     // not warn that the server-rendered <html> attributes differ.
@@ -73,7 +75,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${cabinetGrotesk.variable} ${satoshi.variable} ${plexCondensed.variable} ${plexMono.variable}`}
     >
       <body>
-        <Script id="theme-prepaint" strategy="afterInteractive">
+        <Script id="theme-prepaint" nonce={nonce} strategy="afterInteractive">
           {THEME_PREPAINT_SCRIPT}
         </Script>
         {children}

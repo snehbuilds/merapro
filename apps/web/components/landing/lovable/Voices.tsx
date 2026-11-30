@@ -411,10 +411,13 @@ export function Voices() {
               </button>
             ))}
 
+          </div>
+
+          <div role="list" aria-label="Coming soon platforms" className="mt-2 grid grid-cols-3 gap-2">
             {COMING_SOON.map((item) => (
               <div
                 key={item.id}
-                aria-disabled="true"
+                role="listitem"
                 className="flex flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border bg-background/60 px-2 py-2.5 text-center opacity-75"
               >
                 <span className="text-muted-foreground">{item.icon}</span>

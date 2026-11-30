@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer } from "@/components/landing/lovable/Closing";
 import { SparlbyHeader } from "@/components/landing/lovable/SparlbyProvablyHero";
-import { apiBaseUrl } from "@/lib/session/constants";
+import { internalApiFetch } from "@/lib/api/internal";
 
 export const metadata: Metadata = {
   title: "Data Deletion Status",
@@ -23,10 +23,7 @@ interface DeletionStatusPayload {
 async function fetchStatus(code: string): Promise<DeletionStatusPayload | null> {
   if (!code || code.length < 6 || code.length > 128) return null;
   try {
-    const res = await fetch(
-      `${apiBaseUrl()}/webhooks/meta/data-deletion/status?code=${encodeURIComponent(code)}`,
-      { cache: "no-store" },
-    );
+    const res = await internalApiFetch("/webhooks/meta/data-deletion/status", { cache: "no-store" }, new URLSearchParams({ code }));
     if (!res.ok) return null;
     return (await res.json()) as DeletionStatusPayload;
   } catch {
