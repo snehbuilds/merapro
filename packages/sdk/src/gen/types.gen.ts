@@ -120,6 +120,10 @@ export type AccountOut = {
      * Token Expires At
      */
     token_expires_at: string | null;
+    /**
+     * Platform Capabilities (M3.1)
+     */
+    capabilities?: PlatformCapabilities | null;
 };
 
 /**

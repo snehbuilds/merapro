@@ -73,28 +73,60 @@ function SettingRow({ title, hint, children, danger }: { title: ReactNode; hint:
 
 /* ---- capabilities ---- */
 
+const CAPABILITIES_CACHE = new Map<string, PlatformCapabilities>();
+
 type CapsState = { kind: "loading" } | { kind: "ok"; caps: PlatformCapabilities } | { kind: "error"; message: string };
 
-function useCapabilities(workspaceId: string, accountId: string): CapsState {
-  const [state, setState] = useState<{ id: string; value: CapsState }>({ id: accountId, value: { kind: "loading" } });
+function useCapabilities(
+  workspaceId: string,
+  accountId: string,
+  platform?: string,
+  embedded?: PlatformCapabilities | null,
+): CapsState {
+  if (embedded && platform) {
+    CAPABILITIES_CACHE.set(platform, embedded);
+  }
+  const cached = (platform ? CAPABILITIES_CACHE.get(platform) : undefined) ?? embedded;
+
+  const [state, setState] = useState<{ id: string; value: CapsState }>(() => ({
+    id: accountId,
+    value: cached ? { kind: "ok", caps: cached } : { kind: "loading" },
+  }));
+
   useEffect(() => {
+    if (embedded || (platform && CAPABILITIES_CACHE.has(platform))) return;
+
     let live = true;
     settle(accountCapabilities({ client: browserApi, path: { workspace_id: workspaceId, account_id: accountId } })).then((r) => {
       if (!live) return;
-      setState({
-        id: accountId,
-        value: r.ok ? { kind: "ok", caps: r.data } : { kind: "error", message: displayMessage(r.error) },
-      });
+      if (r.ok) {
+        if (platform) CAPABILITIES_CACHE.set(platform, r.data);
+        setState({ id: accountId, value: { kind: "ok", caps: r.data } });
+      } else {
+        setState({ id: accountId, value: { kind: "error", message: displayMessage(r.error) } });
+      }
     });
     return () => {
       live = false;
     };
-  }, [workspaceId, accountId]);
+  }, [workspaceId, accountId, platform, embedded]);
+
+  if (cached) return { kind: "ok", caps: cached };
   return state.id === accountId ? state.value : { kind: "loading" };
 }
 
-function Capabilities({ workspaceId, accountId }: { workspaceId: string; accountId: string }) {
-  const caps = useCapabilities(workspaceId, accountId);
+function Capabilities({
+  workspaceId,
+  accountId,
+  platform,
+  embedded,
+}: {
+  workspaceId: string;
+  accountId: string;
+  platform?: string;
+  embedded?: PlatformCapabilities | null;
+}) {
+  const caps = useCapabilities(workspaceId, accountId, platform, embedded);
   const headingId = useId();
   return (
     <section aria-labelledby={headingId} aria-busy={caps.kind === "loading"}>
@@ -533,7 +565,12 @@ export function AccountDetail({ account, workspaceId, tz, canEdit, onReconnect, 
             reconnecting={reconnecting}
           />
           <Divider />
-          <Capabilities workspaceId={workspaceId} accountId={account.id} />
+          <Capabilities
+            workspaceId={workspaceId}
+            accountId={account.id}
+            platform={account.platform}
+            embedded={account.capabilities}
+          />
         </PanelBody>
       </Panel>
 

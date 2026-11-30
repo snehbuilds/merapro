@@ -35,7 +35,12 @@ async function handle(request: NextRequest, ctx: { params: Promise<{ path: strin
     );
 
     const out = new NextResponse(response.body, { status: response.status, headers: response.headers });
-    out.headers.set("cache-control", "no-store");
+    const upstreamCacheControl = response.headers.get("cache-control");
+    if (method === "GET" && upstreamCacheControl && !upstreamCacheControl.includes("no-store")) {
+      out.headers.set("cache-control", upstreamCacheControl);
+    } else {
+      out.headers.set("cache-control", "no-store");
+    }
     applyCookieWrites(out.cookies, cookieWritesFor(session));
     return out;
   } catch (error) {

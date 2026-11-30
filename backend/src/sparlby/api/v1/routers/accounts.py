@@ -6,7 +6,7 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Any, Generic, Literal, TypeVar
 
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, Query, Response, status
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, StringConstraints, field_validator
 
@@ -16,7 +16,7 @@ from sparlby.application.services.group_service import GroupChanges, GroupView
 from sparlby.application.settings_model import LevelSettings, PostingTime
 from sparlby.domain.policies.settings_resolution import Resolved
 from sparlby.domain.value_objects.platform import AccountStatus, Platform, StaggerMode
-from sparlby.infrastructure.platforms.capabilities import PlatformCapabilities
+from sparlby.infrastructure.platforms.capabilities import PlatformCapabilities, capabilities_for
 from sparlby.infrastructure.platforms.oauth_connectors import ClientCredentials
 from sparlby.infrastructure.platforms.workspace_oauth import PROVIDER_PLATFORMS, OAuthProvider
 
@@ -49,6 +49,7 @@ class AccountOut(BaseModel):
     settings: dict[str, Any]
     group_ids: list[uuid.UUID]
     connected_at: datetime | None
+    capabilities: PlatformCapabilities | None = None
 
 
 class AccountPatch(BaseModel):
@@ -197,7 +198,13 @@ class MemberPatch(BaseModel):
 
 
 def _account(v: AccountView) -> AccountOut:
-    return AccountOut.model_validate(v, from_attributes=True)
+    out = AccountOut.model_validate(v, from_attributes=True)
+    if out.capabilities is None:
+        try:
+            out.capabilities = capabilities_for(out.platform)
+        except Exception:
+            pass
+    return out
 
 
 def _group(v: GroupView) -> GroupOut:
@@ -271,10 +278,12 @@ async def list_accounts(
     user: CurrentUser,
     svc: Accounts,
     meta: Meta,
+    response: Response,
     platform: Platform | None = None,
     account_status: Annotated[AccountStatus | None, Query(alias="status")] = None,
     group_id: uuid.UUID | None = None,
 ) -> Page[AccountOut]:
+    response.headers["Cache-Control"] = "private, max-age=30, stale-while-revalidate=120"
     rows = await svc.list_accounts(
         user, workspace_id, meta, platform=platform, status=account_status, group_id=group_id
     )
@@ -457,8 +466,14 @@ async def disconnect_account(
     f"{WS}/social-accounts/{{account_id}}/capabilities", response_model=PlatformCapabilities
 )
 async def account_capabilities(
-    workspace_id: uuid.UUID, account_id: uuid.UUID, user: CurrentUser, svc: Accounts, meta: Meta
+    workspace_id: uuid.UUID,
+    account_id: uuid.UUID,
+    user: CurrentUser,
+    svc: Accounts,
+    meta: Meta,
+    response: Response,
 ) -> PlatformCapabilities:
+    response.headers["Cache-Control"] = "private, max-age=86400, stale-while-revalidate=604800"
     return await svc.capabilities(user, workspace_id, account_id, meta)
 
 
@@ -489,8 +504,9 @@ async def account_settings(
 
 @router.get(f"{WS}/account-groups", response_model=Page[GroupOut])
 async def list_groups(
-    workspace_id: uuid.UUID, user: CurrentUser, svc: Groups, meta: Meta
+    workspace_id: uuid.UUID, user: CurrentUser, svc: Groups, meta: Meta, response: Response
 ) -> Page[GroupOut]:
+    response.headers["Cache-Control"] = "private, max-age=30, stale-while-revalidate=120"
     return Page(data=[_group(g) for g in await svc.list_groups(user, workspace_id, meta)])
 
 
