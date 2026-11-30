@@ -2,6 +2,7 @@
 
 import { timeseries } from "@sparlby/sdk";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { InsightsPanels } from "@/components/analytics/insights-panel";
 import { BarChart } from "@/components/sparlby/bar-chart";
@@ -40,15 +41,32 @@ export interface AnalyticsScreenProps {
   groupsCmp: Json[];
   turnaround: Json;
   top: Json[];
+  posts?: Json[];
 }
 
 const TILES = ["posts", "impressions", "reach", "likes", "comments", "shares", "engagement_rate"] as const;
 const CHART_METRICS = ["engagement", "impressions", "likes", "comments", "shares", "posts"] as const;
+const POST_COLUMNS = ["impressions", "reach", "likes", "comments", "shares", "clicks", "saves"] as const;
+const POST_SORTS = [
+  { value: "published_at", label: "Newest" },
+  { value: "engagement", label: "Engagement" },
+  { value: "impressions", label: "Impressions" },
+  { value: "reach", label: "Reach" },
+  { value: "likes", label: "Likes" },
+  { value: "comments", label: "Comments" },
+  { value: "shares", label: "Shares" },
+] as const;
 
 export function AnalyticsScreen(p: AnalyticsScreenProps) {
   const { workspace, filters } = p;
+  const router = useRouter();
   const [series, setSeries] = useState(p.series);
   const [loading, setLoading] = useState(false);
+  const [posts, setPosts] = useState<Json[]>(p.posts ?? p.top);
+  const [sort, setSort] = useState("published_at");
+  const [sorting, setSorting] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [syncNotice, setSyncNotice] = useState<string | null>(null);
   useWorkspaceEvents(workspace.id, ["metrics.synced", "post.published"], { debounceMs: 2000 });
   const totals = (p.overview.totals ?? {}) as Record<string, number | null>;
   const qs = (patch: Partial<{ days: number; group: string | null; account: string | null }>) => {
@@ -70,6 +88,54 @@ export function AnalyticsScreen(p: AnalyticsScreenProps) {
     );
     setLoading(false);
     if (r.ok) setSeries(r.data as unknown as { metric: string; points: Point[] });
+  }
+
+  async function sortPosts(nextSort: string) {
+    setSort(nextSort);
+    setSorting(true);
+    try {
+      const r = await settle(
+        browserApi.get<{ 200: { data: Json[] } }, unknown, false>({
+          url: "/api/v1/workspaces/{workspace_id}/analytics/posts",
+          path: { workspace_id: workspace.id },
+          query: {
+            from: filters.from,
+            group_id: filters.groupId,
+            account_id: filters.accountId,
+            sort: nextSort,
+            limit: 50,
+          },
+        }),
+      );
+      if (r.ok && r.data.data) setPosts(r.data.data);
+    } finally {
+      setSorting(false);
+    }
+  }
+
+  async function syncNow() {
+    setSyncing(true);
+    setSyncNotice(null);
+    try {
+      const r = await settle(
+        browserApi.post<{ 200: { imported?: number; posts?: number } }, unknown, false>({
+          url: "/api/v1/workspaces/{workspace_id}/analytics/sync",
+          path: { workspace_id: workspace.id },
+          query: { days: filters.days },
+        }),
+      );
+      if (!r.ok) {
+        setSyncNotice("Could not sync historical analytics right now.");
+        return;
+      }
+      const imported = r.data.imported ?? 0;
+      const synced = r.data.posts ?? 0;
+      setSyncNotice(`Imported ${imported} historical post${imported === 1 ? "" : "s"} · synced ${synced} post${synced === 1 ? "" : "s"}.`);
+      await sortPosts(sort);
+      router.refresh();
+    } finally {
+      setSyncing(false);
+    }
   }
 
   const turn = p.turnaround as { count: number; median_minutes: number | null; p90_minutes: number | null; undecided: number; by_group: Json[] };
@@ -113,12 +179,17 @@ export function AnalyticsScreen(p: AnalyticsScreenProps) {
             </select>
           </label>
           <span className="flex-1" />
+          <Button size="sm" variant="default" disabled={syncing} onClick={() => void syncNow()}>
+            {syncing ? "Syncing…" : "Sync & import"}
+          </Button>
           <Button asChild size="sm">
             <a href={exportHref(workspace.id, { from: filters.from, group_id: filters.groupId, account_id: filters.accountId })} download>
               Export CSV
             </a>
           </Button>
         </div>
+
+        {syncNotice ? <Notice tone="info">{syncNotice}</Notice> : null}
 
         <ul className="grid grid-cols-7 gap-2 max-[1100px]:grid-cols-4 max-rail:grid-cols-2" aria-label="Headline figures">
           {TILES.map((k) => (
@@ -259,6 +330,89 @@ export function AnalyticsScreen(p: AnalyticsScreenProps) {
             </ul>
           )}
         </Panel>
+
+        <Panel>
+          <PanelHead
+            title="Post-wise analytics"
+            actions={
+              <label className="flex items-center gap-1.5 text-caption">
+                <span className="text-fg-subtle">Sort</span>
+                <select
+                  aria-label="Sort posts"
+                  className="h-7 rounded-sm border border-border-strong bg-surface px-1.5"
+                  value={sort}
+                  disabled={sorting}
+                  onChange={(e) => void sortPosts(e.target.value)}
+                >
+                  {POST_SORTS.map((s) => (
+                    <option key={s.value} value={s.value}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            }
+          />
+          {posts.length === 0 ? (
+            <PanelBody>
+              <Notice tone="info">
+                No posts in this window yet. Click <strong>Sync &amp; import</strong> above to pull recent posts and metrics from your connected accounts.
+              </Notice>
+            </PanelBody>
+          ) : (
+            <PanelBody className="p-0 overflow-x-auto">
+              <table className="w-full border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-border text-left font-label text-caption uppercase text-fg-subtle">
+                    <th className="py-2 px-3.5">Post</th>
+                    {POST_COLUMNS.map((col) => (
+                      <th key={col} className="py-2 px-2 text-right whitespace-nowrap">
+                        {METRIC_LABEL[col] ?? col}
+                      </th>
+                    ))}
+                    <th className="py-2 px-3.5 text-right">Eng.</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {posts.map((post) => {
+                    const m = (post.metrics ?? {}) as Record<string, number | null>;
+                    const eng = post.engagement as number | null;
+                    return (
+                      <tr key={String(post.published_post_id)} className="hover:bg-active/40">
+                        <td className="py-2.5 px-3.5 max-w-[340px]">
+                          <div className="flex flex-wrap items-center gap-1.5 text-caption text-fg-subtle">
+                            <span className="font-medium text-fg">{String(post.account_nickname)}</span>
+                            <span>· {platformLabel(String(post.platform) as never)}</span>
+                            <span>· <Time value={String(post.published_at)} tz={workspace.timezone} format="date" /></span>
+                            {post.source === "imported" ? <Tag tone="info">Imported</Tag> : null}
+                            {post.permalink ? (
+                              <a className="text-accent hover:underline" href={String(post.permalink)} target="_blank" rel="noreferrer">
+                                View
+                              </a>
+                            ) : null}
+                          </div>
+                          <p className="mt-0.5 line-clamp-2 text-fg-muted">{String(post.excerpt || "Untitled post")}</p>
+                        </td>
+                        {POST_COLUMNS.map((col) => (
+                          <td
+                            key={col}
+                            className={`py-2.5 px-2 text-right font-mono text-caption whitespace-nowrap ${m[col] == null ? "text-fg-subtle" : ""}`}
+                          >
+                            {m[col] == null ? "—" : formatMetric(m[col], col)}
+                          </td>
+                        ))}
+                        <td className="py-2.5 px-3.5 text-right font-mono text-caption whitespace-nowrap">
+                          {eng == null ? "—" : formatMetric(eng)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </PanelBody>
+          )}
+        </Panel>
+
         <InsightsPanels workspaceId={workspace.id} timezone={workspace.timezone} canTune={workspace.role === "owner" || workspace.role === "admin"} />
       </main>
     </>

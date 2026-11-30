@@ -203,14 +203,16 @@ class AnalyticsService(WorkspaceScopedService):
         a = accts.get(p.social_account_id)
         return {
             "published_post_id": str(p.id),
-            "post_set_id": str(p.post_set_id),
+            "post_set_id": str(p.post_set_id) if p.post_set_id else None,
             "social_account_id": str(p.social_account_id),
             "account_nickname": a.nickname if a else "",
             "platform": p.platform,
             "account_group_id": str(p.account_group_id) if p.account_group_id else None,
             "published_at": p.published_at.isoformat(),
+            "metrics_synced_at": p.metrics_synced_at.isoformat() if p.metrics_synced_at else None,
             "permalink": p.permalink,
-            "excerpt": excerpt,
+            "excerpt": excerpt or p.excerpt or "",
+            "source": "sparlby" if p.post_set_id else "imported",
             "metrics": {k: _f(m.get(k)) for k in METRICS},
             "synced": bool(m),
             "engagement": engagement(m),
@@ -732,13 +734,79 @@ class AnalyticsService(WorkspaceScopedService):
             )[:limit]
             out = []
             for p in ranked:
-                ver = await s.get(PostVersion, p.post_version_id)
+                ver = (
+                    await s.get(PostVersion, p.post_version_id)
+                    if p.post_version_id is not None
+                    else None
+                )
+                body_text = ver.body if ver is not None else (p.excerpt or "")
                 out.append(
                     self._post_row(
                         p,
                         latest.get(p.id, {}),
                         accts,
-                        " ".join((ver.body if ver else "").split())[:160],
+                        " ".join(body_text.split())[:160],
+                    )
+                )
+            return out
+
+    async def posts_analytics(
+        self,
+        user: AuthenticatedUser,
+        workspace_id: uuid.UUID,
+        meta: RequestMeta,
+        *,
+        frm: datetime | None,
+        to: datetime | None,
+        group_id: uuid.UUID | None,
+        account_id: uuid.UUID | None,
+        sort: str = "published_at",
+        limit: int = 50,
+    ) -> list[dict[str, Any]]:
+        start, end = self._window(frm, to)
+        async with self._tx(user, workspace_id, meta) as s:
+            principal = await self._principal(s, user, workspace_id)
+            visible = await self._visible(s, principal, workspace_id)
+            posts = await self._posts(
+                s, visible, frm=start, to=end, group_id=group_id, account_id=account_id
+            )
+            latest = await self._latest(s, [p.id for p in posts])
+            accts, _ = await self._names(s)
+
+            def sort_key(p: PublishedPost) -> tuple[bool, float]:
+                m = latest.get(p.id, {})
+                if sort == "engagement":
+                    e = engagement(m)
+                    return (e is not None, float(e or 0.0))
+                if sort in METRICS:
+                    v = _f(m.get(sort))
+                    return (v is not None, float(v or 0.0))
+                return (True, p.published_at.timestamp())
+
+            ordered = sorted(posts, key=sort_key, reverse=True)[:limit]
+            version_ids = [p.post_version_id for p in ordered if p.post_version_id is not None]
+            versions = (
+                {
+                    v.id: v
+                    for v in (
+                        await s.execute(
+                            select(PostVersion).where(PostVersion.id.in_(version_ids))
+                        )
+                    ).scalars()
+                }
+                if version_ids
+                else {}
+            )
+            out = []
+            for p in ordered:
+                ver = versions.get(p.post_version_id) if p.post_version_id else None
+                body_text = ver.body if ver is not None else (p.excerpt or "")
+                out.append(
+                    self._post_row(
+                        p,
+                        latest.get(p.id, {}),
+                        accts,
+                        " ".join(body_text.split())[:160],
                     )
                 )
             return out

@@ -80,6 +80,8 @@ def next_sync(
         delay = timedelta(hours=6)
     elif age < timedelta(days=30):
         delay = timedelta(days=1)
+    elif age < timedelta(days=90):
+        delay = timedelta(days=3)
     else:
         return None
     if backoff_multiplier > 1.0:
@@ -488,6 +490,110 @@ class MetricsSync:
             async with workspace_transaction(self._sm, WorkspaceContext(workspace_id)) as s:
                 await emit(s, workspace_id, "metrics.synced", payload={"posts": counts["posts"]})
         return counts
+
+    async def backfill_workspace(
+        self,
+        workspace_id: uuid.UUID,
+        *,
+        days: int = 90,
+        limit_per_account: int = 25,
+        now: datetime | None = None,
+    ) -> dict[str, int]:
+        """Import historical posts from connected platforms and immediately sync their metrics."""
+        now = now or datetime.now(UTC)
+        since = now - timedelta(days=days)
+        async with workspace_transaction(self._sm, WorkspaceContext(workspace_id)) as s:
+            accounts = list(
+                (
+                    await s.execute(
+                        select(SocialAccount).where(
+                            SocialAccount.status == "active",
+                            SocialAccount.credentials_ct.is_not(None),
+                        )
+                    )
+                ).scalars()
+            )
+            existing_rows = (
+                await s.execute(
+                    select(PublishedPost.social_account_id, PublishedPost.platform_post_id).where(
+                        PublishedPost.deleted_at.is_(None)
+                    )
+                )
+            ).all()
+        existing_keys = {(row[0], row[1]) for row in existing_rows}
+
+        to_insert: list[dict[str, Any]] = []
+        for account in accounts:
+            adapter = self._adapters.get(account.platform)
+            list_fn = getattr(adapter, "list_recent_posts", None) if adapter else None
+            if list_fn is None:
+                continue
+            creds = self._creds(account)
+            tok = str(creds.get("access_token") or "")
+            plat = (
+                "meta"
+                if account.platform in ("facebook", "instagram", "threads")
+                else account.platform
+            )
+            ukey = token_usage_key(plat, tok) if tok else f"{account.platform}:{account.id}"
+            if rate_limit_tracker.cooldown_seconds(ukey) > 0:
+                continue
+            try:
+                posts = await list_fn(
+                    creds,
+                    account.platform_account_id,
+                    since=since,
+                    limit=limit_per_account,
+                )
+            except AuthExpired as exc:
+                await self._mark_needs_reauth(workspace_id, account.id, exc)
+                continue
+            except (RateLimited, PublishError):
+                continue
+            for item in posts:
+                pid = str(item.get("platform_post_id") or "")
+                if not pid or (account.id, pid) in existing_keys:
+                    continue
+                existing_keys.add((account.id, pid))
+                to_insert.append(
+                    {
+                        "id": uuid7(),
+                        "workspace_id": workspace_id,
+                        "social_account_id": account.id,
+                        "platform": account.platform,
+                        "platform_post_id": pid,
+                        "permalink": item.get("permalink"),
+                        "excerpt": item.get("excerpt"),
+                        "published_at": item["published_at"],
+                        "next_metrics_at": now,
+                    }
+                )
+
+        imported = 0
+        async with workspace_transaction(self._sm, WorkspaceContext(workspace_id)) as s:
+            for row in to_insert:
+                s.add(PublishedPost(**row))
+                imported += 1
+            # Also queue any existing posts in the window that were never synced or stopped at 30d.
+            stale = list(
+                (
+                    await s.execute(
+                        select(PublishedPost).where(
+                            PublishedPost.deleted_at.is_(None),
+                            PublishedPost.published_at >= since,
+                            (
+                                PublishedPost.metrics_synced_at.is_(None)
+                                | PublishedPost.next_metrics_at.is_(None)
+                            ),
+                        )
+                    )
+                ).scalars()
+            )
+            for pp in stale:
+                pp.next_metrics_at = now
+
+        sync_counts = await self.sync_workspace(workspace_id, now)
+        return {"imported": imported, **{k: int(v) for k, v in sync_counts.items()}}
 
     async def _reschedule(self, workspace_id: uuid.UUID, post_id: uuid.UUID, at: datetime) -> None:
         async with workspace_transaction(self._sm, WorkspaceContext(workspace_id)) as s:

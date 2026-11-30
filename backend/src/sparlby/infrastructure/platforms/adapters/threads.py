@@ -175,3 +175,43 @@ class ThreadsAdapter:
         data = body.get("data") or []
         value = (data[0].get("total_value") or {}).get("value") if data else None
         return [MetricReading("followers", _num(value), "threads_insights.followers_count")]
+
+    async def list_recent_posts(
+        self,
+        credentials: dict[str, Any],
+        platform_account_id: str,
+        *,
+        since: datetime | None = None,
+        limit: int = 25,
+    ) -> list[dict[str, Any]]:
+        token = str(credentials.get("access_token", ""))
+        body = await self._http.json(
+            "GET",
+            f"{API}/{platform_account_id}/threads",
+            params={
+                "fields": "id,text,timestamp,permalink",
+                "limit": min(limit, 100),
+                "access_token": token,
+            },
+        )
+        out: list[dict[str, Any]] = []
+        for item in body.get("data") or []:
+            pid = str(item.get("id") or "")
+            ts_raw = item.get("timestamp")
+            if not pid or not ts_raw:
+                continue
+            try:
+                published_at = datetime.fromisoformat(str(ts_raw).replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            if since is not None and published_at < since:
+                continue
+            out.append(
+                {
+                    "platform_post_id": pid,
+                    "published_at": published_at,
+                    "permalink": item.get("permalink"),
+                    "excerpt": " ".join(str(item.get("text") or "").split())[:280] or None,
+                }
+            )
+        return out

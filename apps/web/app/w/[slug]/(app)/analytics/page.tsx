@@ -32,13 +32,22 @@ export default async function AnalyticsPage({
   const client = await serverClient();
   const path = { workspace_id: workspace.id };
   const scope = { from, group_id: groupId, account_id: accountId };
-  const [ov, ts, acc, grp, turn, top, groups, accounts] = await Promise.all([
+  const [ov, ts, acc, grp, turn, top, postsRes, groups, accounts] = await Promise.all([
     unwrap(overview({ client, path, query: scope }), here),
     unwrap(timeseries({ client, path, query: { ...scope, metric: "engagement" } }), here),
     unwrap(accountComparison({ client, path, query: { from, group_id: groupId } }), here),
     unwrap(groupComparison({ client, path, query: { from } }), here),
     unwrap(approvalTurnaround({ client, path, query: { from, group_id: groupId } }), here),
     unwrap(topPosts({ client, path, query: { ...scope, limit: 8 } }), here),
+    optional(
+      client
+        .get<{ 200: { data: Record<string, unknown>[] } }, unknown, false>({
+          url: "/api/v1/workspaces/{workspace_id}/analytics/posts",
+          path,
+          query: { ...scope, limit: 50 },
+        })
+        .then((r) => (r.response?.ok && r.data ? r.data.data : [])),
+    ),
     optional(getGroups(workspace.id, here)),
     optional(getAccounts(workspace.id, here)),
   ]);
@@ -54,6 +63,7 @@ export default async function AnalyticsPage({
       groupsCmp={(grp as { data: Record<string, unknown>[] }).data}
       turnaround={turn as Record<string, unknown>}
       top={(top as { data: Record<string, unknown>[] }).data}
+      posts={postsRes ?? []}
     />
   );
 }

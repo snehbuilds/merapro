@@ -72,17 +72,18 @@ class ScheduledPost(UUIDPrimaryKey, TenantScoped, Base):
 class PublishedPost(UUIDPrimaryKey, TenantScoped, Base):
     __tablename__ = "published_post"
 
-    post_set_id: Mapped[uuid.UUID] = _fk("post_set.id")
-    scheduled_post_id: Mapped[uuid.UUID] = _fk("scheduled_post.id")
-    post_variant_id: Mapped[uuid.UUID] = _fk("post_variant.id")
-    post_version_id: Mapped[uuid.UUID] = _fk("post_version.id", "RESTRICT")
+    post_set_id: Mapped[uuid.UUID | None] = _fk("post_set.id", nullable=True)
+    scheduled_post_id: Mapped[uuid.UUID | None] = _fk("scheduled_post.id", nullable=True)
+    post_variant_id: Mapped[uuid.UUID | None] = _fk("post_variant.id", nullable=True)
+    post_version_id: Mapped[uuid.UUID | None] = _fk("post_version.id", "RESTRICT", nullable=True)
     social_account_id: Mapped[uuid.UUID] = _fk("social_account.id")
     account_group_id: Mapped[uuid.UUID | None] = _fk("account_group.id", "SET NULL", True)
     platform: Mapped[str] = mapped_column(Text, nullable=False)
     platform_post_id: Mapped[str] = mapped_column(Text, nullable=False)
     permalink: Mapped[str | None] = mapped_column(Text)
+    excerpt: Mapped[str | None] = mapped_column(Text)
     extra_ids: Mapped[dict[str, Any]] = _jsonb()
-    content_hash: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    content_hash: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
     via_autopilot: Mapped[bool] = mapped_column(
         Boolean, nullable=False, server_default=text("false")
     )

@@ -394,6 +394,45 @@ class FacebookPageAdapter:
         value = body.get("followers_count", body.get("fan_count"))
         return [MetricReading("followers", _num(value), "followers_count")]
 
+    async def list_recent_posts(
+        self,
+        credentials: dict[str, Any],
+        platform_account_id: str,
+        *,
+        since: datetime | None = None,
+        limit: int = 25,
+    ) -> list[dict[str, Any]]:
+        token = str(credentials.get("access_token", ""))
+        params: dict[str, Any] = {
+            "fields": "id,message,created_time,permalink_url",
+            "limit": min(limit, 100),
+            "access_token": token,
+        }
+        if since is not None:
+            params["since"] = int(since.timestamp())
+        body = await self._http.json("GET", f"{GRAPH}/{platform_account_id}/feed", params=params)
+        out: list[dict[str, Any]] = []
+        for item in body.get("data") or []:
+            pid = str(item.get("id") or "")
+            ts_raw = item.get("created_time")
+            if not pid or not ts_raw:
+                continue
+            try:
+                published_at = datetime.fromisoformat(str(ts_raw).replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            if since is not None and published_at < since:
+                continue
+            out.append(
+                {
+                    "platform_post_id": pid,
+                    "published_at": published_at,
+                    "permalink": item.get("permalink_url"),
+                    "excerpt": " ".join(str(item.get("message") or "").split())[:280] or None,
+                }
+            )
+        return out
+
 
 _IG_INSIGHT_METRICS = {
     "views": "impressions",
@@ -556,3 +595,43 @@ class InstagramAdapter:
             params={"fields": "followers_count", "access_token": token},
         )
         return [MetricReading("followers", _num(body.get("followers_count")), "followers_count")]
+
+    async def list_recent_posts(
+        self,
+        credentials: dict[str, Any],
+        platform_account_id: str,
+        *,
+        since: datetime | None = None,
+        limit: int = 25,
+    ) -> list[dict[str, Any]]:
+        token = str(credentials.get("access_token", ""))
+        body = await self._http.json(
+            "GET",
+            f"{GRAPH}/{platform_account_id}/media",
+            params={
+                "fields": "id,caption,timestamp,permalink",
+                "limit": min(limit, 100),
+                "access_token": token,
+            },
+        )
+        out: list[dict[str, Any]] = []
+        for item in body.get("data") or []:
+            pid = str(item.get("id") or "")
+            ts_raw = item.get("timestamp")
+            if not pid or not ts_raw:
+                continue
+            try:
+                published_at = datetime.fromisoformat(str(ts_raw).replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            if since is not None and published_at < since:
+                continue
+            out.append(
+                {
+                    "platform_post_id": pid,
+                    "published_at": published_at,
+                    "permalink": item.get("permalink"),
+                    "excerpt": " ".join(str(item.get("caption") or "").split())[:280] or None,
+                }
+            )
+        return out

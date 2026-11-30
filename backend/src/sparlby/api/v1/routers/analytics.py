@@ -205,6 +205,60 @@ async def group_comparison(
     return {"data": await svc.group_comparison(user, workspace_id, meta, frm=frm, to=to)}
 
 
+@router.get(f"{WS}/analytics/posts")
+async def posts_analytics(
+    workspace_id: uuid.UUID,
+    user: CurrentUser,
+    svc: Analytics,
+    meta: Meta,
+    frm: From = None,
+    to: datetime | None = None,
+    group_id: uuid.UUID | None = None,
+    account_id: uuid.UUID | None = None,
+    sort: str = "published_at",
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+) -> dict[str, Any]:
+    """Post-wise analytics for every published or imported post in the window."""
+    return {
+        "data": await svc.posts_analytics(
+            user,
+            workspace_id,
+            meta,
+            frm=frm,
+            to=to,
+            group_id=group_id,
+            account_id=account_id,
+            sort=sort,
+            limit=limit,
+        )
+    }
+
+
+@router.post(f"{WS}/analytics/sync")
+async def sync_analytics(
+    workspace_id: uuid.UUID,
+    request: Request,
+    user: CurrentUser,
+    meta: Meta,
+    days: Annotated[int, Query(ge=1, le=90)] = 90,
+) -> dict[str, Any]:
+    """Backfill recent historical posts from connected platforms and sync their metrics."""
+    from sparlby.application.analytics.sync import MetricsSync
+    from sparlby.infrastructure.platforms.adapters.registry import build_adapters
+
+    sm = request.app.state.sessionmaker
+    async with workspace_transaction(sm, WorkspaceContext(workspace_id)) as s:
+        principal = await load_user_principal(s, user, workspace_id)
+        rbac.require(principal, Permission.READ, workspace_id)
+
+    syncer = MetricsSync(
+        sm,
+        build_adapters(request.app.state.settings),
+        request.app.state.key_provider,
+    )
+    return await syncer.backfill_workspace(workspace_id, days=days)
+
+
 @router.get(f"{WS}/analytics/top-posts")
 async def top_posts(
     workspace_id: uuid.UUID,
