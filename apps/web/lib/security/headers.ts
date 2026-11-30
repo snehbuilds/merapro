@@ -18,7 +18,8 @@ export function contentSecurityPolicy(nonce: string): string {
     // The application deliberately uses React style attributes in its UI.
     // Keep this until those can be moved to stylesheets; scripts remain nonce-gated.
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    // Allow https: images for external social media avatars (Facebook, Instagram, LinkedIn, etc.)
+    "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
     "connect-src 'self'",
     "form-action 'self'",

@@ -188,6 +188,7 @@ describe("page gate (proxy.ts)", () => {
       expect(res.status).toBe(200);
       expect(res.headers.get("location")).toBeNull();
       expect(res.headers.get("content-security-policy")).toContain("script-src 'self' 'nonce-");
+      expect(res.headers.get("content-security-policy")).toContain("img-src 'self' data: blob: https:");
     }
   });
 
