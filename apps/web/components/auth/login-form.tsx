@@ -36,17 +36,6 @@ function GoogleIcon() {
   );
 }
 
-function MicrosoftIcon() {
-  return (
-    <svg className="size-4 shrink-0" viewBox="0 0 21 21" aria-hidden="true">
-      <path fill="#f25022" d="M1 1h9v9H1z" />
-      <path fill="#00a4ef" d="M1 11h9v9H1z" />
-      <path fill="#7fba00" d="M11 1h9v9h-9z" />
-      <path fill="#ffb900" d="M11 11h9v9h-9z" />
-    </svg>
-  );
-}
-
 /** `next` is already validated server-side (safeNextPath). */
 export function LoginForm({
   next,
@@ -206,16 +195,6 @@ export function LoginForm({
             <a href={`/api/session/oauth/google/start${oauthQuery}`}>
               <GoogleIcon />
               Continue with Google
-            </a>
-          </Button>
-          <Button
-            asChild
-            variant="outline"
-            className="h-11 w-full justify-center gap-2.5 rounded-xl border-[#d3c4ae] bg-[#fffcf7] font-medium text-[#292323] hover:bg-[#f4ece0]"
-          >
-            <a href={`/api/session/oauth/microsoft/start${oauthQuery}`}>
-              <MicrosoftIcon />
-              Continue with Microsoft
             </a>
           </Button>
         </div>
