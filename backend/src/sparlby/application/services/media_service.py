@@ -307,11 +307,20 @@ class MediaService(WorkspaceScopedService):
             await self._writable(s, workspace_id)
         media_type, ext = kind_ext
         checksum = hashlib.sha256(data).digest()
+        existing_key: str | None = None
+        existing_ct: str | None = None
+        existing_view: MediaView | None = None
         async with self._tx(user, workspace_id, meta) as s:
             existing = await _master_by_checksum(s, checksum)
             if existing is not None:
-                return _view(existing)
-            await self._within_quota(s, len(data))
+                existing_key = existing.object_key
+                existing_ct = existing.content_type
+                existing_view = _view(existing)
+            else:
+                await self._within_quota(s, len(data))
+        if existing_view is not None and existing_key is not None and existing_ct is not None:
+            await self._ensure_stored(existing_key, data, existing_ct)
+            return existing_view
         asset_id = uuid7()
         key = f"ws/{workspace_id}/{asset_id}.{ext}"
         await self._store.put(key, data, content_type)
@@ -470,6 +479,13 @@ class MediaService(WorkspaceScopedService):
             content_item_id=None,
         )
 
+    async def _ensure_stored(self, key: str, data: bytes, content_type: str) -> None:
+        """Re-write the master bytes if an earlier deploy lost its local file."""
+        try:
+            await self._store.get(key)
+        except ObjectNotFound:
+            await self._store.put(key, data, content_type)
+
     async def _ingest(
         self,
         user: AuthenticatedUser,
@@ -484,11 +500,20 @@ class MediaService(WorkspaceScopedService):
         content_item_id: uuid.UUID | None,
     ) -> MediaView:
         checksum = hashlib.sha256(data).digest()
+        existing_key: str | None = None
+        existing_ct: str | None = None
+        existing_view: MediaView | None = None
         async with self._tx(user, workspace_id, meta) as s:
             existing = await _master_by_checksum(s, checksum)
             if existing is not None:
-                return _view(existing, await _renditions(s, existing.id))
-            await self._within_quota(s, len(data))
+                existing_key = existing.object_key
+                existing_ct = existing.content_type
+                existing_view = _view(existing, await _renditions(s, existing.id))
+            else:
+                await self._within_quota(s, len(data))
+        if existing_view is not None and existing_key is not None and existing_ct is not None:
+            await self._ensure_stored(existing_key, data, existing_ct)
+            return existing_view
         asset_id = uuid7()
         key = f"ws/{workspace_id}/{asset_id}.{images.EXTENSIONS[info.content_type]}"
         await self._store.put(key, data, info.content_type)

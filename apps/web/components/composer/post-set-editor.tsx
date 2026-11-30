@@ -193,17 +193,25 @@ export function PostSetEditor({ workspace, postSet, accounts, voices, canEdit: c
         setFlash({ tone: "info", text: on ? `${v.nickname} is back in this post.` : `${v.nickname} is off for this post. Its history is kept.` });
       }),
     onVoice: (voiceId: string | null) => act(settle(updateVariant({ client: browserApi, path: path(v), body: { brand_voice_id: voiceId } })), setSet),
-    onMedia: (choices: MediaChoice[]) =>
-      act(
+    onMedia: async (choices: MediaChoice[]): Promise<ActionResult> => {
+      if (!v.current_version?.id) {
+        return {
+          ok: false,
+          code: "not_drafted",
+          message: "Draft this account's text before adding media.",
+        };
+      }
+      return act(
         settle(
           setVariantMedia({
             client: browserApi,
             path: path(v),
-            body: { media: choices, based_on_version_id: v.current_version?.id ?? "" },
+            body: { media: choices, based_on_version_id: v.current_version.id },
           }),
         ),
         setSet,
-      ),
+      );
+    },
   });
 
   async function retryDrafting() {
