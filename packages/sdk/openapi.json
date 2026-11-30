@@ -1691,6 +1691,74 @@
         "title": "ChannelStatus",
         "type": "object"
       },
+      "ChooseManyIn": {
+        "properties": {
+          "connect_code": {
+            "maxLength": 128,
+            "minLength": 10,
+            "title": "Connect Code",
+            "type": "string"
+          },
+          "platform_account_ids": {
+            "description": "One or more Page IDs from GET /social-accounts/connect/choices to connect in one go.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 25,
+            "minItems": 1,
+            "title": "Platform Account Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "connect_code",
+          "platform_account_ids"
+        ],
+        "title": "ChooseManyIn",
+        "type": "object"
+      },
+      "ChooseManyItemOut": {
+        "properties": {
+          "account_id": {
+            "format": "uuid",
+            "title": "Account Id",
+            "type": "string"
+          },
+          "outcome": {
+            "description": "connected or reconnected",
+            "title": "Outcome",
+            "type": "string"
+          },
+          "workspace_id": {
+            "format": "uuid",
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "account_id",
+          "workspace_id"
+        ],
+        "title": "ChooseManyItemOut",
+        "type": "object"
+      },
+      "ChooseManyOut": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ChooseManyItemOut"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ChooseManyOut",
+        "type": "object"
+      },
       "ClientInfoOut": {
         "properties": {
           "client_id": {
@@ -5522,6 +5590,94 @@
           "role"
         ],
         "title": "MembershipOut",
+        "type": "object"
+      },
+      "MetaDeauthorizeOut": {
+        "properties": {
+          "confirmation_code": {
+            "title": "Confirmation Code",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "confirmation_code"
+        ],
+        "title": "MetaDeauthorizeOut",
+        "type": "object"
+      },
+      "MetaDeletionOut": {
+        "properties": {
+          "confirmation_code": {
+            "title": "Confirmation Code",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "confirmation_code"
+        ],
+        "title": "MetaDeletionOut",
+        "type": "object"
+      },
+      "MetaDeletionStatusOut": {
+        "properties": {
+          "accounts_affected": {
+            "title": "Accounts Affected",
+            "type": "integer"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "confirmation_code": {
+            "title": "Confirmation Code",
+            "type": "string"
+          },
+          "jobs_cancelled": {
+            "title": "Jobs Cancelled",
+            "type": "integer"
+          },
+          "request_type": {
+            "title": "Request Type",
+            "type": "string"
+          },
+          "requested_at": {
+            "format": "date-time",
+            "title": "Requested At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirmation_code",
+          "request_type",
+          "status",
+          "accounts_affected",
+          "jobs_cancelled",
+          "requested_at",
+          "completed_at"
+        ],
+        "title": "MetaDeletionStatusOut",
         "type": "object"
       },
       "MfaSetupIn": {
@@ -12207,7 +12363,7 @@
         "title": "WorkspaceType",
         "type": "string"
       },
-      "mera__api__v1__routers__approvals__EditIn": {
+      "sparlby__api__v1__routers__approvals__EditIn": {
         "properties": {
           "instruction": {
             "description": "What to change",
@@ -12240,7 +12396,7 @@
         "title": "EditIn",
         "type": "object"
       },
-      "mera__api__v1__routers__auth__ProofIn": {
+      "sparlby__api__v1__routers__auth__ProofIn": {
         "properties": {
           "proof": {
             "description": "Your current authenticator or recovery code; your password if MFA is off",
@@ -12256,7 +12412,7 @@
         "title": "ProofIn",
         "type": "object"
       },
-      "mera__api__v1__routers__inbox__EditIn": {
+      "sparlby__api__v1__routers__inbox__EditIn": {
         "properties": {
           "body": {
             "maxLength": 3000,
@@ -12271,7 +12427,7 @@
         "title": "EditIn",
         "type": "object"
       },
-      "mera__api__v1__routers__media_generation__GenerateIn": {
+      "sparlby__api__v1__routers__media_generation__GenerateIn": {
         "properties": {
           "aspect": {
             "default": "square",
@@ -12368,7 +12524,7 @@
         "title": "GenerateIn",
         "type": "object"
       },
-      "mera__api__v1__routers__posts__GenerateIn": {
+      "sparlby__api__v1__routers__posts__GenerateIn": {
         "properties": {
           "variant_ids": {
             "anyOf": [
@@ -12390,7 +12546,7 @@
         "title": "GenerateIn",
         "type": "object"
       },
-      "mera__api__v1__routers__privacy__ProofIn": {
+      "sparlby__api__v1__routers__privacy__ProofIn": {
         "properties": {
           "proof": {
             "description": "Your authenticator code if two-step sign-in is on, else your password; an account that signs in only with a provider gives a step-up proof",
@@ -12416,7 +12572,7 @@
     }
   },
   "info": {
-    "title": "Mera API",
+    "title": "Sparlby API",
     "version": "1.0.0"
   },
   "openapi": "3.1.0",
@@ -12574,7 +12730,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mera__api__v1__routers__privacy__ProofIn"
+                "$ref": "#/components/schemas/sparlby__api__v1__routers__privacy__ProofIn"
               }
             }
           },
@@ -12733,7 +12889,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mera__api__v1__routers__auth__ProofIn"
+                "$ref": "#/components/schemas/sparlby__api__v1__routers__auth__ProofIn"
               }
             }
           },
@@ -12773,7 +12929,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mera__api__v1__routers__auth__ProofIn"
+                "$ref": "#/components/schemas/sparlby__api__v1__routers__auth__ProofIn"
               }
             }
           },
@@ -13159,7 +13315,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mera__api__v1__routers__auth__ProofIn"
+                "$ref": "#/components/schemas/sparlby__api__v1__routers__auth__ProofIn"
               }
             }
           },
@@ -13634,6 +13790,53 @@
           }
         ],
         "summary": "Connect Choices",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/api/v1/social-accounts/connect/choose-many": {
+      "post": {
+        "description": "Connect *all* selected Pages from a multi-page Meta sign-in in one request.\n\nThe ``connect_code`` must still be unused; calling this endpoint redeems it and\nconnects every ``platform_account_id`` in the list in a single transaction.\nUse ``GET /social-accounts/connect/choices`` first to discover what Pages are\navailable under the pending sign-in.",
+        "operationId": "connect_choose_many_api_v1_social_accounts_connect_choose_many_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChooseManyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChooseManyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error envelope"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Connect Choose Many",
         "tags": [
           "accounts"
         ]
@@ -17476,7 +17679,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mera__api__v1__routers__approvals__EditIn"
+                "$ref": "#/components/schemas/sparlby__api__v1__routers__approvals__EditIn"
               }
             }
           },
@@ -20899,7 +21102,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mera__api__v1__routers__inbox__EditIn"
+                "$ref": "#/components/schemas/sparlby__api__v1__routers__inbox__EditIn"
               }
             }
           },
@@ -22752,7 +22955,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mera__api__v1__routers__media_generation__GenerateIn"
+                "$ref": "#/components/schemas/sparlby__api__v1__routers__media_generation__GenerateIn"
               }
             }
           },
@@ -24740,7 +24943,7 @@
               "schema": {
                 "anyOf": [
                   {
-                    "$ref": "#/components/schemas/mera__api__v1__routers__posts__GenerateIn"
+                    "$ref": "#/components/schemas/sparlby__api__v1__routers__posts__GenerateIn"
                   },
                   {
                     "type": "null"
@@ -29295,6 +29498,115 @@
         "summary": "Readyz",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/webhooks/meta/data-deletion": {
+      "post": {
+        "description": "Meta Data Deletion Callback: validates signed_request, deletes Meta data.",
+        "operationId": "meta_data_deletion_webhooks_meta_data_deletion_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaDeletionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error envelope"
+          }
+        },
+        "summary": "Meta Data Deletion",
+        "tags": [
+          "webhooks"
+        ]
+      }
+    },
+    "/webhooks/meta/data-deletion/status": {
+      "get": {
+        "description": "Public deletion status lookup by confirmation_code (exposes no personal information).",
+        "operationId": "meta_data_deletion_status_webhooks_meta_data_deletion_status_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 6,
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaDeletionStatusOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error envelope"
+          }
+        },
+        "summary": "Meta Data Deletion Status",
+        "tags": [
+          "webhooks"
+        ]
+      }
+    },
+    "/webhooks/meta/deauthorize": {
+      "post": {
+        "description": "Meta Deauthorize Callback: revokes credentials and disconnects Meta accounts.",
+        "operationId": "meta_deauthorize_webhooks_meta_deauthorize_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaDeauthorizeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error envelope"
+          }
+        },
+        "summary": "Meta Deauthorize",
+        "tags": [
+          "webhooks"
         ]
       }
     }

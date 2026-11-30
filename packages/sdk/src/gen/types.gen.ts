@@ -939,6 +939,52 @@ export type ChannelStatus = {
 };
 
 /**
+ * ChooseManyIn
+ */
+export type ChooseManyIn = {
+    /**
+     * Connect Code
+     */
+    connect_code: string;
+    /**
+     * Platform Account Ids
+     *
+     * One or more Page IDs from GET /social-accounts/connect/choices to connect in one go.
+     */
+    platform_account_ids: Array<string>;
+};
+
+/**
+ * ChooseManyItemOut
+ */
+export type ChooseManyItemOut = {
+    /**
+     * Account Id
+     */
+    account_id: string;
+    /**
+     * Outcome
+     *
+     * connected or reconnected
+     */
+    outcome: string;
+    /**
+     * Workspace Id
+     */
+    workspace_id: string;
+};
+
+/**
+ * ChooseManyOut
+ */
+export type ChooseManyOut = {
+    /**
+     * Data
+     */
+    data: Array<ChooseManyItemOut>;
+};
+
+/**
  * ClientInfoOut
  */
 export type ClientInfoOut = {
@@ -3049,6 +3095,68 @@ export type MembershipOut = {
      * Workspace Id
      */
     workspace_id: string;
+};
+
+/**
+ * MetaDeauthorizeOut
+ */
+export type MetaDeauthorizeOut = {
+    /**
+     * Confirmation Code
+     */
+    confirmation_code: string;
+    /**
+     * Status
+     */
+    status: string;
+};
+
+/**
+ * MetaDeletionOut
+ */
+export type MetaDeletionOut = {
+    /**
+     * Confirmation Code
+     */
+    confirmation_code: string;
+    /**
+     * Url
+     */
+    url: string;
+};
+
+/**
+ * MetaDeletionStatusOut
+ */
+export type MetaDeletionStatusOut = {
+    /**
+     * Accounts Affected
+     */
+    accounts_affected: number;
+    /**
+     * Completed At
+     */
+    completed_at: string | null;
+    /**
+     * Confirmation Code
+     */
+    confirmation_code: string;
+    /**
+     * Jobs Cancelled
+     */
+    jobs_cancelled: number;
+    /**
+     * Request Type
+     */
+    request_type: string;
+    /**
+     * Requested At
+     */
+    requested_at: string;
+    /**
+     * Status
+     */
+    status: string;
 };
 
 /**
@@ -6752,7 +6860,7 @@ export type WorkspaceType = 'personal' | 'team' | 'agency';
 /**
  * EditIn
  */
-export type MeraApiV1RoutersApprovalsEditIn = {
+export type SparlbyApiV1RoutersApprovalsEditIn = {
     /**
      * Instruction
      *
@@ -6770,7 +6878,7 @@ export type MeraApiV1RoutersApprovalsEditIn = {
 /**
  * ProofIn
  */
-export type MeraApiV1RoutersAuthProofIn = {
+export type SparlbyApiV1RoutersAuthProofIn = {
     /**
      * Proof
      *
@@ -6782,7 +6890,7 @@ export type MeraApiV1RoutersAuthProofIn = {
 /**
  * EditIn
  */
-export type MeraApiV1RoutersInboxEditIn = {
+export type SparlbyApiV1RoutersInboxEditIn = {
     /**
      * Body
      */
@@ -6792,7 +6900,7 @@ export type MeraApiV1RoutersInboxEditIn = {
 /**
  * GenerateIn
  */
-export type MeraApiV1RoutersMediaGenerationGenerateIn = {
+export type SparlbyApiV1RoutersMediaGenerationGenerateIn = {
     /**
      * Aspect
      */
@@ -6838,7 +6946,7 @@ export type MeraApiV1RoutersMediaGenerationGenerateIn = {
 /**
  * GenerateIn
  */
-export type MeraApiV1RoutersPostsGenerateIn = {
+export type SparlbyApiV1RoutersPostsGenerateIn = {
     /**
      * Variant Ids
      *
@@ -6850,7 +6958,7 @@ export type MeraApiV1RoutersPostsGenerateIn = {
 /**
  * ProofIn
  */
-export type MeraApiV1RoutersPrivacyProofIn = {
+export type SparlbyApiV1RoutersPrivacyProofIn = {
     /**
      * Proof
      *
@@ -6974,7 +7082,7 @@ export type LogoutResponses = {
 export type LogoutResponse = LogoutResponses[keyof LogoutResponses];
 
 export type DeleteMeData = {
-    body: MeraApiV1RoutersPrivacyProofIn;
+    body: SparlbyApiV1RoutersPrivacyProofIn;
     path?: never;
     query?: never;
     url: '/api/v1/auth/me';
@@ -7078,7 +7186,7 @@ export type MfaConfirmResponses = {
 export type MfaConfirmResponse = MfaConfirmResponses[keyof MfaConfirmResponses];
 
 export type MfaDisableData = {
-    body: MeraApiV1RoutersAuthProofIn;
+    body: SparlbyApiV1RoutersAuthProofIn;
     path?: never;
     query?: never;
     url: '/api/v1/auth/mfa/disable';
@@ -7103,7 +7211,7 @@ export type MfaDisableResponses = {
 export type MfaDisableResponse = MfaDisableResponses[keyof MfaDisableResponses];
 
 export type MfaRecoveryCodesData = {
-    body: MeraApiV1RoutersAuthProofIn;
+    body: SparlbyApiV1RoutersAuthProofIn;
     path?: never;
     query?: never;
     url: '/api/v1/auth/mfa/recovery-codes';
@@ -7314,7 +7422,7 @@ export type SetPinResponses = {
 export type SetPinResponse = SetPinResponses[keyof SetPinResponses];
 
 export type ClearPinData = {
-    body: MeraApiV1RoutersAuthProofIn;
+    body: SparlbyApiV1RoutersAuthProofIn;
     path?: never;
     query?: never;
     url: '/api/v1/auth/pin/clear';
@@ -7603,6 +7711,31 @@ export type ConnectChoicesResponses = {
 };
 
 export type ConnectChoicesResponse = ConnectChoicesResponses[keyof ConnectChoicesResponses];
+
+export type ConnectChooseManyData = {
+    body: ChooseManyIn;
+    path?: never;
+    query?: never;
+    url: '/api/v1/social-accounts/connect/choose-many';
+};
+
+export type ConnectChooseManyErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ConnectChooseManyError = ConnectChooseManyErrors[keyof ConnectChooseManyErrors];
+
+export type ConnectChooseManyResponses = {
+    /**
+     * Successful Response
+     */
+    200: ChooseManyOut;
+};
+
+export type ConnectChooseManyResponse = ConnectChooseManyResponses[keyof ConnectChooseManyResponses];
 
 export type CompleteConnectData = {
     body: CompleteIn;
@@ -9644,7 +9777,7 @@ export type DecideResponses = {
 export type DecideResponse = DecideResponses[keyof DecideResponses];
 
 export type RequestEditData = {
-    body: MeraApiV1RoutersApprovalsEditIn;
+    body: SparlbyApiV1RoutersApprovalsEditIn;
     path: {
         /**
          * Workspace Id
@@ -11398,7 +11531,7 @@ export type DraftReplyResponses = {
 export type DraftReplyResponse = DraftReplyResponses[keyof DraftReplyResponses];
 
 export type EditReplyData = {
-    body: MeraApiV1RoutersInboxEditIn;
+    body: SparlbyApiV1RoutersInboxEditIn;
     path: {
         /**
          * Workspace Id
@@ -12463,7 +12596,7 @@ export type MediaFromContentItemResponses = {
 export type MediaFromContentItemResponse = MediaFromContentItemResponses[keyof MediaFromContentItemResponses];
 
 export type GenerateMediaData = {
-    body: MeraApiV1RoutersMediaGenerationGenerateIn;
+    body: SparlbyApiV1RoutersMediaGenerationGenerateIn;
     path: {
         /**
          * Workspace Id
@@ -13556,7 +13689,7 @@ export type GeneratePostSetData = {
     /**
      * Body
      */
-    body?: MeraApiV1RoutersPostsGenerateIn | null;
+    body?: SparlbyApiV1RoutersPostsGenerateIn | null;
     path: {
         /**
          * Workspace Id
@@ -15998,3 +16131,83 @@ export type ReadyzResponses = {
 };
 
 export type ReadyzResponse = ReadyzResponses[keyof ReadyzResponses];
+
+export type MetaDataDeletionData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/webhooks/meta/data-deletion';
+};
+
+export type MetaDataDeletionErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type MetaDataDeletionError = MetaDataDeletionErrors[keyof MetaDataDeletionErrors];
+
+export type MetaDataDeletionResponses = {
+    /**
+     * Successful Response
+     */
+    200: MetaDeletionOut;
+};
+
+export type MetaDataDeletionResponse = MetaDataDeletionResponses[keyof MetaDataDeletionResponses];
+
+export type MetaDataDeletionStatusData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Code
+         */
+        code: string;
+    };
+    url: '/webhooks/meta/data-deletion/status';
+};
+
+export type MetaDataDeletionStatusErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type MetaDataDeletionStatusError = MetaDataDeletionStatusErrors[keyof MetaDataDeletionStatusErrors];
+
+export type MetaDataDeletionStatusResponses = {
+    /**
+     * Successful Response
+     */
+    200: MetaDeletionStatusOut;
+};
+
+export type MetaDataDeletionStatusResponse = MetaDataDeletionStatusResponses[keyof MetaDataDeletionStatusResponses];
+
+export type MetaDeauthorizeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/webhooks/meta/deauthorize';
+};
+
+export type MetaDeauthorizeErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type MetaDeauthorizeError = MetaDeauthorizeErrors[keyof MetaDeauthorizeErrors];
+
+export type MetaDeauthorizeResponses = {
+    /**
+     * Successful Response
+     */
+    200: MetaDeauthorizeOut;
+};
+
+export type MetaDeauthorizeResponse = MetaDeauthorizeResponses[keyof MetaDeauthorizeResponses];

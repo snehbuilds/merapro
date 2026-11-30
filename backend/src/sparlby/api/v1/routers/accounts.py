@@ -105,6 +105,25 @@ class ConnectChoiceList(BaseModel):
     data: list[ConnectChoiceOut]
 
 
+class ChooseManyIn(BaseModel):
+    connect_code: str = Field(min_length=10, max_length=128)
+    platform_account_ids: list[str] = Field(
+        min_length=1,
+        max_length=25,
+        description="One or more Page IDs from GET /social-accounts/connect/choices to connect in one go.",
+    )
+
+
+class ChooseManyItemOut(BaseModel):
+    outcome: str = Field(description="connected or reconnected")
+    account_id: uuid.UUID
+    workspace_id: uuid.UUID
+
+
+class ChooseManyOut(BaseModel):
+    data: list[ChooseManyItemOut]
+
+
 class CompleteOut(BaseModel):
     outcome: str = Field(description="connected or reconnected")
     account_id: uuid.UUID
@@ -359,6 +378,28 @@ async def connect_choices(
     (P2-M1.5). Empty otherwise. Tokens are never returned."""
     rows = await svc.connect_choices(user, connect_code, meta)
     return ConnectChoiceList(data=[ConnectChoiceOut.model_validate(r) for r in rows])
+
+
+@callbacks.post("/social-accounts/connect/choose-many", response_model=ChooseManyOut)
+async def connect_choose_many(
+    body: ChooseManyIn, user: HumanUser, svc: Accounts, meta: Meta
+) -> ChooseManyOut:
+    """Connect *all* selected Pages from a multi-page Meta sign-in in one request.
+
+    The ``connect_code`` must still be unused; calling this endpoint redeems it and
+    connects every ``platform_account_id`` in the list in a single transaction.
+    Use ``GET /social-accounts/connect/choices`` first to discover what Pages are
+    available under the pending sign-in.
+    """
+    items = await svc.finish_connect_many(
+        user, body.connect_code, meta, choices=body.platform_account_ids
+    )
+    return ChooseManyOut(
+        data=[
+            ChooseManyItemOut(outcome=outcome, account_id=account_id, workspace_id=ws_id)
+            for outcome, account_id, ws_id in items
+        ]
+    )
 
 
 @router.get(f"{WS}/social-accounts/{{account_id}}", response_model=AccountOut)

@@ -318,6 +318,9 @@ export function AccountsScreen({ workspace, accounts, groups, canManage, connect
                   if (next.kind === "connected" || next.kind === "reconnected") {
                     setSelectedId(next.accountId);
                     router.refresh();
+                  } else if (next.kind === "batch_connected") {
+                    if (next.accountIds[0]) setSelectedId(next.accountIds[0]);
+                    router.refresh();
                   }
                 }}
               />

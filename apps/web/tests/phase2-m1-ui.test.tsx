@@ -16,6 +16,7 @@ const sdk = {
   updateTemplate: vi.fn(),
   deleteTemplate: vi.fn(),
   completeConnect: vi.fn(),
+  connectChooseMany: vi.fn(),
   postingSlots: vi.fn(),
   updateGroup: vi.fn(),
   abortAgentRun: vi.fn(),
@@ -163,6 +164,44 @@ describe("Choosing a Page", () => {
       expect.objectContaining({ body: { connect_code: "code-123456", platform_account_id: "p2" } }),
     );
     await waitFor(() => expect(onDone).toHaveBeenCalledWith({ kind: "connected", accountId: "a9" }));
+  });
+
+  it("connects all selected Pages at once using batch connect", async () => {
+    sdk.connectChooseMany.mockReturnValue(
+      ok({
+        data: [
+          { outcome: "connected", account_id: "a1", workspace_id: "ws-1" },
+          { outcome: "connected", account_id: "a2", workspace_id: "ws-1" },
+        ],
+      }),
+    );
+    const onDone = vi.fn();
+    render(
+      <PagePicker
+        code="code-123456"
+        choices={[
+          { platform_account_id: "p1", handle: "acme_news", display_name: "Acme News", account_type: "page" },
+          { platform_account_id: "p2", handle: "acme_jobs", display_name: "Acme Jobs", account_type: "page" },
+        ]}
+        onDone={onDone}
+      />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Connect all (2)" }));
+    expect(sdk.connectChooseMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: {
+          connect_code: "code-123456",
+          platform_account_ids: ["p1", "p2"],
+        },
+      }),
+    );
+    await waitFor(() =>
+      expect(onDone).toHaveBeenCalledWith({
+        kind: "batch_connected",
+        count: 2,
+        accountIds: ["a1", "a2"],
+      }),
+    );
   });
 });
 

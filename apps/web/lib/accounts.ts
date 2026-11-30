@@ -180,10 +180,11 @@ export interface PageChoice {
 
 export type ConnectResult =
   | { kind: "pending" }
-  /** The sign-in manages several Pages (P2-M1.5): the person picks one. */
+  /** The sign-in manages several Pages (P2-M1.5): the person picks one or more. */
   | { kind: "choose"; code: string; choices: PageChoice[] }
   | { kind: "connected"; accountId: string }
   | { kind: "reconnected"; accountId: string }
+  | { kind: "batch_connected"; count: number; accountIds: string[] }
   | { kind: "error"; code: ConnectErrorCode | "unknown"; accountId?: string; message?: string };
 
 /** The first result to show: an error straight from the redirect, or "finishing" while the code is redeemed. */
@@ -279,8 +280,16 @@ export function connectNotice(
   if (result.kind === "choose") {
     return {
       tone: "default",
-      title: "Choose which Page to connect.",
-      body: "This sign-in manages several Pages. Connect one now; connect another the same way afterwards.",
+      title: "Choose Pages to connect.",
+      body: "This sign-in manages several Pages. Select the Pages you want to connect, or connect all at once.",
+    };
+  }
+  if (result.kind === "batch_connected") {
+    return {
+      tone: "info",
+      title: `Connected ${result.count} accounts.`,
+      body: "All selected accounts are ready. Add them to groups to post to them with others.",
+      accountId: result.accountIds[0],
     };
   }
   const named = result.accountId ? accounts.find((a) => a.id === result.accountId) : undefined;

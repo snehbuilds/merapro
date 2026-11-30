@@ -102,3 +102,6 @@ async def test_openapi_is_served_under_api_v1(client: httpx.AsyncClient) -> None
     r = await client.get("/api/v1/openapi.json")
     assert r.status_code == 200
     assert r.json()["info"]["title"] == "Sparlby API"
+    paths = r.json()["paths"]
+    assert "/api/v1/social-accounts/connect/choose-many" in paths
+    assert "post" in paths["/api/v1/social-accounts/connect/choose-many"]

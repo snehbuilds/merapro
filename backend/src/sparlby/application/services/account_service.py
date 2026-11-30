@@ -714,6 +714,192 @@ class AccountService(WorkspaceScopedService):
             )
             return outcome, account.id, ws_id
 
+    async def finish_connect_many(
+        self,
+        user: AuthenticatedUser,
+        connect_code: str,
+        meta: RequestMeta,
+        choices: list[str],
+    ) -> list[tuple[str, uuid.UUID, uuid.UUID]]:
+        """Redeem a ``connect_code`` and connect *all* chosen Pages in one transaction.
+
+        ``choices`` is a non-empty list of ``platform_account_id`` values previously
+        returned by :meth:`connect_choices`.  Every chosen identity is connected (or
+        reconnected) in one database transaction; the flow is marked completed only
+        after the last one succeeds.  If the caller supplies a ``platform_account_id``
+        that is not among the choices we reject the whole request rather than silently
+        ignoring the unknown entry.
+
+        Returns a list of ``(outcome, account_id, workspace_id)`` tuples in the same
+        order as *choices*.
+        """
+        self._require_human(user)
+        if not choices:
+            raise InvalidInput("Select at least one Page to connect.", code="invalid_choice")
+        invalid = NotFoundError(
+            "This connection link has expired or belongs to someone else. Start again.",
+            code="invalid_connect_code",
+        )
+        code_hash = hash_key(connect_code)
+        async with secret_lookup_transaction(self._sm, "sparlby.connect_code_hash", code_hash) as s:
+            found = (
+                await s.execute(
+                    select(AccountConnectFlow.id, AccountConnectFlow.workspace_id).where(
+                        AccountConnectFlow.connect_code_hash == code_hash
+                    )
+                )
+            ).first()
+        if found is None:
+            raise invalid
+        flow_id, ws_id = found
+        async with self._tx(user, ws_id, meta) as s:
+            flow = (
+                await s.execute(
+                    select(AccountConnectFlow)
+                    .where(AccountConnectFlow.id == flow_id)
+                    .with_for_update()
+                )
+            ).scalar_one()
+            if (
+                flow.completed_at is not None
+                or flow.pending_identity_ct is None
+                or flow.used_at is None
+                or flow.used_at + CONNECT_CODE_TTL <= datetime.now(UTC)
+                or flow.initiated_by != user.user_id
+            ):
+                raise invalid
+            platform = Platform(flow.platform)
+            reconnect_id = flow.reconnect_account_id
+            identity_blob = json.loads(
+                self._kp.decrypt(
+                    flow.pending_identity_ct,
+                    workspace_id=ws_id,
+                    purpose=PENDING_PURPOSE,
+                    record_id=flow_id,
+                )
+            )
+            available_choices: list[dict] = identity_blob.get("choices") or []
+            if not available_choices:
+                raise ConflictError(
+                    "This connection has only one account; use the standard connect flow.",
+                    code="choice_required",
+                )
+            # Validate every requested platform_account_id exists in the available list.
+            by_id = {c["platform_account_id"]: c for c in available_choices}
+            for pid in choices:
+                if pid not in by_id:
+                    raise InvalidInput(
+                        "One or more Pages are not among those this sign-in offered.",
+                        code="invalid_choice",
+                        field="platform_account_id",
+                    )
+            # Authority re-check (the initiator may have been demoted meanwhile).
+            principal = await load_user_principal(s, user, ws_id)
+            rbac.require(principal, Permission.CONNECT_ACCOUNTS, ws_id)
+            ws = await s.get(Workspace, ws_id, with_for_update=True)
+            assert ws is not None
+            self._ensure_writable(ws)
+            snapshot = (flow.context or {}).get(APP_SNAPSHOT)
+            now = datetime.now(UTC)
+            caps = capabilities_for(platform)
+            results: list[tuple[str, uuid.UUID, uuid.UUID]] = []
+            for pid in choices:
+                identity = by_id[pid]
+                existing = (
+                    await s.execute(
+                        select(SocialAccount).where(
+                            SocialAccount.workspace_id == ws_id,
+                            SocialAccount.platform == platform.value,
+                            SocialAccount.platform_account_id == identity["platform_account_id"],
+                        )
+                    )
+                ).scalar_one_or_none()
+                if reconnect_id is not None and (existing is None or existing.id != reconnect_id):
+                    raise ConflictError(
+                        "You signed in to a different account than the one being reconnected.",
+                        code="account_mismatch",
+                    )
+                if existing is not None and existing.status == AccountStatus.SUSPENDED.value:
+                    raise ConflictError(
+                        "This account is suspended; reconnecting does not lift that.",
+                        code="account_suspended",
+                    )
+                if (
+                    existing is not None
+                    and reconnect_id is None
+                    and existing.status == AccountStatus.ACTIVE.value
+                ):
+                    # Already connected — treat as reconnected so the loop continues.
+                    results.append(("reconnected", existing.id, ws_id))
+                    continue
+                if (existing is None or existing.status == AccountStatus.DISCONNECTED.value) and not (
+                    await self._has_capacity(s, ws_id)
+                ):
+                    raise ConflictError(
+                        f"This workspace already has {self._max_accounts} connected accounts.",
+                        code="account_limit_reached",
+                    )
+                creds = identity["credentials"]
+                if snapshot:
+                    creds = {**creds, APP_SNAPSHOT: snapshot}
+                if existing is None:
+                    account = SocialAccount(
+                        id=uuid7(),
+                        workspace_id=ws_id,
+                        platform=platform.value,
+                        platform_account_id=identity["platform_account_id"],
+                        nickname=f"{caps.display_name} {identity['handle']}"[:80],
+                    )
+                    s.add(account)
+                    outcome, action = "connected", "account.connected"
+                else:
+                    account = existing
+                    outcome, action = "reconnected", "account.reconnected"
+                account.handle = str(identity["handle"])[:200]
+                account.external_user_id = identity.get("external_user_id")
+                account.display_name = (identity["display_name"] or None) and str(
+                    identity["display_name"]
+                )[:200]
+                account.avatar_url = _safe_url(identity["avatar_url"])
+                account.account_type = identity["account_type"]
+                account.credentials_ct = self._seal(ws_id, account.id, creds)
+                account.granted_scopes = list(identity["granted_scopes"])
+                account.token_issued_at = now
+                account.token_expires_at = (
+                    datetime.fromisoformat(identity["expires_at"]) if identity["expires_at"] else None
+                )
+                account.status = AccountStatus.ACTIVE.value
+                account.status_reason = None
+                account.capabilities_snapshot = caps.model_dump(mode="json")
+                account.connected_by = user.user_id
+                account.connected_at = now
+                account.disconnected_at = None
+                account.health = {"token_valid": True, "scopes_ok": True, "last_error": None}
+                account.last_health_check_at = now
+                await s.flush()
+                if existing is not None:
+                    from sparlby.application.services.group_service import check_stagger_for_account
+
+                    await check_stagger_for_account(s, account.id)
+                await record(
+                    s,
+                    self._actor_entry(
+                        user,
+                        meta,
+                        action,
+                        workspace_id=ws_id,
+                        subject_type="social_account",
+                        subject_id=account.id,
+                        social_account_id=account.id,
+                        after={"platform": platform.value, "handle": account.handle},
+                    ),
+                )
+                results.append((outcome, account.id, ws_id))
+            # Mark the flow consumed only after all pages are successfully connected.
+            flow.completed_at = now
+            flow.pending_identity_ct = None
+            return results
+
     async def disconnect(
         self,
         user: AuthenticatedUser,
