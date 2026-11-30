@@ -611,9 +611,35 @@ class MediaService(WorkspaceScopedService):
             if a is None:
                 raise NotFoundError("Media not found.")
             key, content_type, checksum = a.object_key, a.content_type, a.checksum.hex()
+            parent_id, width, height, byte_size = (
+                a.parent_asset_id,
+                a.width,
+                a.height,
+                a.byte_size,
+            )
+            parent_key: str | None = None
+            if parent_id is not None:
+                parent = await s.get(MediaAsset, parent_id)
+                parent_key = parent.object_key if parent is not None else None
         try:
             data = await self._store.get(key)
         except ObjectNotFound as exc:
+            if parent_key is not None and width > 0 and height > 0:
+                try:
+                    source = await self._store.get(parent_key)
+                    out = await asyncio.to_thread(
+                        images.derive, source, width, height, max(byte_size, 8 * 1024 * 1024)
+                    )
+                    await self._store.put(key, out.data, out.content_type)
+                    new_checksum = hashlib.sha256(out.data).digest()
+                    async with self._tx(user, workspace_id, meta) as s:
+                        row = await s.get(MediaAsset, asset_id, with_for_update=True)
+                        if row is not None:
+                            row.checksum = new_checksum
+                            row.byte_size = len(out.data)
+                    return out.data, out.content_type, new_checksum.hex()
+                except (ObjectNotFound, images.ImageRejected):
+                    pass
             raise NotFoundError("Media not found.") from exc
         if hashlib.sha256(data).hexdigest() != checksum:
             # What is served must be what the version's hash names (review S7-L11).
@@ -886,15 +912,54 @@ class MediaService(WorkspaceScopedService):
                 )
             ).scalar_one_or_none()
             if fitting is not None:
-                return fitting
-            taken = await s.scalar(
-                select(func.count())
-                .select_from(MediaAsset)
-                .where(
-                    MediaAsset.parent_asset_id == master.id, MediaAsset.rendition_key == base_key
+                fitting_id = fitting.id
+                fitting_key = fitting.object_key
+            else:
+                fitting_id = None
+                fitting_key = None
+            taken = (
+                0
+                if fitting is not None
+                else await s.scalar(
+                    select(func.count())
+                    .select_from(MediaAsset)
+                    .where(
+                        MediaAsset.parent_asset_id == master.id,
+                        MediaAsset.rendition_key == base_key,
+                    )
                 )
             )
-            await self._within_quota(s, cap)
+            if fitting is None:
+                await self._within_quota(s, cap)
+        if fitting_id is not None and fitting_key is not None:
+            try:
+                await self._store.get(fitting_key)
+                async with self._tx(user, workspace_id, meta) as s:
+                    existing_fitting = await s.get(MediaAsset, fitting_id)
+                    if existing_fitting is not None:
+                        return existing_fitting
+            except ObjectNotFound:
+                try:
+                    source = await self._store.get(master.object_key)
+                except ObjectNotFound as exc:
+                    raise ConflictError(
+                        "The original image is missing.", code="media_missing"
+                    ) from exc
+                try:
+                    out = await asyncio.to_thread(
+                        images.derive, source, aspect.width, aspect.height, cap
+                    )
+                except images.ImageRejected as exc:
+                    raise _reject(exc) from exc
+                await self._store.put(fitting_key, out.data, out.content_type)
+                async with self._tx(user, workspace_id, meta) as s:
+                    existing_fitting = await s.get(MediaAsset, fitting_id, with_for_update=True)
+                    if existing_fitting is not None:
+                        existing_fitting.checksum = hashlib.sha256(out.data).digest()
+                        existing_fitting.byte_size = len(out.data)
+                        await s.flush()
+                        await s.refresh(existing_fitting)
+                        return existing_fitting
         rendition_key = f"{base_key}~{cap}" if taken else base_key
         try:
             source = await self._store.get(master.object_key)
