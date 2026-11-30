@@ -1152,6 +1152,21 @@ export type CompleteIn = {
     platform_account_id?: string | null;
 };
 
+export type ChooseManyIn = {
+    connect_code: string;
+    platform_account_ids: string[];
+};
+
+export type ChooseManyItemOut = {
+    outcome: string;
+    account_id: string;
+    workspace_id: string;
+};
+
+export type ChooseManyOut = {
+    data: Array<ChooseManyItemOut>;
+};
+
 /**
  * CompleteOut
  */
@@ -7761,6 +7776,31 @@ export type CompleteConnectResponses = {
 };
 
 export type CompleteConnectResponse = CompleteConnectResponses[keyof CompleteConnectResponses];
+
+export type ConnectChooseManyData = {
+    body: ChooseManyIn;
+    path?: never;
+    query?: never;
+    url: '/api/v1/social-accounts/connect/choose-many';
+};
+
+export type ConnectChooseManyErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ConnectChooseManyError = ConnectChooseManyErrors[keyof ConnectChooseManyErrors];
+
+export type ConnectChooseManyResponses = {
+    /**
+     * Successful Response
+     */
+    200: ChooseManyOut;
+};
+
+export type ConnectChooseManyResponse = ConnectChooseManyResponses[keyof ConnectChooseManyResponses];
 
 export type ConnectCallbackData = {
     body?: never;

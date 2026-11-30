@@ -13,6 +13,12 @@ On the Docker host, create a persistent directory owned by the non-root Mera con
 sudo install -d -o 10001 -g 999 -m 0750 /data/coolify/mera/media
 ```
 
+Or, from a checkout of this repository on the Docker host, run:
+
+```sh
+sudo infra/scripts/setup-shared-media-storage.sh prepare
+```
+
 Set the same environment variable on the API and worker resources:
 
 ```dotenv
@@ -36,11 +42,25 @@ sudo cp -a <existing-media-source>/. /data/coolify/mera/media/
 sudo chown -R 10001:999 /data/coolify/mera/media
 ```
 
+The helper can safely copy from the API's currently mounted directory without overwriting
+files already in the new destination. Pause publishing first (and preferably stop the API)
+to prevent an upload racing the copy:
+
+```sh
+sudo infra/scripts/setup-shared-media-storage.sh copy-from-api <api-container>
+```
+
 Then redeploy API and worker and verify the same object from both containers:
 
 ```sh
 docker exec <api-container> test -r /var/lib/mera/media/ws/<workspace>/<asset>.jpg
 docker exec <worker-container> test -r /var/lib/mera/media/ws/<workspace>/<asset>.jpg
+```
+
+Also verify the actual Docker mount sources—not just the in-container paths—match:
+
+```sh
+sudo infra/scripts/setup-shared-media-storage.sh verify <api-container> <worker-container>
 ```
 
 The worker now classifies a missing attachment as `MEDIA_NOT_FOUND`, moves the scheduled
