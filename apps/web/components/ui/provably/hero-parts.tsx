@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRightIcon, ArrowUpRightIcon, ChevronDownIcon, MenuIcon, PlayIcon, XIcon } from 'lucide-react'
+import { ArrowRightIcon, ArrowUpRightIcon, BellIcon, ChevronDownIcon, HeartIcon, MenuIcon, MessageCircleIcon, PlayIcon, Share2Icon, XIcon } from 'lucide-react'
 import { useConfig, useVerification } from './context'
 import { CredentialArc, CredentialHintArrow, CredentialSeal, CredentialTick } from './svgs'
 import { cn } from './types'
@@ -422,8 +422,55 @@ export const WaveOverlay = () => {
 
 const place = (x: number, y: number) => ({ '--x': x, '--y': y }) as CSSProperties
 
+const ENGAGEMENT_BADGES = [
+  {
+    label: 'Like',
+    count: '1.4k',
+    icon: HeartIcon,
+    tint: 'bg-[#f9e4df] text-[#a51d35]',
+    x: -510,
+    y: 268,
+    delay: 0,
+    duration: 4.2,
+    rotate: -4,
+  },
+  {
+    label: 'Comment',
+    count: '86',
+    icon: MessageCircleIcon,
+    tint: 'bg-[#fef3c7] text-[#92400e]',
+    x: -395,
+    y: 358,
+    delay: 0.25,
+    duration: 4.8,
+    rotate: 3,
+  },
+  {
+    label: 'Share',
+    count: '312',
+    icon: Share2Icon,
+    tint: 'bg-[#e3eaf6] text-[#24549e]',
+    x: 465,
+    y: 318,
+    delay: 0.15,
+    duration: 4.5,
+    rotate: 4,
+  },
+  {
+    label: 'Subscribe',
+    count: 'New',
+    icon: BellIcon,
+    tint: 'bg-[#e3f0e7] text-[#22704a]',
+    x: 315,
+    y: 386,
+    delay: 0.35,
+    duration: 5.0,
+    rotate: -3,
+  },
+] as const
+
 export const HeroDecor = () => {
-  const { ENTRANCE, FLOAT } = useConfig()
+  const { ENTRANCE, FLOAT, REDUCE } = useConfig()
   return (
     <>
       <CredentialArc
@@ -438,6 +485,70 @@ export const HeroDecor = () => {
         className='cv-float pointer-events-none! hidden h-auto w-[calc(62*var(--cv-u))] text-[#edab9e] lg:block'
         style={place(FLOAT.arcRight.x, FLOAT.arcRight.y)}
       />
+      {ENGAGEMENT_BADGES.map(badge => {
+        const Icon = badge.icon
+        return (
+          <motion.div
+            key={badge.label}
+            aria-hidden='true'
+            className='cv-float pointer-events-none! hidden items-center gap-2 rounded-full border border-[#e5dac8] bg-[#fffcf7]/95 py-1.5 pr-3 pl-1.5 shadow-[0_14px_30px_-14px_rgba(41,35,35,0.22)] backdrop-blur-xs lg:flex'
+            style={{ ...place(badge.x, badge.y), rotate: `${badge.rotate}deg` }}
+            initial={REDUCE ? { opacity: 1 } : { opacity: 0, scale: 0.85, y: 10 }}
+            animate={
+              REDUCE
+                ? { opacity: 1 }
+                : {
+                    opacity: 1,
+                    scale: 1,
+                    y: [0, -7, 0],
+                  }
+            }
+            transition={
+              REDUCE
+                ? undefined
+                : {
+                    opacity: { duration: 0.45, delay: ENTRANCE.decor + badge.delay },
+                    scale: { type: 'spring', stiffness: 320, damping: 22, delay: ENTRANCE.decor + badge.delay },
+                    y: {
+                      duration: badge.duration,
+                      repeat: Infinity,
+                      ease: 'easeInOut',
+                      delay: ENTRANCE.decor + badge.delay,
+                    },
+                  }
+            }
+          >
+            <motion.span
+              className={cn('grid size-7 place-items-center rounded-full', badge.tint)}
+              animate={
+                REDUCE
+                  ? undefined
+                  : badge.label === 'Like'
+                    ? { scale: [1, 1.18, 1, 1.12, 1] }
+                    : badge.label === 'Subscribe'
+                      ? { rotate: [0, -14, 14, -8, 0] }
+                      : { scale: [1, 1.08, 1] }
+              }
+              transition={
+                REDUCE
+                  ? undefined
+                  : {
+                      duration: badge.label === 'Like' ? 1.8 : 2.6,
+                      repeat: Infinity,
+                      repeatDelay: 1.2,
+                      ease: 'easeInOut',
+                    }
+              }
+            >
+              <Icon className='size-3.5' strokeWidth={2.2} />
+            </motion.span>
+            <span className='text-xs font-semibold tracking-tight text-[#292323]'>{badge.label}</span>
+            <span className='rounded-full bg-[#f4ece0] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#5a4f4f]'>
+              {badge.count}
+            </span>
+          </motion.div>
+        )
+      })}
     </>
   )
 }
