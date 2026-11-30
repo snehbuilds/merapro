@@ -61,6 +61,41 @@ def remaining(expires_iso: str, now: datetime) -> str:
     return f"{h}h {m}m" if h else f"{m}m"
 
 
+def platform_max_chars(platform: str) -> int | None:
+    try:
+        return CAPABILITIES[Platform(platform)].max_chars
+    except (KeyError, ValueError):
+        return None
+
+
+def full_post_lines(v: Mapping[str, Any]) -> list[str]:
+    """Render the complete, untruncated post (preserving paragraphs, threads, links, and hashtags)."""
+    max_chars = platform_max_chars(str(v.get("platform") or ""))
+    parts = [str(p) for p in (v.get("thread_parts") or []) if p is not None]
+    inner: list[str] = []
+    if parts:
+        total = len(parts)
+        for idx, part in enumerate(parts, start=1):
+            suffix = f" <i>({len(part)}/{max_chars:,} chars)</i>" if max_chars else f" <i>({len(part)} chars)</i>"
+            inner.append(f"<b>{idx}/{total}</b> {esc(part)}{suffix}")
+            if idx < total:
+                inner.append("")
+    else:
+        body_text = str(v.get("body") or "").strip()
+        if body_text:
+            inner.append(esc(body_text))
+    if v.get("link_url"):
+        inner.append(esc(str(v["link_url"])))
+    if v.get("hashtags"):
+        tags = " ".join("#" + str(h).lstrip("#") for h in v["hashtags"])
+        if inner:
+            inner.append("")
+        inner.append(esc(tags))
+    joined = "\n".join(inner).strip()
+    if not joined:
+        return []
+    tag = "blockquote expandable" if len(joined) > 700 else "blockquote"
+    return [f"<{tag}>{joined}</{tag}>"]
 def preview_lines(v: Mapping[str, Any], *, lines: int = 2, chars: int = 170) -> str:
     parts = v.get("thread_parts") or []
     text = parts[0] if parts else (v.get("body") or "")
@@ -157,6 +192,11 @@ def summary_card(
             bits.append(f"🗳 {int(v.get('approve_count') or 0)} of {need}")
         if v.get("thread_parts"):
             bits.append(f"thread, {len(v['thread_parts'])}")
+        else:
+            raw_body = str(v.get("body") or "").strip()
+            max_chars = platform_max_chars(str(v.get("platform") or ""))
+            if raw_body:
+                bits.append(f"{len(raw_body):,}/{max_chars:,} chars" if max_chars else f"{len(raw_body):,} chars")
         line = " · ".join(bits)
         badge = "✍️ being revised" if v["post_variant_id"] in revising else _state_badge(v["state"])
         if badge:
@@ -164,9 +204,7 @@ def summary_card(
         body.append(line)
         if compact:
             continue
-        body.append("   " + esc(preview_lines(v)))
-        if v.get("hashtags"):
-            body.append("   " + esc(" ".join("#" + h.lstrip("#") for h in v["hashtags"])))
+        body.extend(full_post_lines(v))
         body.extend("   " + f for f in flag_lines(v))
         body.append("")
     if compact:
@@ -299,9 +337,21 @@ def fit(blocks: Sequence[Sequence[str]], limit: int) -> str:
     text = join([head, source, body, shared])
     if len(text) <= limit:
         return text
-    body = [b for b in body if not b.startswith("   ") or b.strip().startswith(("⚠️", "⛔"))]
-    body.append("<i>Previews shortened to fit; tap a number for the full text.</i>")
-    return join([head, source, body, shared])[:limit]
+    out_body: list[str] = []
+    in_quote = False
+    for b in body:
+        if b.startswith(("<blockquote", "<blockquote expandable")):
+            in_quote = not b.endswith("</blockquote>")
+            continue
+        if in_quote:
+            if b.endswith("</blockquote>"):
+                in_quote = False
+            continue
+        if b.startswith("   ") and not b.strip().startswith(("⚠️", "⛔")):
+            continue
+        out_body.append(b)
+    out_body.append("<i>Previews shortened to fit; tap a number for the full text.</i>")
+    return join([head, source, out_body, shared])[:limit]
 
 
 def reminder(

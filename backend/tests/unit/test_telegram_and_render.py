@@ -310,3 +310,25 @@ def test_final_states_detail_and_messages() -> None:
 
 def test_quiet_hull_of_empty_windows_is_the_window() -> None:
     assert quiet_hull([{"start": "09:00", "end": "09:00"}]) == {"start": "09:00", "end": "09:00"}
+
+
+def test_summary_card_renders_full_post_and_threads() -> None:
+    p = _payload(2)
+    long_body = "First paragraph.\n\n" + ("Second paragraph with full details. " * 10).strip()
+    p["request"]["variants"][0]["body"] = long_body
+    p["request"]["variants"][0]["hashtags"] = ["Launch", "Sparlby"]
+    p["request"]["variants"][1]["thread_parts"] = ["Hook tweet", "Follow-up tweet with link"]
+    msg = render.summary_card(
+        p,
+        now=NOW,
+        approve_all="a:x",
+        per_account=["v:0", "v:1"],
+        message_ref="w:c",
+        web_url="https://sparlby.com",
+    )
+    assert "First paragraph.\n\nSecond paragraph" in msg.text
+    assert long_body in msg.text
+    assert "#Launch #Sparlby" in msg.text
+    assert "<b>1/2</b> Hook tweet" in msg.text
+    assert "<b>2/2</b> Follow-up tweet with link" in msg.text
+    assert "<blockquote>" in msg.text
