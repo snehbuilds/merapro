@@ -50,7 +50,7 @@ export function Footer() {
           </ul>
         </nav>
       </div>
-      <div className="border-t border-border"><p className="mx-auto max-w-7xl px-5 py-6 font-mono text-[11px] text-muted-foreground sm:px-8">© {new Date().getFullYear()} Sparlby · Operated by Sparlby Technologies (UDYAM-WB-14-0330563)</p></div>
+      <div className="border-t border-border"><p className="mx-auto max-w-7xl px-5 py-6 font-mono text-[11px] text-muted-foreground sm:px-8">© {new Date().getFullYear()} Sparlby · Sparlby Technologies ❤️ (UDYAM-WB-14-0330563)</p></div>
       <div className="relative overflow-hidden px-5 pt-4 pb-6 sm:px-8" aria-hidden="true">
         <Parallax speed={-0.1} className="pointer-events-none mx-auto flex max-w-7xl items-center justify-center select-none">
           <span
