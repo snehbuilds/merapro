@@ -19,7 +19,7 @@ COPY . .
 RUN uv sync --frozen --no-dev
 ENV PATH="/app/.venv/bin:$PATH"
 RUN useradd --system --uid 10001 sparlby && mkdir -p /var/lib/sparlby/media && chown sparlby /var/lib/sparlby/media
-USER mera
+USER sparlby
 
 FROM base AS migrate
 CMD ["alembic", "upgrade", "head"]
@@ -49,6 +49,6 @@ FROM base AS mcp-sandbox
 USER root
 # Package runners for pinned stdio servers: npx (Node) and uvx (Python).
 RUN apt-get update && apt-get install -y --no-install-recommends nodejs npm     && rm -rf /var/lib/apt/lists/* && pip install --no-cache-dir uv
-USER mera
+USER sparlby
 EXPOSE 8010
 CMD ["uvicorn", "sparlby.sandbox.runner:app_factory", "--factory", "--host", "0.0.0.0", "--port", "8010"]
