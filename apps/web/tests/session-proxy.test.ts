@@ -85,7 +85,7 @@ describe("proxyToApi", () => {
       "idempotency-key": "idem-1",
       "if-match": '"v0"',
       "x-request-id": "rid-1",
-      cookie: "mera_at=at-old; mera_rt=rt-old",
+      cookie: "sparlby_at=at-old; sparlby_rt=rt-old",
       "x-mera-client": "web",
       authorization: "Bearer smuggled",
     });

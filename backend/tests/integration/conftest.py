@@ -60,6 +60,11 @@ def postgres_urls() -> Iterator[tuple[str, str]]:
         cfg.set_main_option("script_location", str(BACKEND / "alembic"))
         cfg.set_main_option("sqlalchemy.url", owner_url)
         command.upgrade(cfg, "head")
+        # Migration 0030 resets mera_app's password from env; restore APP_PASSWORD for tests.
+        with psycopg.connect(libpq, autocommit=True) as conn:
+            conn.execute(
+                f"ALTER ROLE mera_app WITH LOGIN PASSWORD '{APP_PASSWORD}' NOSUPERUSER NOBYPASSRLS"
+            )
 
         user_part = owner_url.split("://", 1)[1].split("@", 1)[0]
         app_url = owner_url.replace(user_part, f"mera_app:{APP_PASSWORD}", 1)

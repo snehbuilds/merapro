@@ -31,6 +31,8 @@ const SECTIONS: readonly PolicySection[] = [
     body: (
       <>
         <p>
+          Sparlby (<a href="https://www.sparlby.com" className="font-semibold text-[#a51d35] underline-offset-4 hover:underline">https://www.sparlby.com</a>) is operated by{" "}
+          <strong className="text-[#292323]">Sparlby Technologies</strong> (Udyam registration date: 30 November 2026).
           Sparlby collects only the information needed to authenticate you, run your multi-agent content pipeline, and
           publish posts you explicitly approve:
         </p>
@@ -151,11 +153,19 @@ const SECTIONS: readonly PolicySection[] = [
           accounts, revoke API keys or MCP clients, or remove workspace content at any time from Workspace Settings.
         </p>
         <div className="rounded-xl border border-[#e5dac8] bg-[#f4ece0]/65 p-4 text-sm text-[#292323]">
-          <strong>Need an export or full account deletion?</strong> Email{" "}
+          <strong>Need an export, Meta platform data deletion, or full account deletion?</strong> Review our{" "}
+          <a href="/data-deletion" className="font-semibold text-[#a51d35] underline-offset-4 hover:underline">
+            Data Deletion Instructions
+          </a>{" "}
+          or email{" "}
           <a href="mailto:support@sparlby.com" className="font-semibold text-[#a51d35] underline-offset-4 hover:underline">
             support@sparlby.com
           </a>{" "}
-          from your registered account address and we will process your request promptly.
+          from your registered account address (general inquiries:{" "}
+          <a href="mailto:hello@sparlby.com" className="font-semibold text-[#a51d35] underline-offset-4 hover:underline">
+            hello@sparlby.com
+          </a>
+          ).
         </div>
       </>
     ),

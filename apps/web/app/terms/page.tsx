@@ -30,10 +30,14 @@ const SECTIONS: readonly PolicySection[] = [
     title: "1. Acceptance of Terms",
     body: (
       <p>
-        By accessing or using Sparlby (<span className="font-mono text-xs text-[#292323]">sparlby.com</span>), its web
+        By accessing or using Sparlby (<a href="https://www.sparlby.com" className="font-semibold text-[#a51d35] underline-offset-4 hover:underline">https://www.sparlby.com</a>), operated by{" "}
+        <strong className="text-[#292323]">Sparlby Technologies</strong> (Udyam registration date: 30 November 2026), its web
         console, REST API, TypeScript SDK, or MCP server, you agree to be bound by these Terms of Service. If you use
         Sparlby on behalf of a company, agency, or client, you represent that you have authority to bind that
-        organization to these terms.
+        organization to these terms. For general inquiries, contact{" "}
+        <a href="mailto:hello@sparlby.com" className="font-semibold text-[#a51d35] underline-offset-4 hover:underline">
+          hello@sparlby.com
+        </a>.
       </p>
     ),
   },

@@ -53,7 +53,7 @@ describe("two-step sign-in through the BFF (P2-M2.3)", () => {
     expect(res.status).toBe(204);
     expect(sent).toEqual({ mfa_token: "mera_mfa_tok", code: "123456" });
     const cookies = res.headers.get("set-cookie") ?? "";
-    expect(cookies).toContain("mera_at=");
+    expect(cookies).toContain("sparlby_at=");
     expect(cookies).toContain(`${mfaCookieName(false)}=;`);
   });
 

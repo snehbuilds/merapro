@@ -215,10 +215,11 @@ def test_prompt_fences_untrusted_text() -> None:
 
 def test_build_llm_picks_by_setting() -> None:
     from sparlby.config import get_settings
+    from sparlby.infrastructure.llm import SmartLLMProvider
 
     s = get_settings()
-    assert isinstance(build_llm(s.model_copy(update={"sandbox_llm": True})), FakeLLM)
-    assert isinstance(build_llm(s.model_copy(update={"sandbox_llm": False})), LiteLLMProvider)
+    assert isinstance(build_llm(s.model_copy(update={"sandbox_llm": True})), SmartLLMProvider)
+    assert isinstance(build_llm(s.model_copy(update={"sandbox_llm": False})), SmartLLMProvider)
 
 
 def test_research_summary_normalises_topics() -> None:

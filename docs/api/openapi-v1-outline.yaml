@@ -886,6 +886,113 @@ paths:
         "200": { description: Accepted and queued }
         "401": { description: Signature mismatch }
 
+  /webhooks/meta/data-deletion:
+    post:
+      tags: [webhooks]
+      operationId: metaDataDeletion
+      security: []
+      description: |
+        Meta Platform Data Deletion Callback. Validates `signed_request` with HMAC-SHA256
+        against `META_APP_SECRET`, deletes stored Meta credentials and platform data,
+        cancels pending Meta publishing jobs, records an audit event without credentials,
+        and returns a public status URL and cryptographically random confirmation code.
+        Also mounted at `/webhooks/meta/data-deletion` (without `/api/v1` prefix).
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [signed_request]
+              properties:
+                signed_request: { type: string }
+          application/json:
+            schema:
+              type: object
+              required: [signed_request]
+              properties:
+                signed_request: { type: string }
+      responses:
+        "200":
+          description: Deletion processed (idempotent)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [url, confirmation_code]
+                properties:
+                  url: { type: string, format: uri }
+                  confirmation_code: { type: string }
+        "400": { description: Invalid or malformed signed_request }
+        "503": { description: META_APP_SECRET not configured }
+
+  /webhooks/meta/data-deletion/status:
+    get:
+      tags: [webhooks]
+      operationId: metaDataDeletionStatus
+      security: []
+      description: Public status lookup for a Meta data deletion confirmation code (no PII).
+      parameters:
+        - name: code
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Deletion status summary
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  confirmation_code: { type: string }
+                  request_type: { type: string, enum: [data_deletion, deauthorize] }
+                  status: { type: string, enum: [processing, completed, failed] }
+                  accounts_affected: { type: integer }
+                  jobs_cancelled: { type: integer }
+                  requested_at: { type: string, format: date-time }
+                  completed_at: { type: string, format: date-time, nullable: true }
+        "404": { description: Confirmation code not found }
+
+  /webhooks/meta/deauthorize:
+    post:
+      tags: [webhooks]
+      operationId: metaDeauthorize
+      security: []
+      description: |
+        Meta Platform Deauthorize Callback. Validates `signed_request` with HMAC-SHA256
+        against `META_APP_SECRET`, revokes stored Meta credentials, cancels pending Meta
+        publishing jobs, and records an audit event and workspace notification.
+        Also mounted at `/webhooks/meta/deauthorize` (without `/api/v1` prefix).
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [signed_request]
+              properties:
+                signed_request: { type: string }
+          application/json:
+            schema:
+              type: object
+              required: [signed_request]
+              properties:
+                signed_request: { type: string }
+      responses:
+        "200":
+          description: Deauthorization processed
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, confirmation_code]
+                properties:
+                  status: { type: string }
+                  confirmation_code: { type: string }
+        "400": { description: Invalid or malformed signed_request }
+        "503": { description: META_APP_SECRET not configured }
+
 # ===========================================================================
 # COMPONENTS
 # ===========================================================================

@@ -42,6 +42,23 @@ LIVE = {
 KEYS = {"ANTHROPIC_API_KEY": "sk-ant-value", "OPENAI_API_KEY": "sk-openai-value"}
 
 
+@pytest.fixture(autouse=True)
+def _clean_public_api_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    for var in (
+        "MERA_PUBLIC_API_URL",
+        "SPARLBY_PUBLIC_API_URL",
+        "LINKEDIN_CLIENT_ID",
+        "LINKEDIN_CLIENT_SECRET",
+        "META_APP_ID",
+        "META_APP_SECRET",
+        "THREADS_APP_ID",
+        "THREADS_APP_SECRET",
+        "X_CLIENT_ID",
+        "X_CLIENT_SECRET",
+    ):
+        monkeypatch.delenv(var, raising=False)
+
+
 def make(**over: object) -> Settings:
     return Settings(_env_file=None, **{**GOOD, **over})  # type: ignore[arg-type]
 

@@ -80,11 +80,11 @@ describe("session routes", () => {
     expect(cookies).toHaveLength(2);
     for (const c of cookies) {
       expect(c).toMatch(/HttpOnly/i);
-      expect(c).toMatch(/SameSite=strict/i);
+      expect(c).toMatch(/SameSite=lax/i);
       expect(c).toMatch(/Path=\//);
     }
-    expect(cookies.find((c) => c.startsWith("mera_at="))).toMatch(/^mera_at=at;/);
-    expect(cookies.find((c) => c.startsWith("mera_rt="))).toMatch(/^mera_rt=rt;/);
+    expect(cookies.find((c) => c.startsWith("sparlby_at="))).toMatch(/^sparlby_at=at;/);
+    expect(cookies.find((c) => c.startsWith("sparlby_rt="))).toMatch(/^sparlby_rt=rt;/);
   });
 
   it("login passes the API's 401 invalid_credentials envelope through and sets no cookies", async () => {
@@ -159,16 +159,16 @@ describe("session routes", () => {
 
   it("marks cookies Secure with the __Host- prefix in production", () => {
     const writes = sessionCookieWrites({ access_token: "a", refresh_token: "r", expires_in: 900 }, true);
-    expect(writes.map((w) => w.name)).toEqual(["__Host-mera_at", "__Host-mera_rt"]);
-    for (const w of writes) expect(w.options).toMatchObject({ httpOnly: true, secure: true, sameSite: "strict", path: "/" });
+    expect(writes.map((w) => w.name)).toEqual(["__Host-sparlby_at", "__Host-sparlby_rt"]);
+    for (const w of writes) expect(w.options).toMatchObject({ httpOnly: true, secure: true, sameSite: "lax", path: "/" });
     expect(sessionCookieWrites({ access_token: "a", refresh_token: "r", expires_in: 900 }, false)[0]!.options.secure).toBe(false);
   });
 });
 
 describe("page gate (proxy.ts)", () => {
   it("gates the app but not the auth pages or the email verification link", () => {
-    expect(proxyConfig.matcher).toEqual(expect.arrayContaining(["/", "/w/:path*", "/welcome", "/invite/:path*"]));
-    for (const open of ["/login", "/register", "/verify-email"]) {
+    expect(proxyConfig.matcher).toEqual(expect.arrayContaining(["/w/:path*", "/welcome", "/invite/:path*"]));
+    for (const open of ["/", "/login", "/register", "/verify-email", "/data-deletion"]) {
       expect(proxyConfig.matcher.some((m) => m === open || m.startsWith(`${open}/`))).toBe(false);
     }
   });
@@ -182,26 +182,32 @@ describe("page gate (proxy.ts)", () => {
   });
 
   it("lets a request with an access cookie through", async () => {
-    const res = await gateRequest(new NextRequest(`${ORIGIN}/w/acme/team`, { headers: { cookie: "mera_at=at" } }));
+    const res = await gateRequest(new NextRequest(`${ORIGIN}/w/acme/team`, { headers: { cookie: "sparlby_at=at" } }));
+    expect(res.headers.get("location")).toBeNull();
+    expect(res.headers.get("x-middleware-next")).toBe("1");
+  });
+
+  it("still accepts legacy mera_at / mera_rt cookies without breaking existing sessions", async () => {
+    const res = await gateRequest(new NextRequest(`${ORIGIN}/w/acme/team`, { headers: { cookie: "mera_at=legacy-at" } }));
     expect(res.headers.get("location")).toBeNull();
     expect(res.headers.get("x-middleware-next")).toBe("1");
   });
 
   it("refreshes an expired access cookie and forwards the new one to the page", async () => {
     const upstream = vi.fn(async () => json(200, { access_token: "at-new", refresh_token: "rt-new", expires_in: 900 }));
-    const res = await gateRequest(new NextRequest(`${ORIGIN}/w/acme/team`, { headers: { cookie: "mera_rt=rt-gate" } }), {
+    const res = await gateRequest(new NextRequest(`${ORIGIN}/w/acme/team`, { headers: { cookie: "sparlby_rt=rt-gate" } }), {
       apiBaseUrl: API,
       fetch: upstream as unknown as typeof fetch,
     });
     expect(res.headers.get("location")).toBeNull();
-    expect(res.headers.getSetCookie().some((c) => c.startsWith("mera_at=at-new"))).toBe(true);
+    expect(res.headers.getSetCookie().some((c) => c.startsWith("sparlby_at=at-new"))).toBe(true);
     // The rewritten request cookie header is what server components will read.
-    expect(res.headers.get("x-middleware-request-cookie")).toContain("mera_at=at-new");
+    expect(res.headers.get("x-middleware-request-cookie")).toContain("sparlby_at=at-new");
   });
 
   it("clears cookies and redirects to login when the refresh token is dead", async () => {
     const upstream = vi.fn(async () => json(401, { error: { code: "invalid_refresh_token", message: "x" } }));
-    const res = await gateRequest(new NextRequest(`${ORIGIN}/w/acme/dashboard`, { headers: { cookie: "mera_rt=rt-dead" } }), {
+    const res = await gateRequest(new NextRequest(`${ORIGIN}/w/acme/dashboard`, { headers: { cookie: "sparlby_rt=rt-dead" } }), {
       apiBaseUrl: API,
       fetch: upstream as unknown as typeof fetch,
     });

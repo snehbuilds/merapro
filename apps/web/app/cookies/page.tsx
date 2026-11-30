@@ -31,8 +31,9 @@ const SECTIONS: readonly PolicySection[] = [
     body: (
       <>
         <p>
-          Sparlby sets only strictly necessary first-party cookies required to authenticate your browser and protect
-          against cross-site request forgery:
+          Sparlby (operated by <strong className="text-[#292323]">Sparlby Technologies</strong>, Udyam registration date:
+          30 November 2026) sets only strictly necessary first-party cookies required to authenticate your browser and
+          protect against cross-site request forgery:
         </p>
         <div className="overflow-x-auto rounded-xl border border-[#e5dac8]">
           <table className="w-full border-collapse text-left text-sm">
@@ -45,18 +46,18 @@ const SECTIONS: readonly PolicySection[] = [
             </thead>
             <tbody className="divide-y divide-[#e5dac8]">
               <tr>
-                <td className="px-4 py-3 font-mono text-xs font-semibold text-[#292323]">__Host-mera_at</td>
+                <td className="px-4 py-3 font-mono text-xs font-semibold text-[#292323]">__Host-sparlby_at</td>
                 <td className="px-4 py-3 font-mono text-xs">HttpOnly, Secure, SameSite=Lax</td>
                 <td className="px-4 py-3">Short-lived access token (~15 min) used by our BFF proxy to call the API.</td>
               </tr>
               <tr>
-                <td className="px-4 py-3 font-mono text-xs font-semibold text-[#292323]">__Host-mera_rt</td>
+                <td className="px-4 py-3 font-mono text-xs font-semibold text-[#292323]">__Host-sparlby_rt</td>
                 <td className="px-4 py-3 font-mono text-xs">HttpOnly, Secure, SameSite=Lax</td>
                 <td className="px-4 py-3">Refresh token (up to 30 days) used to renew your session seamlessly.</td>
               </tr>
               <tr>
-                <td className="px-4 py-3 font-mono text-xs font-semibold text-[#292323]">OAuth / MFA state</td>
-                <td className="px-4 py-3 font-mono text-xs">HttpOnly, Secure, SameSite=Lax</td>
+                <td className="px-4 py-3 font-mono text-xs font-semibold text-[#292323]">__Host-sparlby_oauth / __Host-sparlby_mfa</td>
+                <td className="px-4 py-3 font-mono text-xs">HttpOnly, Secure, SameSite=Lax / Strict</td>
                 <td className="px-4 py-3">Temporary PKCE verifier and MFA challenge cookies cleared after sign-in.</td>
               </tr>
             </tbody>

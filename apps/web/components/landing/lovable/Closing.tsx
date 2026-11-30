@@ -47,6 +47,7 @@ export function Footer() {
             <li><a href="/terms" className="text-ink hover:text-primary">Terms of Service</a></li>
             <li><a href="/cookies" className="text-ink hover:text-primary">Cookie Policy</a></li>
             <li><a href="/security" className="text-ink hover:text-primary">Security</a></li>
+            <li><a href="/data-deletion" className="text-ink hover:text-primary">Data Deletion</a></li>
           </ul>
         </nav>
       </div>

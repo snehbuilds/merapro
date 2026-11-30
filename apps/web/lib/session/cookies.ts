@@ -39,6 +39,11 @@ export interface CookieSource {
 
 export function sessionCookieNames(production = isProduction()) {
   const prefix = production ? "__Host-" : "";
+  return { access: `${prefix}sparlby_at`, refresh: `${prefix}sparlby_rt` } as const;
+}
+
+export function legacySessionCookieNames(production = isProduction()) {
+  const prefix = production ? "__Host-" : "";
   return { access: `${prefix}mera_at`, refresh: `${prefix}mera_rt` } as const;
 }
 
@@ -57,9 +62,12 @@ export function sessionCookieWrites(pair: TokenPair, production = isProduction()
 
 export function clearedSessionCookieWrites(production = isProduction()): CookieWrite[] {
   const names = sessionCookieNames(production);
+  const legacy = legacySessionCookieNames(production);
   return [
     { name: names.access, value: "", options: options(0, production) },
     { name: names.refresh, value: "", options: options(0, production) },
+    { name: legacy.access, value: "", options: options(0, production) },
+    { name: legacy.refresh, value: "", options: options(0, production) },
   ];
 }
 
@@ -69,9 +77,10 @@ export function applyCookieWrites(sink: CookieSink, writes: readonly CookieWrite
 
 export function readSessionTokens(source: CookieSource, production = isProduction()) {
   const names = sessionCookieNames(production);
+  const legacy = legacySessionCookieNames(production);
   return {
-    accessToken: source.get(names.access)?.value || undefined,
-    refreshToken: source.get(names.refresh)?.value || undefined,
+    accessToken: source.get(names.access)?.value || source.get(legacy.access)?.value || undefined,
+    refreshToken: source.get(names.refresh)?.value || source.get(legacy.refresh)?.value || undefined,
   };
 }
 

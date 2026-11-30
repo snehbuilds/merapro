@@ -19,6 +19,7 @@ from sparlby.api.v1.routers import (
     mcp_servers,
     media,
     media_generation,
+    meta_webhooks,
     notifications,
     platforms,
     posts,
@@ -53,5 +54,6 @@ router.include_router(publishing.router)
 router.include_router(channels.router)
 router.include_router(channels.webhook_router)
 router.include_router(channels.sandbox_router)
+router.include_router(meta_webhooks.router)
 router.include_router(analytics.router)
 router.include_router(analytics.events_router)

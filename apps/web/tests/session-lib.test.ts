@@ -162,10 +162,10 @@ describe("OAuth with PKCE", () => {
       expect(`${location.origin}${location.pathname}`).toBe("http://api.test/api/v1/auth/oauth/google/authorize");
       expect(location.searchParams.get("redirect_uri")).toBe(`${ORIGIN}/api/session/oauth/callback`);
       expect(location.searchParams.get("code_challenge_method")).toBe("S256");
-      const cookie = res.headers.getSetCookie().find((c) => c.startsWith("mera_oauth="))!;
+      const cookie = res.headers.getSetCookie().find((c) => c.startsWith("sparlby_oauth="))!;
       expect(cookie).toMatch(/HttpOnly/i);
       expect(cookie).toMatch(/SameSite=lax/i);
-      const stored = JSON.parse(decodeURIComponent(cookie.split(";")[0]!.slice("mera_oauth=".length))) as { v: string; next: string };
+      const stored = JSON.parse(decodeURIComponent(cookie.split(";")[0]!.slice("sparlby_oauth=".length))) as { v: string; next: string };
       expect(stored.next).toBe("/w/acme/team");
       expect(await pkceChallenge(stored.v)).toBe(location.searchParams.get("code_challenge"));
     } finally {
@@ -179,7 +179,7 @@ describe("OAuth with PKCE", () => {
   });
 
   function callback(query: string, verifierCookie?: string) {
-    const headers: Record<string, string> = verifierCookie ? { cookie: `mera_oauth=${encodeURIComponent(verifierCookie)}` } : {};
+    const headers: Record<string, string> = verifierCookie ? { cookie: `sparlby_oauth=${encodeURIComponent(verifierCookie)}` } : {};
     return new NextRequest(`${ORIGIN}/api/session/oauth/callback${query}`, { headers });
   }
   const verifier = JSON.stringify({ v: "v".repeat(43), next: "/w/acme/team" });
@@ -197,9 +197,9 @@ describe("OAuth with PKCE", () => {
     expect(res.status).toBe(200);
     expect(await res.text()).toContain('url=/w/acme/team"');
     const cookies = res.headers.getSetCookie();
-    expect(cookies.some((c) => c.startsWith("mera_at=at;"))).toBe(true);
-    expect(cookies.some((c) => c.startsWith("mera_rt=rt;"))).toBe(true);
-    expect(cookies.find((c) => c.startsWith("mera_oauth="))).toMatch(/Max-Age=0/i);
+    expect(cookies.some((c) => c.startsWith("sparlby_at=at;"))).toBe(true);
+    expect(cookies.some((c) => c.startsWith("sparlby_rt=rt;"))).toBe(true);
+    expect(cookies.find((c) => c.startsWith("sparlby_oauth="))).toMatch(/Max-Age=0/i);
   });
 
   it("callback sends provider errors back to /login with a message code", async () => {

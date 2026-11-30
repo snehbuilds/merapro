@@ -10,6 +10,7 @@ const POLICY_LINKS = [
   { href: "/terms", label: "Terms of Service" },
   { href: "/cookies", label: "Cookie Policy" },
   { href: "/security", label: "Security" },
+  { href: "/data-deletion", label: "Data Deletion" },
 ] as const;
 
 export interface PolicyHighlight {
@@ -29,9 +30,9 @@ export function PolicyShell({
   eyebrow,
   title,
   summary,
-  updatedAt = "November 29, 2026",
-  effectiveAt = "November 29, 2026",
-  appliesTo = "sparlby.com · API · MCP · Workspaces",
+  updatedAt = "November 30, 2026",
+  effectiveAt = "November 30, 2026",
+  appliesTo = "Sparlby Technologies · sparlby.com · API · MCP",
   highlights = [],
   sections,
 }: {
@@ -68,7 +69,11 @@ export function PolicyShell({
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#5a4f4f] sm:text-lg">{summary}</p>
 
             {/* Metadata strip */}
-            <dl className="mt-7 grid max-w-3xl gap-4 rounded-2xl border border-[#e5dac8] bg-[#fffcf7]/90 p-4 sm:grid-cols-3 sm:px-6">
+            <dl className="mt-7 grid max-w-4xl gap-4 rounded-2xl border border-[#e5dac8] bg-[#fffcf7]/90 p-4 sm:grid-cols-4 sm:px-6">
+              <div>
+                <dt className="font-mono text-[10.5px] tracking-[0.12em] text-[#766a6a] uppercase">Operator</dt>
+                <dd className="mt-1 text-sm font-semibold text-[#292323]">Sparlby Technologies</dd>
+              </div>
               <div>
                 <dt className="font-mono text-[10.5px] tracking-[0.12em] text-[#766a6a] uppercase">Last updated</dt>
                 <dd className="mt-1 text-sm font-semibold text-[#292323]">{updatedAt}</dd>

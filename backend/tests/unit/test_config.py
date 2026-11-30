@@ -63,8 +63,9 @@ def test_production_with_real_keys_boots() -> None:
 
 def test_mera_env_is_required(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("MERA_ENV", raising=False)
+    monkeypatch.delenv("SPARLBY_ENV", raising=False)
     fields = {k: v for k, v in GOOD.items() if k != "mera_env"}
-    with pytest.raises(ValidationError, match="mera_env"):
+    with pytest.raises(ValidationError, match="SPARLBY_ENV|mera_env"):
         Settings(_env_file=None, **fields)  # type: ignore[arg-type]
 
 

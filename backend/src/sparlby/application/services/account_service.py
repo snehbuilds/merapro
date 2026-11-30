@@ -667,6 +667,7 @@ class AccountService(WorkspaceScopedService):
                 account = existing
                 outcome, action = "reconnected", "account.reconnected"
             account.handle = str(identity["handle"])[:200]
+            account.external_user_id = identity.get("external_user_id")
             account.display_name = (identity["display_name"] or None) and str(
                 identity["display_name"]
             )[:200]
@@ -1253,6 +1254,7 @@ def _visible_groups(principal: Principal, group_ids: list[uuid.UUID]) -> list[uu
 def _identity_json(i: Any) -> dict[str, Any]:
     return {
         "platform_account_id": i.platform_account_id,
+        "external_user_id": getattr(i, "external_user_id", None),
         "handle": i.handle,
         "display_name": i.display_name,
         "avatar_url": i.avatar_url,

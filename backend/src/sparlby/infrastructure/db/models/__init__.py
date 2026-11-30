@@ -15,6 +15,7 @@ from sparlby.infrastructure.db.models.accounts import (
     AccountGroup,
     AccountGroupMember,
     MastodonApp,
+    MetaDeletionRequest,
     Notification,
     SocialAccount,
 )
@@ -131,6 +132,7 @@ __all__ = [
     "IdempotencyKey",
     "Insight",
     "MastodonApp",
+    "MetaDeletionRequest",
     "McpAgentBinding",
     "McpGrant",
     "McpOAuthCode",

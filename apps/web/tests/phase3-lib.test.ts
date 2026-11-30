@@ -66,8 +66,8 @@ describe("step-up for provider-only accounts", () => {
     vi.stubEnv("MERA_API_URL", "http://api.test");
     try {
       const res = await handleOAuthStart(new NextRequest(`${ORIGIN}/api/session/oauth/google/start?step_up=1&next=/w/acme/security`), "google");
-      const cookie = res.headers.getSetCookie().find((c) => c.startsWith("mera_oauth="))!;
-      const stored = JSON.parse(decodeURIComponent(cookie.split(";")[0]!.slice("mera_oauth=".length))) as { s?: number };
+      const cookie = res.headers.getSetCookie().find((c) => c.startsWith("sparlby_oauth="))!;
+      const stored = JSON.parse(decodeURIComponent(cookie.split(";")[0]!.slice("sparlby_oauth=".length))) as { s?: number };
       expect(stored.s).toBe(1);
     } finally {
       vi.unstubAllEnvs();
@@ -76,7 +76,7 @@ describe("step-up for provider-only accounts", () => {
     const upstream = vi.fn();
     const hop = await handleOAuthCallback(
       new NextRequest(`${ORIGIN}/api/session/oauth/callback?code=code-1234567890`, {
-        headers: { cookie: `mera_oauth=${encodeURIComponent(verifier)}` },
+        headers: { cookie: `sparlby_oauth=${encodeURIComponent(verifier)}` },
       }),
       { fetch: upstream as unknown as typeof fetch },
     );
@@ -94,12 +94,12 @@ describe("step-up for provider-only accounts", () => {
     });
     const res = await handleStepUp(
       new NextRequest(`${ORIGIN}/api/session/oauth/step-up?code=code-1234567890`, {
-        headers: { cookie: `mera_oauth=${encodeURIComponent(verifier)}; mera_at=at` },
+        headers: { cookie: `sparlby_oauth=${encodeURIComponent(verifier)}; sparlby_at=at` },
       }),
       { apiBaseUrl: "http://api.test", fetch: upstream as unknown as typeof fetch },
     );
     expect(res.headers.get("location")).toBe(`${ORIGIN}/w/acme/security#step_up=mera_ra_xyz`);
-    expect(res.headers.getSetCookie().find((c) => c.startsWith("mera_oauth="))).toMatch(/Max-Age=0/i);
+    expect(res.headers.getSetCookie().find((c) => c.startsWith("sparlby_oauth="))).toMatch(/Max-Age=0/i);
   });
 
   it("without a session the hop reports failure and calls nothing", async () => {
@@ -107,7 +107,7 @@ describe("step-up for provider-only accounts", () => {
     const upstream = vi.fn();
     const res = await handleStepUp(
       new NextRequest(`${ORIGIN}/api/session/oauth/step-up?code=code-1234567890`, {
-        headers: { cookie: `mera_oauth=${encodeURIComponent(verifier)}` },
+        headers: { cookie: `sparlby_oauth=${encodeURIComponent(verifier)}` },
       }),
       { fetch: upstream as unknown as typeof fetch },
     );

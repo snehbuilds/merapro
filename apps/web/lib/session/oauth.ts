@@ -38,6 +38,10 @@ export function isOAuthProvider(value: string): value is OAuthProvider {
 const VERIFIER_MAX_AGE = 10 * 60;
 
 export function verifierCookieName(production = isProduction()): string {
+  return `${production ? "__Host-" : ""}sparlby_oauth`;
+}
+
+function legacyVerifierCookieName(production = isProduction()): string {
   return `${production ? "__Host-" : ""}mera_oauth`;
 }
 
@@ -88,6 +92,7 @@ function loginWithError(request: NextRequest, code: string, next: string): NextR
   if (next !== DEFAULT_AFTER_LOGIN) url.searchParams.set("next", next);
   const res = NextResponse.redirect(url);
   res.cookies.set(verifierCookieName(), "", verifierCookieOptions(0));
+  res.cookies.set(legacyVerifierCookieName(), "", verifierCookieOptions(0));
   return res;
 }
 
@@ -112,7 +117,7 @@ export async function handleOAuthStart(request: NextRequest, provider: string): 
 }
 
 function readVerifier(request: NextRequest): { verifier: string; next: string; stepUp: boolean } | null {
-  const raw = request.cookies.get(verifierCookieName())?.value;
+  const raw = request.cookies.get(verifierCookieName())?.value ?? request.cookies.get(legacyVerifierCookieName())?.value;
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as { v?: unknown; next?: unknown; s?: unknown };
@@ -171,6 +176,7 @@ export async function handleOAuthCallback(
       if (next !== DEFAULT_AFTER_LOGIN) url.searchParams.set("next", next);
       const res = NextResponse.redirect(url);
       res.cookies.set(verifierCookieName(), "", verifierCookieOptions(0));
+  res.cookies.set(legacyVerifierCookieName(), "", verifierCookieOptions(0));
       setMfaCookie(res, challenge);
       return res;
     }
@@ -181,6 +187,7 @@ export async function handleOAuthCallback(
   const res = continueTo(next);
   applyCookieWrites(res.cookies, sessionCookieWrites(result.data));
   res.cookies.set(verifierCookieName(), "", verifierCookieOptions(0));
+  res.cookies.set(legacyVerifierCookieName(), "", verifierCookieOptions(0));
   return res;
 }
 
@@ -202,5 +209,6 @@ export async function handleStepUp(
   }
   const res = NextResponse.redirect(new URL(`${next}#${fragment}`, request.url));
   res.cookies.set(verifierCookieName(), "", verifierCookieOptions(0));
+  res.cookies.set(legacyVerifierCookieName(), "", verifierCookieOptions(0));
   return res;
 }

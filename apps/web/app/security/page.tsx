@@ -31,7 +31,8 @@ const SECTIONS: readonly PolicySection[] = [
     body: (
       <>
         <p>
-          Sparlby is engineered so that agent autonomy never bypasses tenant isolation or human sign-off:
+          Sparlby (operated by <strong className="text-[#292323]">Sparlby Technologies</strong>, Udyam registration date:
+          30 November 2026) is engineered so that agent autonomy never bypasses tenant isolation or human sign-off:
         </p>
         <div className="overflow-x-auto rounded-xl border border-[#e5dac8]">
           <table className="w-full border-collapse text-left text-sm">

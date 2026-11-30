@@ -351,6 +351,18 @@ class MetaConnector:
             },
         )
         user_token = long["access_token"]
+        meta_user_id: str | None = None
+        try:
+            me = await _call(
+                "GET",
+                f"{GRAPH}/me",
+                transport=self._t,
+                params={"fields": "id", "access_token": user_token},
+            )
+            if me.get("id"):
+                meta_user_id = str(me["id"])
+        except Exception:
+            log.warning("meta.me_lookup_failed", exc_info=True)
         pages = await _call(
             "GET",
             f"{GRAPH}/me/accounts",
@@ -376,6 +388,8 @@ class MetaConnector:
                     },
                 )
                 debug_data = debug_info.get("data", {})
+                if not meta_user_id and debug_data.get("user_id"):
+                    meta_user_id = str(debug_data["user_id"])
                 target_ids: set[str] = set()
                 for gs in debug_data.get("granular_scopes", []):
                     for tid in gs.get("target_ids", []):
@@ -418,15 +432,17 @@ class MetaConnector:
             linked = [p for p in data if p.get("instagram_business_account")]
             if not linked:
                 raise ConnectorError("no Page here has an Instagram business account linked")
-            identities = tuple(self._instagram(p, user_token) for p in linked)
+            identities = tuple(self._instagram(p, user_token, meta_user_id) for p in linked)
         else:
-            identities = tuple(self._page(p, user_token) for p in data)
+            identities = tuple(self._page(p, user_token, meta_user_id) for p in data)
         # Several Pages under one login: the person picks one when redeeming (P2-M1.5).
         if len(identities) == 1:
             return identities[0]
         return replace(identities[0], choices=identities)
 
-    def _instagram(self, page: dict[str, Any], user_token: str) -> ConnectedIdentity:
+    def _instagram(
+        self, page: dict[str, Any], user_token: str, meta_user_id: str | None = None
+    ) -> ConnectedIdentity:
         ig = page["instagram_business_account"]
         return ConnectedIdentity(
             platform_account_id=str(ig["id"]),
@@ -441,9 +457,12 @@ class MetaConnector:
             },
             granted_scopes=list(self.IG_SCOPES),
             expires_at=None,
+            external_user_id=meta_user_id,
         )
 
-    def _page(self, page: dict[str, Any], user_token: str) -> ConnectedIdentity:
+    def _page(
+        self, page: dict[str, Any], user_token: str, meta_user_id: str | None = None
+    ) -> ConnectedIdentity:
         pic = (
             page.get("picture", {}).get("data", {}).get("url")
             if isinstance(page.get("picture"), dict)
@@ -458,6 +477,7 @@ class MetaConnector:
             credentials={"access_token": page["access_token"], "user_token": user_token},
             granted_scopes=list(self.PAGE_SCOPES),
             expires_at=None,  # Page tokens from a long-lived user token do not expire
+            external_user_id=meta_user_id,
         )
 
     async def refresh(self, credentials: dict[str, Any]) -> tuple[dict[str, Any], datetime | None]:

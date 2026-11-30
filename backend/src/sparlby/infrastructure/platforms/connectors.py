@@ -41,6 +41,7 @@ class ConnectedIdentity:
     credentials: dict[str, Any]
     granted_scopes: list[str]
     expires_at: datetime | None
+    external_user_id: str | None = None
     # Several Pages under one login (P2-M1.5): every one, this identity among them. The
     # person picks one when redeeming, and only the chosen credentials are kept.
     choices: tuple[ConnectedIdentity, ...] = ()

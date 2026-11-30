@@ -20,6 +20,7 @@ from sparlby.api.middleware.request_id import RequestIdMiddleware
 from sparlby.api.middleware.request_log import RequestLogMiddleware
 from sparlby.api.v1 import router as v1_router
 from sparlby.api.v1.routers.mcp import well_known as mcp_well_known
+from sparlby.api.v1.routers.meta_webhooks import router as meta_webhooks_router
 from sparlby.application.channels.factory import build_bot, build_whatsapp_bot
 from sparlby.application.digests import DigestPreferences
 from sparlby.application.drafting.factory import build_drafting
@@ -44,6 +45,7 @@ from sparlby.application.services.mcp_auth_service import McpAuthService
 from sparlby.application.services.mcp_registry_service import McpRegistryService
 from sparlby.application.services.media_generation_service import MediaGenerationService
 from sparlby.application.services.media_service import MediaService
+from sparlby.application.services.meta_compliance_service import MetaComplianceService
 from sparlby.application.services.oauth_service import OAuthService
 from sparlby.application.services.orchestration_service import OrchestrationService
 from sparlby.application.services.post_service import PostService
@@ -254,6 +256,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.privacy_service = PrivacyService(
             sessionmaker, object_store, deferrer, security=app.state.security_service
         )
+        app.state.meta_compliance_service = MetaComplianceService(
+            sessionmaker,
+            app_secret=(
+                settings.meta_app_secret.get_secret_value()
+                if settings.meta_app_secret
+                else None
+            ),
+            public_url=settings.mera_public_url,
+            hash_secret=settings.mera_secret_key.get_secret_value(),
+        )
         try:
             yield
         finally:
@@ -290,6 +302,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     install_error_handlers(app)
     app.include_router(health_router)
     app.include_router(mcp_well_known)
+    app.include_router(meta_webhooks_router)
     app.include_router(v1_router, prefix=API_PREFIX)
     return app
 

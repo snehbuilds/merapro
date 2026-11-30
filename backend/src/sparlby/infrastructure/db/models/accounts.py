@@ -22,6 +22,7 @@ class SocialAccount(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
 
     platform: Mapped[str] = mapped_column(Text, nullable=False)
     platform_account_id: Mapped[str] = mapped_column(Text, nullable=False)
+    external_user_id: Mapped[str | None] = mapped_column(Text)
     handle: Mapped[str] = mapped_column(Text, nullable=False)
     display_name: Mapped[str | None] = mapped_column(Text)
     nickname: Mapped[str] = mapped_column(Text, nullable=False)
@@ -142,3 +143,20 @@ class Notification(UUIDPrimaryKey, TenantScoped, Base):
     read_by: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("user.id", ondelete="SET NULL")
     )
+
+
+class MetaDeletionRequest(UUIDPrimaryKey, Base):
+    """Publicly verifiable Meta data-deletion / deauthorization status record (no PII)."""
+
+    __tablename__ = "meta_deletion_request"
+
+    confirmation_code: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
+    meta_user_id_hash: Mapped[str] = mapped_column(Text, nullable=False)
+    request_type: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default="completed")
+    accounts_affected: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+    jobs_cancelled: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+    requested_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

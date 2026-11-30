@@ -16,6 +16,10 @@ import { csrfRejection } from "./csrf";
 const MAX_AGE = 5 * 60;
 
 export function mfaCookieName(production = isProduction()): string {
+  return `${production ? "__Host-" : ""}sparlby_mfa`;
+}
+
+function legacyMfaCookieName(production = isProduction()): string {
   return `${production ? "__Host-" : ""}mera_mfa`;
 }
 
@@ -30,7 +34,9 @@ export function setMfaCookie(res: NextResponse, token: string): void {
 }
 
 function clearMfaCookie(res: NextResponse): void {
-  res.cookies.set(mfaCookieName(), "", { httpOnly: true, secure: isProduction(), sameSite: "strict", path: "/", maxAge: 0 });
+  const opts = { httpOnly: true, secure: isProduction(), sameSite: "strict", path: "/", maxAge: 0 } as const;
+  res.cookies.set(mfaCookieName(), "", opts);
+  res.cookies.set(legacyMfaCookieName(), "", opts);
 }
 
 /** The API's `mfa_required` error carries the challenge in `error.detail`. */
@@ -55,7 +61,7 @@ export async function handleMfa(
 ): Promise<Response> {
   const rejected = csrfRejection(request);
   if (rejected) return rejected;
-  const token = request.cookies.get(mfaCookieName())?.value;
+  const token = request.cookies.get(mfaCookieName())?.value ?? request.cookies.get(legacyMfaCookieName())?.value;
   if (!token) return errorResponse(401, "invalid_mfa_challenge", "That sign-in has expired. Start again.");
   let code = "";
   try {
