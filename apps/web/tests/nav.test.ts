@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NAV_GROUPS, PALETTE_ORDER, SCREENS, paletteScreens, screenFromPath, visibleNav } from "@/lib/nav";
+import { NAV_GROUPS, PALETTE_ORDER, SCREENS, paletteScreens, screenFromPath, screenHref, visibleNav } from "@/lib/nav";
 import { resolveTheme, THEME_PALETTES } from "@/lib/theme";
 
 describe("navigation model", () => {
@@ -26,8 +26,17 @@ describe("navigation model", () => {
 
   it("finds the screen from a workspace path", () => {
     expect(screenFromPath("/w/acme/approvals")).toBe("approvals");
+    expect(screenFromPath("/w/acme/settings")).toBe("settings");
+    expect(screenFromPath("/w/acme/settings/general")).toBe("settings");
+    expect(screenFromPath("/w/acme/settings/ai")).toBe("settings");
+    expect(screenFromPath("/w/acme/settings/developer")).toBe("settings");
     expect(screenFromPath("/w/acme/nope")).toBeUndefined();
     expect(screenFromPath("/")).toBeUndefined();
+  });
+
+  it("links settings screen to general settings subpage", () => {
+    expect(screenHref("acme", "settings")).toBe("/w/acme/settings/general");
+    expect(screenHref("acme", "dashboard")).toBe("/w/acme/dashboard");
   });
 });
 

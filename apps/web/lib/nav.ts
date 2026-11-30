@@ -285,6 +285,7 @@ export function paletteScreens(flags: FeatureFlags = defaultFeatures): Screen[] 
 }
 
 export function screenHref(workspace: string, id: ScreenId): string {
+  if (id === "settings") return `/w/${workspace}/settings/general`;
   return `/w/${workspace}/${id}`;
 }
 
