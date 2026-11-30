@@ -45,6 +45,10 @@ from sparlby.infrastructure.db.models import (
 )
 from sparlby.infrastructure.db.repositories.audit import AuditEntry, record
 from sparlby.infrastructure.db.session import system_scan_transaction, workspace_transaction
+from sparlby.infrastructure.platforms.rate_limit_tracker import (
+    rate_limit_tracker,
+    token_usage_key,
+)
 
 log = structlog.get_logger(__name__)
 PER_ACCOUNT = 20
@@ -66,15 +70,21 @@ METRIC_KEYS = frozenset(
 )
 
 
-def next_sync(published_at: datetime, now: datetime) -> datetime | None:
+def next_sync(
+    published_at: datetime, now: datetime, *, backoff_multiplier: float = 1.0
+) -> datetime | None:
     age = now - published_at
     if age < timedelta(days=1):
-        return now + timedelta(hours=1)
-    if age < timedelta(days=7):
-        return now + timedelta(hours=6)
-    if age < timedelta(days=30):
-        return now + timedelta(days=1)
-    return None
+        delay = timedelta(hours=1)
+    elif age < timedelta(days=7):
+        delay = timedelta(hours=6)
+    elif age < timedelta(days=30):
+        delay = timedelta(days=1)
+    else:
+        return None
+    if backoff_multiplier > 1.0:
+        delay = min(delay * backoff_multiplier, timedelta(days=2))
+    return now + delay
 
 
 def window(now: datetime) -> datetime:
@@ -214,12 +224,106 @@ class MetricsSync:
         for p in due:
             if len(per_account[p.social_account_id]) < PER_ACCOUNT:
                 per_account[p.social_account_id].append(p)
-        # Round robin across accounts.
-        queue: list[PublishedPost] = []
-        lists = list(per_account.values())
-        for i in range(PER_ACCOUNT):
-            queue.extend(lst[i] for lst in lists if i < len(lst))
         blocked: set[uuid.UUID] = set()
+
+        def _usage_key(acct: SocialAccount, creds: dict[str, Any]) -> str:
+            tok = str(creds.get("access_token") or "")
+            if not tok:
+                return f"{acct.platform}:{acct.id}"
+            plat = (
+                "meta" if acct.platform in ("facebook", "instagram", "threads") else acct.platform
+            )
+            return token_usage_key(plat, tok)
+
+        # Batch-capable adapters (Meta) fetch all due posts for an account at once.
+        single_post_lists: list[list[PublishedPost]] = []
+        for acct_id, acct_posts in per_account.items():
+            account = accounts.get(acct_id)
+            adapter = self._adapters.get(acct_posts[0].platform)
+            if (
+                account is None
+                or adapter is None
+                or account.status != "active"
+                or account.credentials_ct is None
+            ):
+                for p in acct_posts:
+                    counts["skipped"] += 1
+                    await self._reschedule(workspace_id, p.id, now + timedelta(hours=6))
+                continue
+            batch_fn = getattr(adapter, "batch_post_metrics", None)
+            if batch_fn is None:
+                single_post_lists.append(acct_posts)
+                continue
+            creds = self._creds(account)
+            ukey = _usage_key(account, creds)
+            cooldown = rate_limit_tracker.cooldown_seconds(ukey)
+            if cooldown > 0:
+                blocked.add(account.id)
+                for p in acct_posts:
+                    await self._reschedule(workspace_id, p.id, now + timedelta(seconds=cooldown))
+                    counts["rate_limited"] += 1
+                continue
+            try:
+                by_post: dict[str, list[MetricReading]] = await batch_fn(
+                    creds, account.platform_account_id, [p.platform_post_id for p in acct_posts]
+                )
+            except RateLimited as exc:
+                blocked.add(account.id)
+                delay = max(60, exc.retry_after or 900)
+                for p in acct_posts:
+                    await self._reschedule(workspace_id, p.id, now + timedelta(seconds=delay))
+                    counts["rate_limited"] += 1
+                continue
+            except AuthExpired as exc:
+                blocked.add(account.id)
+                await self._mark_needs_reauth(workspace_id, account.id, exc)
+                for p in acct_posts:
+                    await self._reschedule(workspace_id, p.id, now + timedelta(hours=6))
+                    counts["auth"] += 1
+                continue
+            except PublishError as exc:
+                log.exception(
+                    "metrics.post_sync_failed",
+                    message=(
+                        "Platform request for post metrics failed; the post will be retried in one "
+                        "hour."
+                    ),
+                    workspace_id=str(workspace_id),
+                    social_account_id=str(account.id),
+                    platform=account.platform,
+                    error_type=type(exc).__name__,
+                    status=exc.status,
+                    retryable=exc.retryable,
+                )
+                for p in acct_posts:
+                    await self._reschedule(workspace_id, p.id, now + timedelta(hours=1))
+                    counts["failed"] += 1
+                continue
+            mult = rate_limit_tracker.backoff_multiplier(ukey)
+            async with workspace_transaction(self._sm, WorkspaceContext(workspace_id)) as s:
+                for p in acct_posts:
+                    pp = await s.get(PublishedPost, p.id, with_for_update=True)
+                    if pp is None:
+                        continue
+                    readings = by_post.get(p.platform_post_id, [])
+                    written = await write_snapshots(
+                        s,
+                        workspace_id=workspace_id,
+                        subject_type="post",
+                        account_id=pp.social_account_id,
+                        readings=readings,
+                        captured_at=window(now),
+                        published=pp,
+                    )
+                    pp.metrics_synced_at = now
+                    pp.next_metrics_at = next_sync(pp.published_at, now, backoff_multiplier=mult)
+                    counts["snapshots"] += written
+                    counts["posts"] += 1
+
+        # Round robin across accounts for single-post adapters.
+        queue: list[PublishedPost] = []
+        for i in range(PER_ACCOUNT):
+            queue.extend(lst[i] for lst in single_post_lists if i < len(lst))
         for p in queue:
             account = accounts.get(p.social_account_id)
             adapter = self._adapters.get(p.platform)
@@ -235,9 +339,17 @@ class MetricsSync:
             if account.id in blocked:
                 counts["deferred"] += 1
                 continue
+            creds = self._creds(account)
+            ukey = _usage_key(account, creds)
+            cooldown = rate_limit_tracker.cooldown_seconds(ukey)
+            if cooldown > 0:
+                blocked.add(account.id)
+                await self._reschedule(workspace_id, p.id, now + timedelta(seconds=cooldown))
+                counts["rate_limited"] += 1
+                continue
             try:
                 readings = await adapter.post_metrics(
-                    self._creds(account), account.platform_account_id, p.platform_post_id
+                    creds, account.platform_account_id, p.platform_post_id
                 )
             except RateLimited as exc:
                 blocked.add(account.id)
@@ -308,7 +420,10 @@ class MetricsSync:
                     published=pp,
                 )
                 pp.metrics_synced_at = now
-                pp.next_metrics_at = next_sync(pp.published_at, now)
+                mult = rate_limit_tracker.backoff_multiplier(ukey)
+                pp.next_metrics_at = next_sync(
+                    pp.published_at, now, backoff_multiplier=mult
+                )
                 counts["snapshots"] += written
                 counts["posts"] += 1
         # Followers, once a day per account.

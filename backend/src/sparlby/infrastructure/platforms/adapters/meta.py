@@ -31,13 +31,19 @@ from typing import Any
 import httpx
 
 from sparlby.domain.ports.platform_adapter import (
+    AuthExpired,
     MetricReading,
     PermanentError,
     PublishPayload,
     PublishResult,
+    RateLimited,
     TransientError,
 )
 from sparlby.infrastructure.platforms.adapters.http import PlatformHTTP, same_text
+from sparlby.infrastructure.platforms.rate_limit_tracker import (
+    rate_limit_tracker,
+    token_usage_key,
+)
 
 # Keep this pinned to Meta's current Graph release.  A version is deliberately explicit:
 # relying on an app's default version makes a platform upgrade an invisible production change.
@@ -73,6 +79,75 @@ def _num(v: Any) -> float | None:
         return None
 
 
+MAX_BATCH_SIZE = 50
+_META_RATE_LIMIT_CODES = frozenset({4, 17, 32, 613})
+_META_AUTH_CODES = frozenset({102, 190})
+
+
+def _parse_insight_value(body: dict[str, Any]) -> float | None:
+    data = body.get("data") or []
+    values = (data[0].get("values") or [{}]) if data else [{}]
+    raw = values[-1].get("value") if values else None
+    if raw is None and data:
+        raw = (data[0].get("total_value") or {}).get("value")
+    return _num(raw)
+
+
+async def execute_batch(
+    http: PlatformHTTP, token: str, requests: list[dict[str, str]]
+) -> list[tuple[int, dict[str, Any]]]:
+    """Execute up to 50 Graph API requests per ``POST /`` batch call."""
+    results: list[tuple[int, dict[str, Any]]] = []
+    usage_key = token_usage_key("meta", token)
+    for start in range(0, len(requests), MAX_BATCH_SIZE):
+        chunk = requests[start : start + MAX_BATCH_SIZE]
+        resp = await http.json(
+            "POST",
+            GRAPH,
+            data={"access_token": token, "batch": json.dumps(chunk), "include_headers": "true"},
+        )
+        items = resp.get("data") or []
+        if not isinstance(items, list):
+            raise TransientError("Meta batch response was not a list")
+        for item in items:
+            if not isinstance(item, dict):
+                results.append((500, {}))
+                continue
+            code = int(item.get("code") or 500)
+            raw_headers = item.get("headers") or []
+            if isinstance(raw_headers, list):
+                hdr_map = {
+                    str(h["name"]): str(h["value"])
+                    for h in raw_headers
+                    if isinstance(h, dict) and "name" in h and "value" in h
+                }
+                if hdr_map:
+                    await rate_limit_tracker.record_headers_async(usage_key, hdr_map)
+            raw_body = item.get("body")
+            parsed: dict[str, Any] = {}
+            if isinstance(raw_body, str) and raw_body:
+                try:
+                    decoded = json.loads(raw_body)
+                    if isinstance(decoded, dict):
+                        parsed = decoded
+                except ValueError:
+                    pass
+            elif isinstance(raw_body, dict):
+                parsed = raw_body
+            err = parsed.get("error") if isinstance(parsed, dict) else None
+            err_code = err.get("code") if isinstance(err, dict) else None
+            err_msg = str((err or {}).get("message") or f"HTTP {code}")[:300]
+            if code == 401 or err_code in _META_AUTH_CODES:
+                raise AuthExpired(err_msg, status=code)
+            if code == 429 or err_code in _META_RATE_LIMIT_CODES:
+                delay = rate_limit_tracker.cooldown_seconds(usage_key) or 300
+                raise RateLimited(err_msg, retry_after=delay)
+            if code >= 500:
+                raise TransientError(err_msg, status=code)
+            results.append((code, parsed))
+    return results
+
+
 async def _insights(
     http: PlatformHTTP, object_id: str, token: str, metrics: dict[str, str]
 ) -> dict[str, float | None]:
@@ -88,13 +163,34 @@ async def _insights(
         except PermanentError:
             out[key] = None  # not reported for this object or retired by the platform
             continue
-        data = body.get("data") or []
-        values = (data[0].get("values") or [{}]) if data else [{}]
-        raw = values[-1].get("value") if values else None
-        if raw is None and data:
-            raw = (data[0].get("total_value") or {}).get("value")
-        out[key] = _num(raw)
+        out[key] = _parse_insight_value(body)
     return out
+
+
+_FB_INSIGHT_METRICS = {
+    "post_impressions": "impressions",
+    "post_impressions_unique": "reach",
+    "post_clicks": "clicks",
+}
+
+
+def _fb_readings(counts: dict[str, Any], ins: dict[str, float | None]) -> list[MetricReading]:
+    return [
+        MetricReading("impressions", ins["impressions"], "insights.post_impressions"),
+        MetricReading("reach", ins["reach"], "insights.post_impressions_unique"),
+        MetricReading("clicks", ins["clicks"], "insights.post_clicks"),
+        MetricReading(
+            "likes",
+            _num(((counts.get("reactions") or {}).get("summary") or {}).get("total_count")),
+            "reactions.summary.total_count",
+        ),
+        MetricReading(
+            "comments",
+            _num(((counts.get("comments") or {}).get("summary") or {}).get("total_count")),
+            "comments.summary.total_count",
+        ),
+        MetricReading("shares", _num((counts.get("shares") or {}).get("count", 0)), "shares.count"),
+    ]
 
 
 class FacebookPageAdapter:
@@ -250,30 +346,41 @@ class FacebookPageAdapter:
             self._http,
             platform_post_id,
             token,
-            {
-                "post_impressions": "impressions",
-                "post_impressions_unique": "reach",
-                "post_clicks": "clicks",
-            },
+            _FB_INSIGHT_METRICS,
         )
-        return [
-            MetricReading("impressions", ins["impressions"], "insights.post_impressions"),
-            MetricReading("reach", ins["reach"], "insights.post_impressions_unique"),
-            MetricReading("clicks", ins["clicks"], "insights.post_clicks"),
-            MetricReading(
-                "likes",
-                _num(((counts.get("reactions") or {}).get("summary") or {}).get("total_count")),
-                "reactions.summary.total_count",
-            ),
-            MetricReading(
-                "comments",
-                _num(((counts.get("comments") or {}).get("summary") or {}).get("total_count")),
-                "comments.summary.total_count",
-            ),
-            MetricReading(
-                "shares", _num((counts.get("shares") or {}).get("count", 0)), "shares.count"
-            ),
-        ]
+        return _fb_readings(counts, ins)
+
+    async def batch_post_metrics(
+        self, credentials: dict[str, Any], platform_account_id: str, platform_post_ids: list[str]
+    ) -> dict[str, list[MetricReading]]:
+        if not platform_post_ids:
+            return {}
+        token = str(credentials.get("access_token", ""))
+        fields = (
+            "shares,reactions.summary(total_count).limit(0),"
+            "comments.summary(total_count).limit(0)"
+        )
+        metric_items = list(_FB_INSIGHT_METRICS.items())
+        requests: list[dict[str, str]] = []
+        for post_id in platform_post_ids:
+            requests.append({"method": "GET", "relative_url": f"{post_id}?fields={fields}"})
+            for platform_name, _ in metric_items:
+                requests.append(
+                    {"method": "GET", "relative_url": f"{post_id}/insights?metric={platform_name}"}
+                )
+        responses = await execute_batch(self._http, token, requests)
+        stride = 1 + len(metric_items)
+        out: dict[str, list[MetricReading]] = {}
+        for idx, post_id in enumerate(platform_post_ids):
+            base = idx * stride
+            counts_code, counts_body = responses[base]
+            counts = counts_body if counts_code < 400 else {}
+            ins: dict[str, float | None] = {}
+            for m_idx, (_, key) in enumerate(metric_items):
+                m_code, m_body = responses[base + 1 + m_idx]
+                ins[key] = _parse_insight_value(m_body) if m_code < 400 else None
+            out[post_id] = _fb_readings(counts, ins)
+        return out
 
     async def account_metrics(
         self, credentials: dict[str, Any], platform_account_id: str
@@ -286,6 +393,16 @@ class FacebookPageAdapter:
         )
         value = body.get("followers_count", body.get("fan_count"))
         return [MetricReading("followers", _num(value), "followers_count")]
+
+
+_IG_INSIGHT_METRICS = {
+    "views": "impressions",
+    "reach": "reach",
+    "likes": "likes",
+    "comments": "comments",
+    "shares": "shares",
+    "saved": "saves",
+}
 
 
 class InstagramAdapter:
@@ -401,16 +518,33 @@ class InstagramAdapter:
             self._http,
             platform_post_id,
             token,
-            {
-                "views": "impressions",
-                "reach": "reach",
-                "likes": "likes",
-                "comments": "comments",
-                "shares": "shares",
-                "saved": "saves",
-            },
+            _IG_INSIGHT_METRICS,
         )
         return [MetricReading(k, v, f"insights.{k}") for k, v in ins.items()]
+
+    async def batch_post_metrics(
+        self, credentials: dict[str, Any], platform_account_id: str, platform_post_ids: list[str]
+    ) -> dict[str, list[MetricReading]]:
+        if not platform_post_ids:
+            return {}
+        token = str(credentials.get("access_token", ""))
+        metric_items = list(_IG_INSIGHT_METRICS.items())
+        requests = [
+            {"method": "GET", "relative_url": f"{post_id}/insights?metric={platform_name}"}
+            for post_id in platform_post_ids
+            for platform_name, _ in metric_items
+        ]
+        responses = await execute_batch(self._http, token, requests)
+        stride = len(metric_items)
+        out: dict[str, list[MetricReading]] = {}
+        for idx, post_id in enumerate(platform_post_ids):
+            base = idx * stride
+            ins: dict[str, float | None] = {}
+            for m_idx, (_, key) in enumerate(metric_items):
+                m_code, m_body = responses[base + m_idx]
+                ins[key] = _parse_insight_value(m_body) if m_code < 400 else None
+            out[post_id] = [MetricReading(k, v, f"insights.{k}") for k, v in ins.items()]
+        return out
 
     async def account_metrics(
         self, credentials: dict[str, Any], platform_account_id: str

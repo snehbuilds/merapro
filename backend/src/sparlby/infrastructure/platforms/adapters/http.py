@@ -27,6 +27,10 @@ from sparlby.domain.ports.platform_adapter import (
     RateLimited,
     TransientError,
 )
+from sparlby.infrastructure.platforms.rate_limit_tracker import (
+    rate_limit_tracker,
+    token_usage_key,
+)
 
 TIMEOUT = httpx.Timeout(30.0, connect=10.0)
 MAX_ERROR = 300
@@ -132,6 +136,16 @@ class PlatformHTTP:
             ) from exc
         except httpx.TransportError as exc:
             raise TransientError(f"could not reach the platform ({type(exc).__name__})") from exc
+        if "x-business-use-case-usage" in resp.headers or "x-app-usage" in resp.headers:
+            token = (
+                (params or {}).get("access_token")
+                or (data or {}).get("access_token")
+                or hdrs.get("Authorization", "").removeprefix("Bearer ").strip()
+            )
+            if token:
+                await rate_limit_tracker.record_headers_async(
+                    token_usage_key("meta", str(token)), resp.headers
+                )
         raise_for(resp, is_auth_error=self._is_auth)
         return resp
 
