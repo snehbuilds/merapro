@@ -78,6 +78,7 @@ export function Rail({ liveCounts }: { liveCounts?: NavCounts }) {
                     <li key={item.id}>
                       <Link
                         href={screenHref(workspace.slug, item.id)}
+                        prefetch={false}
                         data-slot="nav-item"
                         aria-current={isHere ? "page" : undefined}
                         onClick={() => setRailOpen(false)}

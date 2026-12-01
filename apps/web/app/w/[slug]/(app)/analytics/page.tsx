@@ -42,6 +42,7 @@ export default async function AnalyticsPage({
     optional(
       client
         .get<{ 200: { data: Record<string, unknown>[] } }, unknown, false>({
+          security: [{ scheme: "bearer", type: "http" }],
           url: "/api/v1/workspaces/{workspace_id}/analytics/posts",
           path,
           query: { ...scope, limit: 50 },
