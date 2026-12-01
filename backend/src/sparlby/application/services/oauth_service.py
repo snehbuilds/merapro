@@ -255,6 +255,12 @@ class OAuthService:
             )
         ).scalar_one_or_none()
         if known is not None:
+            if identity.picture:
+                await s.execute(
+                    update(User)
+                    .where(User.id == known, User.deleted_at.is_(None))
+                    .values(avatar_url=identity.picture)
+                )
             return known
         vouched = p.trusts_email and identity.email_verified is True
         existing = None
@@ -268,6 +274,8 @@ class OAuthService:
                 return None
             user_id = existing.id
             action = "auth.oauth_linked"
+            if identity.picture and not existing.avatar_url:
+                existing.avatar_url = identity.picture
             if existing.email_verified_at is None:
                 # Nobody had proved this address; the provider now has. Whoever registered
                 # it without proof is evicted: password removed, sessions and other sign-in
@@ -289,6 +297,7 @@ class OAuthService:
                 id=uuid7(),
                 email=identity.email,
                 display_name=(identity.name or identity.email.split("@")[0])[:120],
+                avatar_url=identity.picture,
                 password_hash=None,
                 email_verified_at=now if vouched else None,
             )

@@ -16,6 +16,7 @@ class OidcIdentity:
     email: str | None
     email_verified: bool
     name: str | None
+    picture: str | None = None
 
 
 class OidcProvider(Protocol):

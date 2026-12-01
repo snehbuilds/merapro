@@ -102,11 +102,18 @@ class OidcClient:
             raise OidcError("unexpected issuer")
         if claims["nonce"] != nonce:
             raise OidcError("nonce mismatch")
+        raw_picture = claims.get("picture")
+        picture = (
+            raw_picture
+            if isinstance(raw_picture, str) and raw_picture.startswith(("https://", "http://"))
+            else None
+        )
         return OidcIdentity(
             subject=str(claims["sub"]),
             email=claims.get("email"),
             email_verified=claims.get("email_verified") is True,  # never a truthy string
             name=claims.get("name"),
+            picture=picture,
         )
 
 

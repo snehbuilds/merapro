@@ -26,6 +26,7 @@ export interface ShellUser {
   name: string;
   email: string;
   initials: string;
+  avatarUrl?: string | null;
   /** Unverified accounts can't accept invitations (GET /auth/me email_verified). */
   emailVerified: boolean;
 }
@@ -71,6 +72,7 @@ export function toShellUser(user: MeOut): ShellUser {
     name: user.display_name,
     email: user.email,
     initials: initials(user.display_name),
+    avatarUrl: (user as { avatar_url?: string | null }).avatar_url ?? null,
     emailVerified: user.email_verified,
   };
 }

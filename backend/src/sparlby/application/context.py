@@ -36,6 +36,7 @@ class AuthenticatedUser:
     display_name: str
     api_key: ApiKeyGrant | None = None
     email_verified: bool = False
+    avatar_url: str | None = None
     # P2-M2.3: an Admin or Owner without MFA while it is enforced acts as an Editor until
     # they enrol (set by AuthService.authenticate).
     mfa_missing: bool = False

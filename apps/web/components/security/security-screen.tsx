@@ -12,7 +12,8 @@ import {
 } from "@sparlby/sdk";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import QRCode from "qrcode";
+import { useEffect, useState, type FormEvent } from "react";
 import { Topbar } from "@/components/shell/topbar";
 import { StepUpPrompt, useStepUpProof } from "@/components/sparlby/step-up";
 import { Button } from "@/components/ui/button";
@@ -163,14 +164,20 @@ function TwoStep({ status, workspaceSlug }: { status: SecurityOut; workspaceSlug
         ) : setup ? (
           <form className="grid gap-3" onSubmit={confirm} aria-label="Confirm authenticator">
             <p className="text-sm">
-              Add this key to an authenticator app (1Password, Google Authenticator, Authy…), then enter the code it shows.
+              Scan this QR code with an authenticator app (1Password, Google Authenticator, Authy…), or enter the key manually, then enter the code it shows.
             </p>
-            <code className="rounded-sm bg-surface-sunken px-2 py-1.5 font-mono text-sm break-all" aria-label="Setup key">
-              {setup.secret}
-            </code>
-            <a className="text-caption text-accent hover:underline" href={setup.uri}>
-              Open in an authenticator app on this device
-            </a>
+            <div className="flex flex-wrap items-start gap-4">
+              <TotpQrCode uri={setup.uri} />
+              <div className="grid min-w-0 flex-1 gap-2">
+                <span className="text-xs font-medium text-fg-muted">Manual setup key</span>
+                <code className="rounded-sm bg-surface-sunken px-2 py-1.5 font-mono text-sm break-all" aria-label="Setup key">
+                  {setup.secret}
+                </code>
+                <a className="text-caption text-accent hover:underline" href={setup.uri}>
+                  Open in an authenticator app on this device
+                </a>
+              </div>
+            </div>
             <Field label="Code from the app">
               <Input value={code} inputMode="numeric" autoComplete="one-time-code" onChange={(e) => setCode(e.target.value)} />
             </Field>
@@ -205,6 +212,30 @@ function TwoStep({ status, workspaceSlug }: { status: SecurityOut; workspaceSlug
       </PanelBody>
       <PanelFoot>Turning it on signs every session out, this one too: sign in again with your new code.</PanelFoot>
     </Panel>
+  );
+}
+
+function TotpQrCode({ uri }: { uri: string }) {
+  const [src, setSrc] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    QRCode.toDataURL(uri, { width: 176, margin: 1 })
+      .then((url) => {
+        if (!cancelled) setSrc(url);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [uri]);
+  if (!src) return null;
+  return (
+    /* eslint-disable-next-line @next/next/no-img-element */
+    <img
+      src={src}
+      alt="QR code for authenticator app"
+      className="size-44 shrink-0 rounded-md border border-border bg-white p-1.5"
+    />
   );
 }
 

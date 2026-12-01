@@ -520,6 +520,7 @@ class AuthService:
             email=user.email,
             display_name=user.display_name,
             email_verified=user.email_verified_at is not None,
+            avatar_url=user.avatar_url,
             mfa_missing=self._mfa_enforced and not exempt and user.mfa_enabled_at is None,
             mfa_exempt=exempt,
         )

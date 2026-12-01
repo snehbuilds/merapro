@@ -52,6 +52,7 @@ class MembershipOut(BaseModel):
 
 class MeOut(UserOut):
     email_verified: bool
+    avatar_url: str | None = None
     workspace_memberships: list[MembershipOut]
 
 
@@ -89,6 +90,7 @@ async def me(user: HumanUser, auth: Auth) -> MeOut:
         email=user.email,
         display_name=user.display_name,
         email_verified=user.email_verified,
+        avatar_url=user.avatar_url,
         workspace_memberships=[
             MembershipOut(workspace_id=m.workspace_id, role=m.role) for m in memberships
         ],

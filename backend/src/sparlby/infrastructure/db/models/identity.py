@@ -37,7 +37,7 @@ class Workspace(UUIDPrimaryKey, Timestamps, Base):
     )
 
     name: Mapped[str] = mapped_column(Text, nullable=False)
-    slug: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
+    slug: Mapped[str] = mapped_column(Text, nullable=False)
     workspace_type: Mapped[str] = mapped_column(Text, nullable=False, server_default="team")
     timezone: Mapped[str] = mapped_column(Text, nullable=False, server_default="UTC")
     settings: Mapped[dict[str, Any]] = mapped_column(

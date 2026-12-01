@@ -91,6 +91,21 @@ class WorkspaceService(WorkspaceScopedService):
                 "Use 1-48 lowercase letters, digits and hyphens.", code="invalid_slug", field="slug"
             )
         timezone = canonicalize_timezone(timezone)
+        async with user_transaction(self._sm, user.user_id) as s:
+            taken = (
+                await s.execute(
+                    select(Workspace.id)
+                    .join(WorkspaceMember, WorkspaceMember.workspace_id == Workspace.id)
+                    .where(
+                        WorkspaceMember.user_id == user.user_id,
+                        Workspace.slug == slug,
+                        Workspace.deleted_at.is_(None),
+                    )
+                    .limit(1)
+                )
+            ).first()
+            if taken is not None:
+                raise ConflictError("That slug is taken.", code="slug_taken", field="slug")
         ws_id = uuid7()
         try:
             # Creating a tenant: the context is the new id, so RLS WITH CHECK admits it.

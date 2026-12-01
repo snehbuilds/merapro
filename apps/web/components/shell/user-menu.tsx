@@ -27,6 +27,7 @@ export function UserMenu() {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [avatarFailed, setAvatarFailed] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
@@ -101,12 +102,23 @@ export function UserMenu() {
         onKeyDown={onButtonKey}
         className="flex w-full items-center gap-2 rounded-md px-1 py-0.5 text-left text-caption text-rail-fg hover:bg-rail-hover hover:text-rail-hi"
       >
-        <b
-          aria-hidden="true"
-          className="grid size-[22px] shrink-0 place-items-center rounded-full bg-rail-active text-[10.5px] font-semibold text-rail-hi"
-        >
-          {user.initials}
-        </b>
+        {user.avatarUrl && !avatarFailed ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={user.avatarUrl}
+            alt=""
+            referrerPolicy="no-referrer"
+            onError={() => setAvatarFailed(true)}
+            className="size-[22px] shrink-0 rounded-full object-cover"
+          />
+        ) : (
+          <b
+            aria-hidden="true"
+            className="grid size-[22px] shrink-0 place-items-center rounded-full bg-rail-active text-[10.5px] font-semibold text-rail-hi"
+          >
+            {user.initials}
+          </b>
+        )}
         <span className="min-w-0 truncate">{user.name}</span>
         <span className="ml-auto font-label text-2xs tracking-[0.08em] text-rail-subtle uppercase">
           {roleLabel(workspace.role)}

@@ -72,9 +72,6 @@ export function StepUpPrompt({ state, purpose }: { state: StepUpState; purpose: 
         <Button asChild size="sm">
           <a href={stepUpHref("google", next)}>Confirm with Google</a>
         </Button>
-        <Button asChild size="sm">
-          <a href={stepUpHref("microsoft", next)}>Confirm with Microsoft</a>
-        </Button>
       </div>
     </div>
   );
