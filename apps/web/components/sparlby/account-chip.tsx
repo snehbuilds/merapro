@@ -37,9 +37,22 @@ export function AccountMark({
 }: {
   platform: Platform;
   avatar_url?: string | null;
-  size?: "md" | "lg";
+  size?: "md" | "lg" | "xl";
   className?: string;
 }) {
+  const boxSize =
+    size === "xl"
+      ? "size-10 [&>svg]:size-4"
+      : size === "lg"
+        ? "size-[30px] [&>svg]:size-3.5"
+        : "size-[22px] [&>svg]:size-[11px]";
+  const imgSize = size === "xl" ? "size-10" : size === "lg" ? "size-[30px]" : "size-[22px]";
+  const badgeSize =
+    size === "xl"
+      ? "size-4 [&>svg]:size-2.5"
+      : size === "lg"
+        ? "size-3.5 [&>svg]:size-2"
+        : "size-2.5 [&>svg]:size-1.5";
   const src = resolveAvatarUrl(avatar_url);
   if (src) {
     return (
@@ -48,7 +61,7 @@ export function AccountMark({
           aria-hidden="true"
           className={cn(
             "grid place-items-center rounded-full bg-surface-inverse text-fg-inverse",
-            size === "lg" ? "size-[30px] [&>svg]:size-3.5" : "size-[22px] [&>svg]:size-[11px]",
+            boxSize,
           )}
         >
           <PlatformMark platform={platform} decorative />
@@ -60,7 +73,7 @@ export function AccountMark({
           referrerPolicy="no-referrer"
           className={cn(
             "absolute inset-0 rounded-full object-cover border border-border-subtle bg-surface-muted",
-            size === "lg" ? "size-[30px]" : "size-[22px]",
+            imgSize,
           )}
           onError={(e) => {
             (e.currentTarget as HTMLElement).style.display = "none";
@@ -70,7 +83,7 @@ export function AccountMark({
           data-slot="account-mark"
           className={cn(
             "absolute -bottom-0.5 -right-0.5 grid place-items-center rounded-full bg-surface-inverse text-fg-inverse shadow-sm",
-            size === "lg" ? "size-3.5 [&>svg]:size-2" : "size-2.5 [&>svg]:size-1.5",
+            badgeSize,
           )}
         >
           <PlatformMark platform={platform} decorative />
@@ -85,7 +98,7 @@ export function AccountMark({
       data-slot="account-mark"
       className={cn(
         "grid shrink-0 place-items-center rounded-full bg-surface-inverse text-fg-inverse",
-        size === "lg" ? "size-[30px] [&>svg]:size-3.5" : "size-[22px] [&>svg]:size-[11px]",
+        boxSize,
         className,
       )}
     >

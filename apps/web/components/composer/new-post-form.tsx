@@ -4,8 +4,8 @@ import { createPostSet, type AccountOut, type GroupOut, type TemplateOut } from 
 import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
 import { isWebUrl } from "@/components/discovery/trending-card";
-import { Icon } from "@/components/icons";
-import { AccountStack } from "@/components/sparlby/account-chip";
+import { Icon, PlatformMark } from "@/components/icons";
+import { AccountMark } from "@/components/sparlby/account-chip";
 import { GroupDot } from "@/components/sparlby/group-dot";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
@@ -201,17 +201,21 @@ export function NewPostForm({ workspace, groups, accounts, item, canEdit, templa
                   const covered = inChosenGroup.has(a.id);
                   return (
                     <li key={a.id}>
-                      <label className="flex items-center gap-2 text-sm">
+                      <label className="flex cursor-pointer items-center gap-2.5 rounded-md px-1.5 py-1 text-sm hover:bg-surface-muted/50">
                         <input
                           type="checkbox"
-                          className="size-4 accent-[var(--accent)]"
+                          className="size-4 shrink-0 accent-[var(--accent)]"
                           checked={accountIds.includes(a.id)}
                           disabled={disabled || inactive}
                           onChange={() => setAccountIds((l) => toggle(l, a.id))}
                         />
-                        <span className="min-w-0 truncate">
-                          {a.nickname} <span className="text-fg-subtle">· {platformLabel(a.platform)}</span>
-                          {inactive ? <span className="text-fg-subtle"> · not active</span> : covered ? <span className="text-fg-subtle"> · already via a group</span> : null}
+                        <AccountMark platform={platformIcon(a.platform)} avatar_url={a.avatar_url} size="lg" />
+                        <span className="min-w-0">
+                          <span className="block truncate font-medium text-fg">{a.display_name?.trim() || a.nickname}</span>
+                          <span className="block truncate text-xs text-fg-subtle">
+                            {platformLabel(a.platform)}
+                            {inactive ? " · not active" : covered ? " · already via a group" : ""}
+                          </span>
                         </span>
                       </label>
                     </li>
@@ -222,11 +226,28 @@ export function NewPostForm({ workspace, groups, accounts, item, canEdit, templa
           </fieldset>
         ) : null}
 
-        <PanelFoot className="flex flex-wrap items-center gap-2">
+        <PanelFoot className="flex flex-col gap-2.5">
           {reachedAccounts.length > 0 ? (
             <>
-              <AccountStack accounts={reachedAccounts.map((a) => ({ platform: platformIcon(a.platform), name: a.nickname }))} />
-              <span>
+              <div className="flex flex-wrap items-center gap-3">
+                {reachedAccounts.map((a) => (
+                  <div
+                    key={a.id}
+                    className="flex flex-col items-center gap-1 rounded-lg border border-border-subtle bg-surface px-3 py-2 text-center"
+                  >
+                    <AccountMark
+                      platform={platformIcon(a.platform)}
+                      avatar_url={a.avatar_url}
+                      size="xl"
+                    />
+                    <span className="flex max-w-[140px] items-center gap-1 text-xs font-medium text-fg">
+                      <PlatformMark platform={platformIcon(a.platform)} className="size-3.5 shrink-0 text-fg-subtle" decorative />
+                      <span className="truncate">{a.display_name?.trim() || a.nickname}</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <span className="text-caption text-fg-subtle">
                 Drafts one post for each of {reachedAccounts.length} {reachedAccounts.length === 1 ? "account" : "accounts"}. An account
                 reached through two groups still gets one.
               </span>
