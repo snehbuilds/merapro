@@ -1084,9 +1084,9 @@ class AccountService(WorkspaceScopedService):
                             account,
                             kind="account.revoke_failed",
                             severity="warning",
-                            title=f"{account.nickname}: Mera forgot its access, but could not "
+                            title=f"{account.nickname}: Sparlby forgot its access, but could not "
                             "tell the platform",
-                            body=f"{account.nickname}'s credentials were removed from Mera, but revoking access at {platform.value} failed with {revoke_error}.",
+                            body=f"{account.nickname}'s credentials were removed from Sparlby, but revoking access at {platform.value} failed with {revoke_error}.",
                         )
                     )
         if purged:

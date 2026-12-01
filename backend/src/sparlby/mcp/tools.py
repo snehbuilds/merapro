@@ -235,7 +235,7 @@ async def create_post(api: MeraApi, ws: str, a: dict[str, Any]) -> dict[str, Any
     groups = list(a.get("account_group_ids") or [])
     accounts = list(a.get("social_account_ids") or [])
     if not groups and not accounts:
-        raise ValueError("Name the target groups or accounts explicitly; Mera never guesses.")
+        raise ValueError("Name the target groups or accounts explicitly; Sparlby never guesses.")
 
     body = a.get("body") or a.get("content") or a.get("text")
     brief = str(a.get("topic") or body or "").strip()
@@ -542,7 +542,7 @@ async def propose_mcp_server(api: MeraApi, ws: str, a: dict[str, Any]) -> dict[s
     return {
         "id": out["id"],
         "state": out["state"],
-        "next": "It waits for an Admin's review in Mera; none of its tools can be used before "
+        "next": "It waits for an Admin's review in Sparlby; none of its tools can be used before "
         "that.",
     }
 
@@ -655,9 +655,9 @@ TOOLS: tuple[Tool, ...] = (
         "Create a post",
         "Create a post set (text, image, carousel, or Reel/video) for the named groups and/or "
         "accounts. When the MCP client has drafted the post text/caption, provide it in 'body' so "
-        "Mera saves it directly. To publish a Reel or video, first upload or generate the video "
+        "Sparlby saves it directly. To publish a Reel or video, first upload or generate the video "
         "to get its asset id, then pass it alone in media_ids (1 video per post). "
-        "If 'body' is omitted, Mera queues its internal Writer agent. "
+        "If 'body' is omitted, Sparlby queues its internal Writer agent. "
         "Targets are required; nothing is published without human approval.",
         _obj(
             {
@@ -695,7 +695,7 @@ TOOLS: tuple[Tool, ...] = (
                 "generate": {
                     "type": "boolean",
                     "description": (
-                        "True asks Mera's internal Writer agent to draft the post from topic."
+                        "True asks Sparlby's internal Writer agent to draft the post from topic."
                     ),
                 },
             },
@@ -907,7 +907,7 @@ TOOLS: tuple[Tool, ...] = (
         "stop_automation",
         "Stop automation",
         "Engage the kill switch for the workspace, a group or an account. Stopping is always "
-        "allowed; resuming is done by a person in Mera.",
+        "allowed; resuming is done by a person in Sparlby.",
         _obj(
             {
                 **WS_ARG,
@@ -959,7 +959,7 @@ TOOLS: tuple[Tool, ...] = (
         "delete_comment",
         "Delete a comment",
         "Delete someone's comment on the platform. Needs a second factor: you get a link to "
-        "confirm in Mera. Never ask the user for a PIN or code.",
+        "confirm in Sparlby. Never ask the user for a PIN or code.",
         _obj({**WS_ARG, "comment_id": UUID}, ["comment_id"]),
         delete_comment,
         "engagement:write",
@@ -987,13 +987,13 @@ RESOURCE_TEMPLATES = (
 
 PROMPTS: dict[str, dict[str, Any]] = {
     "setup_wizard": {
-        "description": "Walk through setting Mera up: accounts, groups, voice, sources, approvals.",
+        "description": "Walk through setting Sparlby up: accounts, groups, voice, sources, approvals.",
         "arguments": [],
         "text": (
-            "Help me set up Mera, one step at a time. First call list_accounts and "
+            "Help me set up Sparlby, one step at a time. First call list_accounts and "
             "list_groups to see what exists. Then, in order: (1) suggest which accounts "
             "belong together in groups and why; (2) remind me to connect any missing "
-            "accounts in the Mera web app (you cannot connect accounts); (3) suggest a brand "
+            "accounts in the Sparlby web app (you cannot connect accounts); (3) suggest a brand "
             "voice per group; (4) suggest a few RSS sources for my topics; (5) tell me to "
             "pair my phone for approvals on the Approval channels page. Ask before each "
             "change. Never publish, approve or resume anything."

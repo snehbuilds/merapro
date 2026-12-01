@@ -48,9 +48,9 @@ def test_skew_window_and_replay() -> None:
 
 def test_provisioning_uri() -> None:
     uri = totp.provisioning_uri("ABC", account="a@b.co")
-    assert uri.startswith("otpauth://totp/Mera:a@b.co?")
+    assert uri.startswith("otpauth://totp/Sparlby:a@b.co?")
     assert "secret=ABC" in uri
-    assert "issuer=Mera" in uri
+    assert "issuer=Sparlby" in uri
 
 
 def _ws(settings: dict[str, Any] | None) -> Any:

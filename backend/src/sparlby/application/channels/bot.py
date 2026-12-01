@@ -96,11 +96,11 @@ CODE_ALPHABET: Final = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no 0/O, 1/I
 EDIT_PROMPT_TTL: Final = timedelta(minutes=30)
 TOKEN_TTL: Final = timedelta(hours=24)
 GENERIC_UNPAIRED: Final = (
-    "This chat isn't paired with Mera. In the web app open Approval Channels, generate a "
+    "This chat isn't paired with Sparlby. In the web app open Approval Channels, generate a "
     "pairing code, and send it here with /pair CODE."
 )
 HELP: Final = (
-    "<b>Mera approvals</b>\n"
+    "<b>Sparlby approvals</b>\n"
     "/queue · what is waiting, by group\n"
     "/today · today's schedule\n"
     "/stats · the last 7 days\n"
@@ -1269,7 +1269,7 @@ class BotRuntime:
         assert user is not None
         await self._reply(
             chat_id,
-            f"✅ Paired with Mera as <b>{render.esc(user.email)}</b> "
+            f"✅ Paired with Sparlby as <b>{render.esc(user.email)}</b> "
             f"({render.esc(', '.join(names) or 'no workspaces yet')}).\n"
             "You will receive approval requests here. /help lists commands.",
         )
@@ -1305,7 +1305,7 @@ class BotRuntime:
         parts = data.split(":")
         kind = parts[0] if parts else ""
         if bound is None:
-            await self._ch.answer(cb_id, "This chat isn't paired with Mera.", alert=True)
+            await self._ch.answer(cb_id, "This chat isn't paired with Sparlby.", alert=True)
             if kind == "a":
                 ws = _ws_from(parts)
                 await self._security(

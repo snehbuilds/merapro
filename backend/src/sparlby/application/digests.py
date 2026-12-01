@@ -113,7 +113,7 @@ class Digests:
                     await self._notifier.send(
                         EmailMessage(
                             to=email,
-                            subject=f"Mera: today's approvals in {name}",
+                            subject=f"Sparlby: today's approvals in {name}",
                             text=text_version + "\n\nOpen Mera to review them.",
                         )
                     )

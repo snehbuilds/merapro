@@ -252,7 +252,7 @@ class MastodonConnector:
             f"https://{host}/api/v1/apps",
             transport=self._t,
             data={
-                "client_name": "Mera",
+                "client_name": "Sparlby",
                 "redirect_uris": redirect_uri,
                 "scopes": MASTODON_SCOPES,
                 "website": self._website,

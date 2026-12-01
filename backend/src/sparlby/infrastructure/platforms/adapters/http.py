@@ -98,7 +98,7 @@ class PlatformHTTP:
         *,
         transport: httpx.AsyncBaseTransport | None = None,
         is_auth_error: AuthDetector = _default_auth,
-        user_agent: str = "Mera/1.0",
+        user_agent: str = "Sparlby/1.0",
     ) -> None:
         self._transport = transport
         self._is_auth = is_auth_error

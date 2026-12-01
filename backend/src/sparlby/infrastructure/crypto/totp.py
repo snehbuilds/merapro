@@ -57,7 +57,7 @@ def verify(
     return None
 
 
-def provisioning_uri(secret: str, *, account: str, issuer: str = "Mera") -> str:
+def provisioning_uri(secret: str, *, account: str, issuer: str = "Sparlby") -> str:
     label = quote(f"{issuer}:{account}", safe=":@")
     return f"otpauth://totp/{label}?" + urlencode(
         {"secret": secret, "issuer": issuer, "algorithm": "SHA1", "digits": DIGITS, "period": STEP}

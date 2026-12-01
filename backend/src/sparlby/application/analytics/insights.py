@@ -423,7 +423,7 @@ class InsightRun:
                 await self._notifier.send(
                     EmailMessage(
                         to=to,
-                        subject=f"Mera weekly insights: {ws_name}",
+                        subject=f"Sparlby weekly insights: {ws_name}",
                         text="\n".join(lines),
                     )
                 )
