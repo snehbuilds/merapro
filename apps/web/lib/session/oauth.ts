@@ -2,7 +2,7 @@ import { createSparlbyClient, oauthExchange, stepUp } from "@sparlby/sdk";
 import { NextResponse, type NextRequest } from "next/server";
 import { trustedHeaders } from "./client-ip";
 import { mfaChallenge, setMfaCookie } from "./mfa";
-import { apiBaseUrl, isProduction } from "./constants";
+import { apiBaseUrl, isProduction, publicOrigin } from "./constants";
 import { applyCookieWrites, lastAuthMethodCookieWrite, readSessionTokens, sessionCookieWrites, type CookieOptions } from "./cookies";
 import { DEFAULT_AFTER_LOGIN, safeNextPath } from "./next-path";
 
@@ -87,7 +87,7 @@ export function oauthErrorMessage(code: string): string {
 }
 
 function loginWithError(request: NextRequest, code: string, next: string): NextResponse {
-  const url = new URL("/login", request.url);
+  const url = new URL("/login", publicOrigin(request));
   url.searchParams.set("oauth_error", /^[a-z_]{1,64}$/.test(code) ? code : "oauth_failed");
   if (next !== DEFAULT_AFTER_LOGIN) url.searchParams.set("next", next);
   const res = NextResponse.redirect(url);
@@ -97,7 +97,7 @@ function loginWithError(request: NextRequest, code: string, next: string): NextR
 }
 
 export async function handleOAuthStart(request: NextRequest, provider: string): Promise<NextResponse> {
-  if (!isOAuthProvider(provider)) return NextResponse.redirect(new URL("/login", request.url));
+  if (!isOAuthProvider(provider)) return NextResponse.redirect(new URL("/login", publicOrigin(request)));
   const next = safeNextPath(request.nextUrl.searchParams.get("next"));
   const isStepUp = request.nextUrl.searchParams.get("step_up") === "1";
   const { verifier, challenge } = await createPkcePair();
@@ -171,7 +171,7 @@ export async function handleOAuthCallback(
     const challenge = mfaChallenge(result?.error);
     if (challenge) {
       // A second step is owed (P2-M2.3): finish on the login page with the code.
-      const url = new URL("/login", request.url);
+      const url = new URL("/login", publicOrigin(request));
       url.searchParams.set("mfa", "1");
       if (next !== DEFAULT_AFTER_LOGIN) url.searchParams.set("next", next);
       const res = NextResponse.redirect(url);
@@ -210,7 +210,7 @@ export async function handleStepUp(
     const result = await stepUp({ client, headers, body: { code, code_verifier: stored.verifier } }).catch(() => null);
     if (result?.data && result.response?.ok) fragment = `step_up=${encodeURIComponent(result.data.proof)}`;
   }
-  const res = NextResponse.redirect(new URL(`${next}#${fragment}`, request.url));
+  const res = NextResponse.redirect(new URL(`${next}#${fragment}`, publicOrigin(request)));
   res.cookies.set(verifierCookieName(), "", verifierCookieOptions(0));
   res.cookies.set(legacyVerifierCookieName(), "", verifierCookieOptions(0));
   return res;

@@ -35,6 +35,26 @@ export function isProduction(): boolean {
   return process.env.NODE_ENV === "production";
 }
 
+/**
+ * Resolve the public origin for absolute redirects. Behind a reverse proxy
+ * (Coolify/Traefik), `request.url` can be `http://localhost:3000`; prefer
+ * `x-forwarded-host` / `host` or `SPARLBY_PUBLIC_URL`.
+ */
+export function publicOrigin(request: { url: string; headers: Headers }): string {
+  const fwdHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const host = fwdHost || request.headers.get("host");
+  const fwdProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const proto = fwdProto || (host?.startsWith("localhost") ? "http" : "https");
+  if (host && !host.startsWith("localhost:") && host !== "localhost") {
+    return `${proto}://${host}`;
+  }
+  return (
+    process.env.SPARLBY_PUBLIC_URL ??
+    process.env.MERA_PUBLIC_URL ??
+    new URL(request.url).origin
+  ).replace(/\/+$/, "");
+}
+
 /** Refresh tokens live 30 days (docs/04 §2.1); the backend enforces the real expiry. */
 export const REFRESH_COOKIE_MAX_AGE = 30 * 24 * 60 * 60;
 

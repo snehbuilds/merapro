@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { trustedHeaders } from "./client-ip";
-import { apiBaseUrl } from "./constants";
+import { apiBaseUrl, publicOrigin } from "./constants";
 import { applyCookieWrites, clearedSessionCookieWrites, readSessionTokens, sessionCookieNames, sessionCookieWrites } from "./cookies";
 import { loginHref } from "./next-path";
 import { refreshSession, type RefreshDeps } from "./refresh";
@@ -24,7 +24,7 @@ export async function gateRequest(request: NextRequest, deps: Partial<RefreshDep
   if (accessToken) return continueRequest();
 
   const toLogin = () =>
-    NextResponse.redirect(new URL(loginHref(`${request.nextUrl.pathname}${request.nextUrl.search}`), request.url));
+    NextResponse.redirect(new URL(loginHref(`${request.nextUrl.pathname}${request.nextUrl.search}`), publicOrigin(request)));
 
   if (!refreshToken) return toLogin();
 
