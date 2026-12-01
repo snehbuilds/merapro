@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { trustedHeaders } from "./client-ip";
 import { mfaChallenge, setMfaCookie } from "./mfa";
 import { apiBaseUrl, isProduction } from "./constants";
-import { applyCookieWrites, readSessionTokens, sessionCookieWrites, type CookieOptions } from "./cookies";
+import { applyCookieWrites, lastAuthMethodCookieWrite, readSessionTokens, sessionCookieWrites, type CookieOptions } from "./cookies";
 import { DEFAULT_AFTER_LOGIN, safeNextPath } from "./next-path";
 
 /*
@@ -185,7 +185,10 @@ export async function handleOAuthCallback(
   }
 
   const res = continueTo(next);
-  applyCookieWrites(res.cookies, sessionCookieWrites(result.data));
+  applyCookieWrites(res.cookies, [
+    ...sessionCookieWrites(result.data),
+    lastAuthMethodCookieWrite("google"),
+  ]);
   res.cookies.set(verifierCookieName(), "", verifierCookieOptions(0));
   res.cookies.set(legacyVerifierCookieName(), "", verifierCookieOptions(0));
   return res;

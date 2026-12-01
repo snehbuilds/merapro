@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { errorResponse } from "@/lib/api/errors";
 import { apiBaseUrl } from "./constants";
 import { trustedHeaders } from "./client-ip";
-import { applyCookieWrites, clearedSessionCookieWrites, readSessionTokens, sessionCookieWrites } from "./cookies";
+import { applyCookieWrites, clearedSessionCookieWrites, lastAuthMethodCookieWrite, readSessionTokens, sessionCookieWrites } from "./cookies";
 import { csrfRejection } from "./csrf";
 import { mfaChallenge, mfaRequiredResponse } from "./mfa";
 
@@ -81,7 +81,7 @@ export async function handleLogin(request: Request, deps: SessionRouteDeps = {})
   if (!data || !response?.ok) return upstreamError(error, response);
 
   const out = new NextResponse(null, { status: 204 });
-  applyCookieWrites(out.cookies, sessionCookieWrites(data));
+  applyCookieWrites(out.cookies, [...sessionCookieWrites(data), lastAuthMethodCookieWrite("password")]);
   return out;
 }
 
@@ -103,7 +103,9 @@ export async function handleRegister(request: Request, deps: SessionRouteDeps = 
   // Registration returns the user, not tokens: sign in to start the session.
   const signedIn = await signIn(request, email, password, deps);
   const out = NextResponse.json(created.data, { status: 201 });
-  if (signedIn.data && signedIn.response?.ok) applyCookieWrites(out.cookies, sessionCookieWrites(signedIn.data));
+  if (signedIn.data && signedIn.response?.ok) {
+    applyCookieWrites(out.cookies, [...sessionCookieWrites(signedIn.data), lastAuthMethodCookieWrite("password")]);
+  }
   return out;
 }
 

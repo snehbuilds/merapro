@@ -9,6 +9,7 @@ import { Field, Input } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { sessionLogin, sessionMfa } from "@/lib/api/browser";
 import { formErrors } from "@/lib/api/errors";
+import type { LastAuthMethod } from "@/lib/session/cookies";
 
 const FIELDS = ["email", "password"] as const;
 type LoginField = (typeof FIELDS)[number];
@@ -42,6 +43,7 @@ export function LoginForm({
   registerHref,
   oauthError,
   mfaPending = false,
+  lastUsed,
 }: {
   next: string;
   registerHref: string;
@@ -49,6 +51,7 @@ export function LoginForm({
   oauthError?: string;
   /** ?mfa=1: an OAuth sign-in is waiting for its second step. */
   mfaPending?: boolean;
+  lastUsed?: LastAuthMethod;
 }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -194,7 +197,12 @@ export function LoginForm({
           >
             <a href={`/api/session/oauth/google/start${oauthQuery}`}>
               <GoogleIcon />
-              Continue with Google
+              <span>Continue with Google</span>
+              {lastUsed === "google" ? (
+                <span className="ml-1 rounded-full bg-[#e5dac8] px-2 py-0.5 font-mono text-[10px] font-medium tracking-[0.06em] text-[#5a4f4f] uppercase">
+                  Last used
+                </span>
+              ) : null}
             </a>
           </Button>
         </div>
@@ -245,7 +253,12 @@ export function LoginForm({
             disabled={pending}
             className="mt-1 h-11 w-full rounded-xl bg-[#a51d35] font-semibold text-[#fffcf7] hover:bg-[#701024]"
           >
-            {pending ? "Signing in…" : "Sign in"}
+            <span>{pending ? "Signing in…" : "Sign in"}</span>
+            {!pending && lastUsed === "password" ? (
+              <span className="ml-1.5 rounded-full bg-[#fffcf7]/20 px-2 py-0.5 font-mono text-[10px] font-medium tracking-[0.06em] text-[#fffcf7] uppercase">
+                Last used
+              </span>
+            ) : null}
           </Button>
         </form>
       </div>

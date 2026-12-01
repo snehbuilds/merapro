@@ -97,3 +97,11 @@ export function cookieWritesFor(change: SessionChange, production = isProduction
       return clearedSessionCookieWrites(production);
   }
 }
+
+export type LastAuthMethod = "google" | "password";
+export const LAST_AUTH_COOKIE = "sparlby_last_auth";
+const LAST_AUTH_MAX_AGE = 180 * 24 * 60 * 60;
+
+export function lastAuthMethodCookieWrite(method: LastAuthMethod, production = isProduction()): CookieWrite {
+  return { name: LAST_AUTH_COOKIE, value: method, options: options(LAST_AUTH_MAX_AGE, production) };
+}
