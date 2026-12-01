@@ -55,7 +55,7 @@ async def run() -> None:
 def main() -> None:
     settings = get_settings()
     configure_logging(settings)
-    configure_tracing(settings, "mera-bots-poll")
+    configure_tracing(settings, "sparlby-bots-poll")
     if sys.platform == "win32":
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
     asyncio.run(run())

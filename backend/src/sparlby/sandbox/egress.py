@@ -218,7 +218,7 @@ def create_egress_app(proxy: EgressProxy, admin_token: str, *, port: int | None 
     """The grant admin API; with ``port``, the proxy itself starts with the app."""
     observability = EnvironmentObservabilitySettings()
     configure_logging(observability)
-    configure_tracing(observability, "mera-mcp-egress")
+    configure_tracing(observability, "sparlby-mcp-egress")
 
     @contextlib.asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -231,7 +231,7 @@ def create_egress_app(proxy: EgressProxy, admin_token: str, *, port: int | None 
                 server.close()
 
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
-    app.add_middleware(RequestLogMiddleware, service="mera-mcp-egress")
+    app.add_middleware(RequestLogMiddleware, service="sparlby-mcp-egress")
     app.add_middleware(RequestIdMiddleware)
     install_error_handlers(app)
     instrument_fastapi(app)

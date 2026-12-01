@@ -54,10 +54,10 @@ def _too_large() -> JSONResponse:
 def create_bots_app(settings: Settings | None = None, deferrer: Deferrer | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings)
-    configure_tracing(settings, "mera-bots")
+    configure_tracing(settings, "sparlby-bots")
     app = FastAPI(title="Sparlby bots", docs_url=None, redoc_url=None, openapi_url=None)
     instrument_fastapi(app)
-    app.add_middleware(RequestLogMiddleware, service="mera-bots")
+    app.add_middleware(RequestLogMiddleware, service="sparlby-bots")
     app.add_middleware(RequestIdMiddleware)
     install_error_handlers(app)
     app.state.deferrer = deferrer or ProcrastinateDeferrer(settings.libpq_dsn)

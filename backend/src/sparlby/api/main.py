@@ -107,7 +107,7 @@ async def _check_database_role(engine: AsyncEngine, settings: Settings) -> None:
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings)
-    configure_tracing(settings, "mera-api")
+    configure_tracing(settings, "sparlby-api")
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -295,7 +295,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.add_middleware(RateLimitMiddleware, secret=secret)
     # Before anything reads a body: oversized uploads never reach the multipart parser.
     app.add_middleware(BodyLimitMiddleware)
-    app.add_middleware(RequestLogMiddleware, service="mera-api")
+    app.add_middleware(RequestLogMiddleware, service="sparlby-api")
     app.add_middleware(RequestIdMiddleware)
     # Outermost: the rate limiter, the audit metadata and login lockout all read the
     # browser's address, not the web server's, for requests the web app forwards.

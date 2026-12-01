@@ -319,7 +319,7 @@ def configure_tracing(settings: TracingSettings, service_name: str) -> None:
     resource = Resource.create(
         {
             "service.name": service_name,
-            "service.namespace": "mera",
+            "service.namespace": "sparlby",
             "deployment.environment.name": settings.mera_env.value,
         }
     )

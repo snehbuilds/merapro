@@ -240,7 +240,7 @@ def create_sandbox_app(
 ) -> FastAPI:
     observability = EnvironmentObservabilitySettings()
     configure_logging(observability)
-    configure_tracing(observability, "mera-mcp-sandbox")
+    configure_tracing(observability, "sparlby-mcp-sandbox")
     token = relay_token or os.environ.get("MCP_SANDBOX_TOKEN") or ""
     if len(token) < 16:
         raise RuntimeError("MCP_SANDBOX_TOKEN (16+ characters) is required")
@@ -267,7 +267,7 @@ def create_sandbox_app(
     app = FastAPI(
         title="mcp-sandbox", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan
     )
-    app.add_middleware(RequestLogMiddleware, service="mera-mcp-sandbox")
+    app.add_middleware(RequestLogMiddleware, service="sparlby-mcp-sandbox")
     app.add_middleware(RequestIdMiddleware)
     install_error_handlers(app)
     instrument_fastapi(app)

@@ -69,7 +69,7 @@ def main(argv: list[str] | None = None) -> None:
     args = _parse(argv)
     settings = get_settings()
     configure_logging(settings)
-    configure_tracing(settings, "mera-worker")
+    configure_tracing(settings, "sparlby-worker")
     if sys.platform == "win32":  # local dev only; psycopg async needs a selector loop
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
     asyncio.run(_run(args.queue_list, args.concurrency))

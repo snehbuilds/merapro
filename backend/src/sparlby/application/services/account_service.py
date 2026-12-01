@@ -968,9 +968,9 @@ class AccountService(WorkspaceScopedService):
             flow.completed_at = now
             flow.pending_identity_ct = None
             avatar_targets = [
-                (account_id, _safe_url(identity_by_id[pid]["avatar_url"]))
-                for (_outcome, account_id, _ws_id), pid in zip(results, unique_choices, strict=True)
-                if pid in identity_by_id
+                (account_id, _safe_url(by_id[pid]["avatar_url"]))
+                for (_outcome, account_id, _ws_id), pid in zip(results, choices, strict=True)
+                if pid in by_id
             ]
         for account_id, raw_avatar in avatar_targets:
             if raw_avatar:

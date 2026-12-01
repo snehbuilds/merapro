@@ -48,7 +48,7 @@ def create_mcp_app(
 ) -> FastAPI:
     settings = settings or McpServiceSettings()
     configure_logging(settings)
-    configure_tracing(settings, "mera-mcp")
+    configure_tracing(settings, "sparlby-mcp")
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -60,7 +60,7 @@ def create_mcp_app(
     app = FastAPI(
         title="Sparlby MCP", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan
     )
-    app.add_middleware(RequestLogMiddleware, service="mera-mcp")
+    app.add_middleware(RequestLogMiddleware, service="sparlby-mcp")
     app.add_middleware(RequestIdMiddleware)
     install_error_handlers(app)
     instrument_fastapi(app)
