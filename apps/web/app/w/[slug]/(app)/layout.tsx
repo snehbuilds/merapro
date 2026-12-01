@@ -1,3 +1,5 @@
+import { securityStatus } from "@sparlby/sdk";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { CommandPalette } from "@/components/shell/command-palette";
@@ -5,10 +7,11 @@ import { Rail } from "@/components/shell/rail";
 import { SecondFactorProvider } from "@/components/sparlby/second-factor";
 import { ShellProvider } from "@/components/shell/shell-provider";
 import { SkipLink } from "@/components/shell/skip-link";
+import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
-import { getAccounts, getApprovalRequests, getSession, optional } from "@/lib/api/server";
+import { getAccounts, getApprovalRequests, getSession, optional, serverClient, unwrap } from "@/lib/api/server";
 import { liveAccounts } from "@/lib/accounts";
-import { findBySlug, toShellUser, toShellWorkspace } from "@/lib/workspace";
+import { findBySlug, isAdminRole, toShellUser, toShellWorkspace } from "@/lib/workspace";
 
 /* sparlby.css .app: rail column + main column; one column at ≤900px. */
 export default async function AppShellLayout({
@@ -34,6 +37,11 @@ export default async function AppShellLayout({
             <WorkspaceRail workspaceId={workspace.id} here={`/w/${slug}`} />
           </Suspense>
           <div className="flex min-w-0 flex-col">
+            {isAdminRole(workspace.role) ? (
+              <Suspense fallback={null}>
+                <MfaRequiredBanner slug={workspace.slug} role={workspace.role} />
+              </Suspense>
+            ) : null}
             {workspace.archived ? (
               <Notice tone="warn" title="This workspace is archived." className="m-4 mb-0 max-rail:m-3 max-rail:mb-0" role="status">
                 Everything is read-only: nothing can be created, changed or published until an owner restores it.
@@ -58,5 +66,25 @@ async function WorkspaceRail({ workspaceId, here }: { workspaceId: string; here:
       ...(accounts ? { accounts: liveAccounts(accounts).length } : {}),
       ...(open ? { approvals: open.reduce((n, r) => n + r.variants.filter((v) => v.state === "pending").length, 0) } : {}),
     }} />
+  );
+}
+
+async function MfaRequiredBanner({ slug, role }: { slug: string; role: string }) {
+  const sec = await optional(unwrap(securityStatus({ client: await serverClient() }), `/w/${slug}`));
+  if (!sec || !sec.mfa_required || sec.mfa_enabled) return null;
+  return (
+    <Notice
+      tone="warn"
+      title="Two-step verification required for admin access."
+      className="m-4 mb-0 max-rail:m-3 max-rail:mb-0"
+      role="status"
+      actions={
+        <Button asChild size="sm" variant="primary">
+          <Link href={`/w/${slug}/security`}>Set up two-step verification</Link>
+        </Button>
+      }
+    >
+      Your role is {role}, but admin actions (connecting accounts, managing team, changing settings) are paused until you enable an authenticator app.
+    </Notice>
   );
 }

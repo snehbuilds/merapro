@@ -23,11 +23,15 @@ def acting_user(u: Any, *, mfa_enforced: bool) -> AuthenticatedUser:
     """A person acting through a chat or a worker, built from their stored row rather than
     a token. The same MFA cap applies as for a signed-in request (P2-M2.3), so a chat is no
     way round enrolment (release review #13)."""
+    from sparlby.config import get_settings
+
+    exempt = get_settings().is_mfa_exempt(u.email)
     return AuthenticatedUser(
         user_id=u.id,
         email=u.email,
         display_name=u.display_name,
-        mfa_missing=mfa_enforced and u.mfa_enabled_at is None,
+        mfa_missing=mfa_enforced and not exempt and u.mfa_enabled_at is None,
+        mfa_exempt=exempt,
     )
 
 
@@ -69,7 +73,8 @@ async def load_user_principal(
         )
 
     role = Role(member.role)
-    if user.mfa_missing and role >= Role.ADMIN:
+    mfa_capped = user.mfa_missing and role >= Role.ADMIN
+    if mfa_capped:
         # MFA is enforced for Admins and Owners (P2-M2.3): until they enrol, they keep an
         # Editor's reach and nothing above it.
         role = Role.EDITOR
@@ -82,4 +87,5 @@ async def load_user_principal(
         token_scopes=key.scopes if key else None,
         member_scope=scope,
         label=user.display_name,
+        mfa_capped=mfa_capped,
     )

@@ -19,7 +19,7 @@ import uuid
 from enum import StrEnum
 from typing import Final
 
-from sparlby.domain.errors import PermissionDenied
+from sparlby.domain.errors import MfaSetupRequired, PermissionDenied
 from sparlby.domain.principal import Principal
 from sparlby.domain.value_objects.role import Role
 
@@ -142,6 +142,13 @@ def require(
         account_group_id=account_group_id,
     )
     if reason is not None:
+        if (
+            principal.mfa_capped
+            and principal.role is not None
+            and not role_allows(principal.role, permission)
+            and role_allows(Role.ADMIN, permission)
+        ):
+            raise MfaSetupRequired(reason, permission=permission.value)
         raise PermissionDenied(reason, permission=permission.value)
 
 
@@ -195,3 +202,5 @@ def allowed(
     except PermissionDenied:
         return False
     return True
+
+

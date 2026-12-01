@@ -512,12 +512,16 @@ class AuthService:
             ).scalar_one_or_none()
         if user is None or user.token_version != claims.token_version:
             raise AuthenticationFailed("Not signed in.", code="invalid_token")
+        from sparlby.config import get_settings
+
+        exempt = get_settings().is_mfa_exempt(user.email)
         return AuthenticatedUser(
             user_id=user.id,
             email=user.email,
             display_name=user.display_name,
             email_verified=user.email_verified_at is not None,
-            mfa_missing=self._mfa_enforced and user.mfa_enabled_at is None,
+            mfa_missing=self._mfa_enforced and not exempt and user.mfa_enabled_at is None,
+            mfa_exempt=exempt,
         )
 
     async def _authenticate_api_key(self, raw: str) -> AuthenticatedUser:
@@ -544,12 +548,16 @@ class AuthService:
         if key.last_used_at is None or now - key.last_used_at > api_keys.LAST_USED_RESOLUTION:
             async with workspace_transaction(self._sm, WorkspaceContext(key.workspace_id)) as s:
                 await s.execute(update(ApiKey).where(ApiKey.id == key.id).values(last_used_at=now))
+        from sparlby.config import get_settings
+
+        exempt = get_settings().is_mfa_exempt(creator.email)
         return AuthenticatedUser(
             user_id=creator.id,
             email=creator.email,
             display_name=creator.display_name,
             email_verified=creator.email_verified_at is not None,
-            mfa_missing=self._mfa_enforced and creator.mfa_enabled_at is None,
+            mfa_missing=self._mfa_enforced and not exempt and creator.mfa_enabled_at is None,
+            mfa_exempt=exempt,
             api_key=ApiKeyGrant(
                 api_key_id=key.id, workspace_id=key.workspace_id, scopes=frozenset(key.scopes)
             ),

@@ -23,3 +23,18 @@ class PermissionDenied(DomainError):
         super().__init__("You do not have permission to do that.")
         self.reason = reason
         self.permission = permission
+
+
+class MfaSetupRequired(PermissionDenied):
+    """Owner/Admin has not enrolled in two-step verification yet."""
+
+    code = "mfa_setup_required"
+
+    def __init__(self, reason: str, *, permission: str | None = None) -> None:
+        DomainError.__init__(
+            self,
+            "Two-step verification is required for owners and admins. "
+            "Set up an authenticator in Your Security to unlock this action.",
+        )
+        self.reason = reason
+        self.permission = permission

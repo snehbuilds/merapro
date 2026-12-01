@@ -201,7 +201,7 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(PermissionDenied)
     async def _denied(_: Request, exc: PermissionDenied) -> JSONResponse:
         # The internal reason stays in the audit log; the client gets the generic message.
-        return _envelope(403, "forbidden", exc.message)
+        return _envelope(403, exc.code, exc.message)
 
     @app.exception_handler(StarletteHTTPException)
     async def _http(_: Request, exc: StarletteHTTPException) -> JSONResponse:

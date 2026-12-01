@@ -326,6 +326,7 @@ export const ACCOUNT_ERROR_TEXT: Readonly<Record<string, string>> = {
   account_limit_reached: "This workspace is at its account limit. Disconnect an account you no longer use first.",
   workspace_archived: "This workspace is archived, so its accounts can't change.",
   forbidden: "Only owners and admins can change connected accounts.",
+  mfa_setup_required: "Two-step verification is required for owners and admins. Set up an authenticator in Your Security first.",
 };
 
 /* ---- capabilities ------------------------------------------------------- */

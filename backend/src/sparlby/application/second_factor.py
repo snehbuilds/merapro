@@ -90,6 +90,12 @@ async def require(
     ws = await s.get(Workspace, workspace_id)
     if not required(ws, action):
         return
+    if user.mfa_exempt:
+        return
+    from sparlby.config import get_settings
+
+    if get_settings().is_mfa_exempt(user.email):
+        return
     token = (meta.second_factor or "").strip()
     if user.is_api_key or not token:
         raise SecondFactorRequired(action)

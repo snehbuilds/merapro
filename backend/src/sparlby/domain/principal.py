@@ -47,3 +47,4 @@ class Principal:
     token_scopes: frozenset[str] | None = None
     member_scope: MemberScopeSet = field(default_factory=MemberScopeSet)
     label: str | None = None
+    mfa_capped: bool = False

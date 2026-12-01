@@ -247,7 +247,7 @@ async def security_status(user: HumanUser, security: Security, request: Request)
     st = await security.status(user)
     return SecurityOut(
         **{f: getattr(st, f) for f in SecurityOut.model_fields if hasattr(st, f)},
-        mfa_required=request.app.state.settings.mfa_enforced,
+        mfa_required=request.app.state.settings.mfa_enforced and not user.mfa_exempt,
     )
 
 

@@ -165,6 +165,9 @@ class Settings(BaseSettings):
     # Admins and Owners must use two-step sign-in; until they enrol they act as Editors.
     # Unset: enforced outside development.
     mfa_required_for_admins: bool | None = None
+    # Comma-separated emails (e.g. app-review accounts) exempt from admin MFA
+    # enforcement and second-factor PIN/TOTP prompts.
+    mfa_exempt_emails: str = ""
 
     # ---- limits ----
     # Off only in tests that exercise many logins from one client; never in production.
@@ -336,6 +339,14 @@ class Settings(BaseSettings):
         if self.mfa_required_for_admins is not None:
             return self.mfa_required_for_admins
         return self.mera_env is not Env.DEVELOPMENT
+
+    def is_mfa_exempt(self, email: str | None) -> bool:
+        if not email or not self.mfa_exempt_emails:
+            return False
+        target = email.strip().lower()
+        return any(
+            e.strip().lower() == target for e in self.mfa_exempt_emails.split(",") if e.strip()
+        )
 
     @property
     def migration_url(self) -> str:

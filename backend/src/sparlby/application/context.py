@@ -39,6 +39,7 @@ class AuthenticatedUser:
     # P2-M2.3: an Admin or Owner without MFA while it is enforced acts as an Editor until
     # they enrol (set by AuthService.authenticate).
     mfa_missing: bool = False
+    mfa_exempt: bool = False
 
     @property
     def is_api_key(self) -> bool:
