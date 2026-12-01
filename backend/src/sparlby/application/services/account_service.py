@@ -1002,8 +1002,29 @@ class AccountService(WorkspaceScopedService):
             creds = self._open(account) if account.credentials_ct else None
             platform = Platform(account.platform)
             is_already_disconnected = account.status == AccountStatus.DISCONNECTED.value
+            should_revoke = creds is not None
+            if should_revoke and platform in (Platform.FACEBOOK, Platform.INSTAGRAM):
+                # Meta's DELETE /me/permissions revokes the entire Facebook user's app grant,
+                # invalidating every sibling Page and Instagram account. Only revoke at Meta
+                # when no other Meta account in the workspace remains connected.
+                has_sibling = (
+                    await s.execute(
+                        select(SocialAccount.id)
+                        .where(
+                            SocialAccount.workspace_id == workspace_id,
+                            SocialAccount.id != account_id,
+                            SocialAccount.platform.in_(
+                                [Platform.FACEBOOK.value, Platform.INSTAGRAM.value]
+                            ),
+                            SocialAccount.status != AccountStatus.DISCONNECTED.value,
+                        )
+                        .limit(1)
+                    )
+                ).first() is not None
+                if has_sibling:
+                    should_revoke = False
         revoke_error: str | None = None
-        if creds is not None:
+        if should_revoke and creds is not None:
             try:
                 snapshot = creds.pop(APP_SNAPSHOT, None)
                 connector = (
