@@ -69,6 +69,14 @@ class OAuthService:
         self._api_url = api_url.rstrip("/")
         public = urlsplit(public_url)
         self._client_origin = (public.scheme, public.netloc)
+        self._allowed_origins: frozenset[tuple[str, str]] = frozenset(
+            {self._client_origin}
+            | (
+                {("https", "sparlby.com"), ("https", "www.sparlby.com"), ("https", "stage.sparlby.com")}
+                if public.scheme == "https" and (public.netloc == "sparlby.com" or public.netloc.endswith(".sparlby.com"))
+                else set()
+            )
+        )
 
     def provider(self, name: str) -> OidcProvider:
         p = self._providers.get(name)
@@ -92,10 +100,10 @@ class OAuthService:
     ) -> str:
         p = self.provider(provider)
         parts = urlsplit(redirect_uri)
-        if (parts.scheme, parts.netloc) != self._client_origin or not parts.path.startswith("/"):
-            # Only Mera's own web origin may receive login codes (no open redirect).
+        if (parts.scheme, parts.netloc) not in self._allowed_origins or not parts.path.startswith("/"):
+            # Only Sparlby's own web origins may receive login codes (no open redirect).
             raise InvalidInput(
-                "redirect_uri must be on the Mera web origin.",
+                "redirect_uri must be on the Sparlby web origin.",
                 code="invalid_redirect_uri",
                 field="redirect_uri",
             )
