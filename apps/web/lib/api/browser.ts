@@ -20,13 +20,35 @@ interface SdkResult<T> {
   response?: Response;
 }
 
+let pageUnloading = false;
+if (typeof window !== "undefined") {
+  window.addEventListener("beforeunload", () => {
+    pageUnloading = true;
+  });
+  window.addEventListener("pagehide", () => {
+    pageUnloading = true;
+  });
+  window.addEventListener("pageshow", () => {
+    pageUnloading = false;
+  });
+}
+
+function isAbortError(thrown: unknown): boolean {
+  return (
+    (thrown instanceof DOMException && thrown.name === "AbortError") ||
+    (thrown instanceof Error && thrown.name === "AbortError")
+  );
+}
+
 /** Turn an SDK call into ok/data or ok:false/ApiError (never throws). */
 export async function settle<T>(call: Promise<SdkResult<T>>): Promise<Result<T>> {
   try {
     const { data, error, response } = await call;
     if (response?.ok) return { ok: true, data: data as T };
+    if (pageUnloading) return new Promise<Result<T>>(() => {});
     return { ok: false, error: toApiError(error, response?.status ?? 0, response?.headers) };
   } catch (thrown) {
+    if (pageUnloading || isAbortError(thrown)) return new Promise<Result<T>>(() => {});
     return { ok: false, error: toApiError(thrown, 0) };
   }
 }
