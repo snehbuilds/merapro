@@ -80,6 +80,7 @@ export function MediaPanel({ workspaceId, platform, media, contentItemId, varian
   const [spec, setSpec] = useState<PlatformOut | null>(null);
   const [items, setItems] = useState<AttachedMedia[]>(() => readMedia(media));
   const [busy, setBusy] = useState<string | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const { withSecondFactor } = useSecondFactor();
@@ -233,6 +234,7 @@ export function MediaPanel({ workspaceId, platform, media, contentItemId, varian
       return;
     }
     setBusy("upload");
+    setUploadProgress(null);
     setError(null);
     for (const file of files) {
       let uploaded: MediaOut | null = null;
@@ -247,27 +249,47 @@ export function MediaPanel({ workspaceId, platform, media, contentItemId, varian
           if (!tokRes.ok || !tokBody?.accessToken || !tokBody?.apiBaseUrl) {
             const err = toApiError(tokBody, tokRes.status, tokRes.headers);
             setBusy(null);
+            setUploadProgress(null);
             setError(MEDIA_ERROR_TEXT[err.code] ?? displayMessage(err));
             return;
           }
           const form = new FormData();
           form.append("file", file);
-          const upRes = await fetch(`${tokBody.apiBaseUrl}/api/v1/workspaces/${encodeURIComponent(workspaceId)}/media`, {
-            method: "POST",
-            headers: { Authorization: `Bearer ${tokBody.accessToken}` },
-            body: form,
+          setUploadProgress(0);
+          uploaded = await new Promise<MediaOut>((resolve, reject) => {
+            const xhr = new XMLHttpRequest();
+            xhr.open("POST", `${tokBody.apiBaseUrl}/api/v1/workspaces/${encodeURIComponent(workspaceId)}/media`);
+            xhr.setRequestHeader("Authorization", `Bearer ${tokBody.accessToken}`);
+            xhr.upload.onprogress = (ev) => {
+              if (ev.lengthComputable) {
+                setUploadProgress(Math.min(99, Math.round((ev.loaded / ev.total) * 100)));
+              }
+            };
+            xhr.onload = () => {
+              let body: unknown = null;
+              try {
+                body = xhr.responseText ? JSON.parse(xhr.responseText) : null;
+              } catch {
+                body = null;
+              }
+              if (xhr.status >= 200 && xhr.status < 300) {
+                setUploadProgress(100);
+                resolve(body as MediaOut);
+              } else {
+                reject(toApiError(body, xhr.status));
+              }
+            };
+            xhr.onerror = () => reject(toApiError(new TypeError("Network error"), 0));
+            xhr.onabort = () => reject(toApiError(new DOMException("Aborted", "AbortError"), 0));
+            xhr.send(form);
           });
-          const upBody = await upRes.json().catch(() => null);
-          if (!upRes.ok) {
-            const err = toApiError(upBody, upRes.status, upRes.headers);
-            setBusy(null);
-            setError(MEDIA_ERROR_TEXT[err.code] ?? displayMessage(err));
-            return;
-          }
-          uploaded = upBody as MediaOut;
         } catch (thrown) {
-          const err = toApiError(thrown, 0);
+          const err =
+            thrown && typeof thrown === "object" && "status" in thrown && "code" in thrown
+              ? (thrown as ReturnType<typeof toApiError>)
+              : toApiError(thrown, 0);
           setBusy(null);
+          setUploadProgress(null);
           setError(MEDIA_ERROR_TEXT[err.code] ?? displayMessage(err));
           return;
         }
@@ -277,6 +299,7 @@ export function MediaPanel({ workspaceId, platform, media, contentItemId, varian
         );
         if (!r.ok) {
           setBusy(null);
+          setUploadProgress(null);
           setError(MEDIA_ERROR_TEXT[r.error.code] ?? displayMessage(r.error));
           return;
         }
@@ -284,6 +307,7 @@ export function MediaPanel({ workspaceId, platform, media, contentItemId, varian
       }
       add(uploaded);
     }
+    setUploadProgress(null);
     setBusy(null);
   }
 
@@ -342,7 +366,7 @@ export function MediaPanel({ workspaceId, platform, media, contentItemId, varian
           />
           <Button size="sm" disabled={!editable || full || hasNonImage || busy !== null} onClick={() => fileRef.current?.click()}>
             <Icon name="upload" size="sm" />
-            {busy === "upload" ? "Uploading…" : "Upload"}
+            {busy === "upload" ? (uploadProgress !== null ? `Uploading ${uploadProgress}%…` : "Uploading…") : "Upload"}
           </Button>
           {contentItemId ? (
             <Button size="sm" disabled={!editable || full || busy !== null} onClick={() => void fromArticle()}>
@@ -356,6 +380,12 @@ export function MediaPanel({ workspaceId, platform, media, contentItemId, varian
           </Button>
         </div>
       </div>
+
+      {busy === "upload" && uploadProgress !== null ? (
+        <div className="mb-2.5 h-1.5 w-full overflow-hidden rounded-full bg-surface-sunken" role="progressbar" aria-valuenow={uploadProgress} aria-valuemin={0} aria-valuemax={100}>
+          <div className="h-full bg-[var(--accent)] transition-[width] duration-150" style={{ width: `${uploadProgress}%` }} />
+        </div>
+      ) : null}
 
       {genOpen ? (
         <div className="mb-2.5 grid gap-2 rounded-md border border-border p-2.5" role="group" aria-label="Generate images">

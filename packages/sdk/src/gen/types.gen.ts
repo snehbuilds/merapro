@@ -9,17 +9,17 @@ export type ClientOptions = {
  */
 export type AbIn = {
     /**
-     * Body
-     *
-     * Write B yourself; omitted, the Writer drafts it
-     */
-    body?: string | null;
-    /**
      * Hypothesis
      *
      * What version B tests
      */
     hypothesis: string;
+    /**
+     * Body
+     *
+     * Write B yourself; omitted, the Writer drafts it
+     */
+    body?: string | null;
 };
 
 /**
@@ -47,17 +47,57 @@ export type AcceptOut = {
  */
 export type AccountOut = {
     /**
-     * Account Type
+     * Id
      */
-    account_type: string;
+    id: string;
+    platform: Platform;
+    /**
+     * Platform Account Id
+     */
+    platform_account_id: string;
+    /**
+     * Handle
+     */
+    handle: string;
+    /**
+     * Display Name
+     */
+    display_name: string | null;
+    /**
+     * Nickname
+     */
+    nickname: string;
     /**
      * Avatar Url
      */
     avatar_url: string | null;
     /**
-     * Connected At
+     * Account Type
      */
-    connected_at: string | null;
+    account_type: string;
+    status: AccountStatus;
+    /**
+     * Status Reason
+     */
+    status_reason: string | null;
+    /**
+     * Granted Scopes
+     */
+    granted_scopes: Array<string>;
+    /**
+     * Token Expires At
+     */
+    token_expires_at: string | null;
+    /**
+     * Last Health Check At
+     */
+    last_health_check_at: string | null;
+    /**
+     * Health
+     */
+    health: {
+        [key: string]: unknown;
+    };
     /**
      * Default Brand Voice Id
      */
@@ -67,62 +107,19 @@ export type AccountOut = {
      */
     default_posting_times: Array<PostingTime> | null;
     /**
-     * Display Name
-     */
-    display_name: string | null;
-    /**
-     * Granted Scopes
-     */
-    granted_scopes: Array<string>;
-    /**
-     * Group Ids
-     */
-    group_ids: Array<string>;
-    /**
-     * Handle
-     */
-    handle: string;
-    /**
-     * Health
-     */
-    health: {
-        [key: string]: unknown;
-    };
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Last Health Check At
-     */
-    last_health_check_at: string | null;
-    /**
-     * Nickname
-     */
-    nickname: string;
-    platform: Platform;
-    /**
-     * Platform Account Id
-     */
-    platform_account_id: string;
-    /**
      * Settings
      */
     settings: {
         [key: string]: unknown;
     };
-    status: AccountStatus;
     /**
-     * Status Reason
+     * Group Ids
      */
-    status_reason: string | null;
+    group_ids: Array<string>;
     /**
-     * Token Expires At
+     * Connected At
      */
-    token_expires_at: string | null;
-    /**
-     * Platform Capabilities (M3.1)
-     */
+    connected_at: string | null;
     capabilities?: PlatformCapabilities | null;
 };
 
@@ -131,13 +128,13 @@ export type AccountOut = {
  */
 export type AccountPatch = {
     /**
-     * Default Posting Times
-     */
-    default_posting_times?: Array<PostingTime> | null;
-    /**
      * Nickname
      */
     nickname?: string | null;
+    /**
+     * Default Posting Times
+     */
+    default_posting_times?: Array<PostingTime> | null;
     settings?: LevelSettings | null;
 };
 
@@ -166,15 +163,15 @@ export type AgentList = {
  */
 export type AgentModelIn = {
     /**
-     * Fallbacks
-     */
-    fallbacks?: Array<string>;
-    /**
      * Model
      *
      * null returns to the default
      */
     model: string | null;
+    /**
+     * Fallbacks
+     */
+    fallbacks?: Array<string>;
 };
 
 /**
@@ -186,15 +183,29 @@ export type AgentOut = {
      */
     agent_key: string;
     /**
-     * Choices
-     *
-     * Models that can be chosen (each has a pinned price)
+     * Name
      */
-    choices: Array<string>;
+    name: string;
+    /**
+     * Model
+     */
+    model: string;
+    /**
+     * Fallback Models
+     */
+    fallback_models: Array<string>;
+    /**
+     * Temperature
+     */
+    temperature: number;
     /**
      * Cost 30D Usd
      */
     cost_30d_usd: string;
+    /**
+     * Editable
+     */
+    editable: boolean;
     /**
      * Default Model
      *
@@ -202,25 +213,11 @@ export type AgentOut = {
      */
     default_model: string | null;
     /**
-     * Editable
+     * Choices
+     *
+     * Models that can be chosen (each has a pinned price)
      */
-    editable: boolean;
-    /**
-     * Fallback Models
-     */
-    fallback_models: Array<string>;
-    /**
-     * Model
-     */
-    model: string;
-    /**
-     * Name
-     */
-    name: string;
-    /**
-     * Temperature
-     */
-    temperature: number;
+    choices: Array<string>;
 };
 
 /**
@@ -248,13 +245,13 @@ export type AltSuggestOut = {
      */
     alt_text: string;
     /**
-     * Confidence
-     */
-    confidence: number;
-    /**
      * Contains Text
      */
     contains_text: boolean;
+    /**
+     * Confidence
+     */
+    confidence: number;
 };
 
 /**
@@ -285,10 +282,6 @@ export type ApiKeyCreatedOut = {
  */
 export type ApiKeyIn = {
     /**
-     * Expires In Days
-     */
-    expires_in_days?: number | null;
-    /**
      * Name
      */
     name: string;
@@ -296,6 +289,10 @@ export type ApiKeyIn = {
      * Scopes
      */
     scopes: Array<string>;
+    /**
+     * Expires In Days
+     */
+    expires_in_days?: number | null;
 };
 
 /**
@@ -303,41 +300,41 @@ export type ApiKeyIn = {
  */
 export type ApiKeyOut = {
     /**
-     * Created At
-     */
-    created_at: string;
-    /**
-     * Created By
-     */
-    created_by: string;
-    /**
-     * Expires At
-     */
-    expires_at: string | null;
-    /**
      * Id
      */
     id: string;
-    /**
-     * Key Prefix
-     */
-    key_prefix: string;
-    /**
-     * Last Used At
-     */
-    last_used_at: string | null;
     /**
      * Name
      */
     name: string;
     /**
-     * Revoked At
+     * Key Prefix
      */
-    revoked_at: string | null;
+    key_prefix: string;
     /**
      * Scopes
      */
     scopes: Array<string>;
+    /**
+     * Created By
+     */
+    created_by: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Expires At
+     */
+    expires_at: string | null;
+    /**
+     * Last Used At
+     */
+    last_used_at: string | null;
+    /**
+     * Revoked At
+     */
+    revoked_at: string | null;
 };
 
 /**
@@ -355,9 +352,23 @@ export type ApprovalRequestList = {
  */
 export type ApprovalRequestOut = {
     /**
-     * Approved At
+     * Id
      */
-    approved_at: string | null;
+    id: string;
+    /**
+     * Post Set Id
+     */
+    post_set_id: string;
+    /**
+     * Title
+     */
+    title: string | null;
+    /**
+     * State
+     *
+     * pending, awaiting_edit, approved, partially_approved, rejected, expired, superseded, cancelled (derived from the accounts, ADR-0014)
+     */
+    state: string;
     /**
      * Content Hash
      */
@@ -367,47 +378,33 @@ export type ApprovalRequestOut = {
      */
     created_at: string;
     /**
-     * Decided At
-     */
-    decided_at: string | null;
-    /**
-     * Decisions
-     */
-    decisions: Array<DecisionOut>;
-    /**
      * Expires At
      */
     expires_at: string;
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Post Set Id
-     */
-    post_set_id: string;
     /**
      * Remind At
      */
     remind_at: string | null;
     /**
+     * Approved At
+     */
+    approved_at: string | null;
+    /**
+     * Decided At
+     */
+    decided_at: string | null;
+    /**
      * Requested By
      */
     requested_by: string | null;
     /**
-     * State
-     *
-     * pending, awaiting_edit, approved, partially_approved, rejected, expired, superseded, cancelled (derived from the accounts, ADR-0014)
-     */
-    state: string;
-    /**
-     * Title
-     */
-    title: string | null;
-    /**
      * Variants
      */
     variants: Array<ApprovalVariantOut>;
+    /**
+     * Decisions
+     */
+    decisions: Array<DecisionOut>;
 };
 
 /**
@@ -415,109 +412,29 @@ export type ApprovalRequestOut = {
  */
 export type ApprovalVariantOut = {
     /**
-     * Approve Count
+     * Post Variant Id
      */
-    approve_count: number;
+    post_variant_id: string;
     /**
-     * Avatar Url
+     * Social Account Id
      */
-    avatar_url: string | null;
-    /**
-     * Body
-     */
-    body: string;
-    /**
-     * Can Decide
-     */
-    can_decide: boolean;
-    /**
-     * Compliance Flags
-     */
-    compliance_flags: Array<{
-        [key: string]: unknown;
-    }>;
-    /**
-     * Confidence Score
-     */
-    confidence_score: number | null;
-    /**
-     * Content Hash
-     *
-     * Send this back as the hash you were shown
-     */
-    content_hash: string;
-    /**
-     * Decided At
-     */
-    decided_at: string | null;
-    /**
-     * First Comment
-     */
-    first_comment: string | null;
-    /**
-     * Handle
-     */
-    handle: string;
-    /**
-     * Hashtags
-     */
-    hashtags: Array<string>;
-    /**
-     * Is Current
-     *
-     * False once the post was edited after submission
-     */
-    is_current: boolean;
-    /**
-     * Link Url
-     */
-    link_url: string | null;
-    /**
-     * Media
-     */
-    media: Array<{
-        [key: string]: unknown;
-    }>;
-    /**
-     * My Vote
-     */
-    my_vote: string | null;
-    /**
-     * Nickname
-     */
-    nickname: string;
+    social_account_id: string;
     /**
      * Platform
      */
     platform: string;
     /**
-     * Post Variant Id
+     * Nickname
      */
-    post_variant_id: string;
+    nickname: string;
     /**
-     * Post Version Id
-     *
-     * The exact version this approval covers
+     * Handle
      */
-    post_version_id: string;
+    handle: string;
     /**
-     * Quorum
+     * Avatar Url
      */
-    quorum: string;
-    /**
-     * Reject Count
-     */
-    reject_count: number;
-    /**
-     * Required
-     *
-     * Approvals this account needs (strictest policy)
-     */
-    required: number;
-    /**
-     * Social Account Id
-     */
-    social_account_id: string;
+    avatar_url: string | null;
     /**
      * State
      *
@@ -525,13 +442,93 @@ export type ApprovalVariantOut = {
      */
     state: string;
     /**
-     * Thread Parts
+     * Required
+     *
+     * Approvals this account needs (strictest policy)
      */
-    thread_parts: Array<string> | null;
+    required: number;
+    /**
+     * Quorum
+     */
+    quorum: string;
+    /**
+     * Approve Count
+     */
+    approve_count: number;
+    /**
+     * Reject Count
+     */
+    reject_count: number;
+    /**
+     * Decided At
+     */
+    decided_at: string | null;
+    /**
+     * Post Version Id
+     *
+     * The exact version this approval covers
+     */
+    post_version_id: string;
     /**
      * Version No
      */
     version_no: number;
+    /**
+     * Content Hash
+     *
+     * Send this back as the hash you were shown
+     */
+    content_hash: string;
+    /**
+     * Is Current
+     *
+     * False once the post was edited after submission
+     */
+    is_current: boolean;
+    /**
+     * Body
+     */
+    body: string;
+    /**
+     * Thread Parts
+     */
+    thread_parts: Array<string> | null;
+    /**
+     * Hashtags
+     */
+    hashtags: Array<string>;
+    /**
+     * Link Url
+     */
+    link_url: string | null;
+    /**
+     * First Comment
+     */
+    first_comment: string | null;
+    /**
+     * Media
+     */
+    media: Array<{
+        [key: string]: unknown;
+    }>;
+    /**
+     * Confidence Score
+     */
+    confidence_score: number | null;
+    /**
+     * Compliance Flags
+     */
+    compliance_flags: Array<{
+        [key: string]: unknown;
+    }>;
+    /**
+     * My Vote
+     */
+    my_vote: string | null;
+    /**
+     * Can Decide
+     */
+    can_decide: boolean;
 };
 
 /**
@@ -551,13 +548,17 @@ export type ApproveIn = {
  */
 export type AuditEntryOut = {
     /**
-     * Account Group Id
+     * Id
      */
-    account_group_id: string | null;
+    id: number;
     /**
-     * Action
+     * Created At
      */
-    action: string;
+    created_at: string;
+    /**
+     * Actor Type
+     */
+    actor_type: string;
     /**
      * Actor Id
      */
@@ -571,15 +572,33 @@ export type AuditEntryOut = {
      */
     actor_name?: string | null;
     /**
-     * Actor Type
+     * Subject Content Hash
      */
-    actor_type: string;
+    subject_content_hash?: string | null;
     /**
-     * After
+     * Surface
      */
-    after: {
-        [key: string]: unknown;
-    } | null;
+    surface: string;
+    /**
+     * Action
+     */
+    action: string;
+    /**
+     * Subject Type
+     */
+    subject_type: string | null;
+    /**
+     * Subject Id
+     */
+    subject_id: string | null;
+    /**
+     * Social Account Id
+     */
+    social_account_id: string | null;
+    /**
+     * Account Group Id
+     */
+    account_group_id: string | null;
     /**
      * Before
      */
@@ -587,37 +606,15 @@ export type AuditEntryOut = {
         [key: string]: unknown;
     } | null;
     /**
-     * Created At
+     * After
      */
-    created_at: string;
-    /**
-     * Id
-     */
-    id: number;
+    after: {
+        [key: string]: unknown;
+    } | null;
     /**
      * Request Id
      */
     request_id: string | null;
-    /**
-     * Social Account Id
-     */
-    social_account_id: string | null;
-    /**
-     * Subject Content Hash
-     */
-    subject_content_hash?: string | null;
-    /**
-     * Subject Id
-     */
-    subject_id: string | null;
-    /**
-     * Subject Type
-     */
-    subject_type: string | null;
-    /**
-     * Surface
-     */
-    surface: string;
 };
 
 /**
@@ -625,9 +622,17 @@ export type AuditEntryOut = {
  */
 export type AuthorizeIn = {
     /**
+     * Workspace Id
+     */
+    workspace_id: string;
+    /**
      * Client Id
      */
     client_id: string;
+    /**
+     * Redirect Uri
+     */
+    redirect_uri: string;
     /**
      * Code Challenge
      */
@@ -637,25 +642,17 @@ export type AuthorizeIn = {
      */
     code_challenge_method?: string;
     /**
-     * Redirect Uri
+     * Scope
      */
-    redirect_uri: string;
+    scope: string;
     /**
      * Resource
      */
     resource: string;
     /**
-     * Scope
-     */
-    scope: string;
-    /**
      * State
      */
     state?: string | null;
-    /**
-     * Workspace Id
-     */
-    workspace_id: string;
 };
 
 /**
@@ -693,9 +690,21 @@ export type AutomationList = {
  */
 export type AutomationOut = {
     /**
+     * Scope Type
+     */
+    scope_type: string;
+    /**
+     * Scope Id
+     */
+    scope_id: string | null;
+    /**
      * Autopilot Mode
      */
     autopilot_mode: string;
+    /**
+     * Kill Switch Engaged
+     */
+    kill_switch_engaged: boolean;
     /**
      * Kill Switch At
      */
@@ -705,21 +714,9 @@ export type AutomationOut = {
      */
     kill_switch_by_user_id: string | null;
     /**
-     * Kill Switch Engaged
-     */
-    kill_switch_engaged: boolean;
-    /**
      * Kill Switch Reason
      */
     kill_switch_reason: string | null;
-    /**
-     * Scope Id
-     */
-    scope_id: string | null;
-    /**
-     * Scope Type
-     */
-    scope_type: string;
 };
 
 /**
@@ -755,25 +752,9 @@ export type BindingList = {
  */
 export type BindingOut = {
     /**
-     * Channel Type
-     */
-    channel_type: string;
-    /**
-     * External Label
-     */
-    external_label: string | null;
-    /**
      * Id
      */
     id: string;
-    /**
-     * Is Me
-     */
-    is_me: boolean;
-    /**
-     * Status
-     */
-    status: string;
     /**
      * User Id
      */
@@ -783,9 +764,25 @@ export type BindingOut = {
      */
     user_name: string;
     /**
+     * Channel Type
+     */
+    channel_type: string;
+    /**
+     * External Label
+     */
+    external_label: string | null;
+    /**
+     * Status
+     */
+    status: string;
+    /**
      * Verified At
      */
     verified_at: string;
+    /**
+     * Is Me
+     */
+    is_me: boolean;
 };
 
 /**
@@ -797,17 +794,17 @@ export type BindingsIn = {
      */
     agent_keys: Array<string>;
     /**
-     * Max Calls Per Day
-     *
-     * Per agent per UTC day; 200 when unset
-     */
-    max_calls_per_day?: number | null;
-    /**
      * Max Calls Per Run
      *
      * Per agent run; 20 when unset
      */
     max_calls_per_run?: number | null;
+    /**
+     * Max Calls Per Day
+     *
+     * Per agent per UTC day; 200 when unset
+     */
+    max_calls_per_day?: number | null;
 };
 
 /**
@@ -815,15 +812,15 @@ export type BindingsIn = {
  */
 export type BodyUploadMediaApiV1WorkspacesWorkspaceIdMediaPost = {
     /**
-     * Alt Text
-     */
-    alt_text?: string | null;
-    /**
      * File
      *
      * JPEG, PNG, WebP, MP4, MOV or PDF, up to 200 MB
      */
     file: Blob | File;
+    /**
+     * Alt Text
+     */
+    alt_text?: string | null;
 };
 
 /**
@@ -831,13 +828,17 @@ export type BodyUploadMediaApiV1WorkspacesWorkspaceIdMediaPost = {
  */
 export type CallOut = {
     /**
-     * Agent Key
+     * Id
      */
-    agent_key: string | null;
+    id: string;
     /**
-     * Agent Run Id
+     * Server Id
      */
-    agent_run_id: string | null;
+    server_id: string;
+    /**
+     * Tool Name
+     */
+    tool_name: string;
     /**
      * Arguments
      *
@@ -851,21 +852,17 @@ export type CallOut = {
      */
     content_hash: string;
     /**
-     * Created At
+     * Agent Key
      */
-    created_at: string;
+    agent_key: string | null;
     /**
-     * Error
+     * Agent Run Id
      */
-    error: string | null;
+    agent_run_id: string | null;
     /**
-     * Expires At
+     * State
      */
-    expires_at: string;
-    /**
-     * Id
-     */
-    id: string;
+    state: string;
     /**
      * Result
      *
@@ -875,17 +872,17 @@ export type CallOut = {
         [key: string]: unknown;
     } | null;
     /**
-     * Server Id
+     * Error
      */
-    server_id: string;
+    error: string | null;
     /**
-     * State
+     * Expires At
      */
-    state: string;
+    expires_at: string;
     /**
-     * Tool Name
+     * Created At
      */
-    tool_name: string;
+    created_at: string;
 };
 
 /**
@@ -903,15 +900,15 @@ export type CancelIn = {
  */
 export type CaptureList = {
     /**
-     * Chat Id
-     */
-    chat_id: string;
-    /**
      * Data
      */
     data: Array<{
         [key: string]: unknown;
     }>;
+    /**
+     * Chat Id
+     */
+    chat_id: string;
 };
 
 /**
@@ -963,15 +960,15 @@ export type ChooseManyIn = {
  */
 export type ChooseManyItemOut = {
     /**
-     * Account Id
-     */
-    account_id: string;
-    /**
      * Outcome
      *
      * connected or reconnected
      */
     outcome: string;
+    /**
+     * Account Id
+     */
+    account_id: string;
     /**
      * Workspace Id
      */
@@ -1001,13 +998,13 @@ export type ClientInfoOut = {
      */
     client_name: string;
     /**
-     * Logo Uri
-     */
-    logo_uri: string | null;
-    /**
      * Redirect Uris
      */
     redirect_uris: Array<string>;
+    /**
+     * Logo Uri
+     */
+    logo_uri: string | null;
 };
 
 /**
@@ -1049,17 +1046,33 @@ export type CommentList = {
  */
 export type CommentOut = {
     /**
-     * Account Group Id
+     * Id
      */
-    account_group_id: string | null;
+    id: string;
+    /**
+     * Published Post Id
+     */
+    published_post_id: string;
+    /**
+     * Social Account Id
+     */
+    social_account_id: string;
+    /**
+     * Account Nickname
+     */
+    account_nickname: string;
     /**
      * Account Handle
      */
     account_handle: string;
     /**
-     * Account Nickname
+     * Account Group Id
      */
-    account_nickname: string;
+    account_group_id: string | null;
+    /**
+     * Platform
+     */
+    platform: string;
     /**
      * Author Handle
      */
@@ -1071,73 +1084,57 @@ export type CommentOut = {
      */
     body: string;
     /**
-     * Can Delete
-     */
-    can_delete: boolean;
-    /**
-     * Can Hide
-     */
-    can_hide: boolean;
-    /**
-     * Created At
-     */
-    created_at: string;
-    /**
-     * Created At Platform
-     */
-    created_at_platform: string | null;
-    /**
-     * Escalation Reason
-     */
-    escalation_reason: string | null;
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Intent
-     */
-    intent: string | null;
-    /**
-     * Is Own
-     */
-    is_own: boolean;
-    /**
      * Permalink
      */
     permalink: string | null;
-    /**
-     * Platform
-     */
-    platform: string;
-    /**
-     * Post Excerpt
-     */
-    post_excerpt: string;
     /**
      * Post Permalink
      */
     post_permalink: string | null;
     /**
-     * Published Post Id
+     * Post Excerpt
      */
-    published_post_id: string;
-    /**
-     * Replies
-     */
-    replies: Array<ReplyOut>;
+    post_excerpt: string;
     /**
      * Sentiment
      */
     sentiment: string | null;
     /**
-     * Social Account Id
+     * Intent
      */
-    social_account_id: string;
+    intent: string | null;
     /**
      * State
      */
     state: string;
+    /**
+     * Escalation Reason
+     */
+    escalation_reason: string | null;
+    /**
+     * Is Own
+     */
+    is_own: boolean;
+    /**
+     * Created At Platform
+     */
+    created_at_platform: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Replies
+     */
+    replies: Array<ReplyOut>;
+    /**
+     * Can Hide
+     */
+    can_hide: boolean;
+    /**
+     * Can Delete
+     */
+    can_delete: boolean;
 };
 
 /**
@@ -1161,15 +1158,15 @@ export type CompleteIn = {
  */
 export type CompleteOut = {
     /**
-     * Account Id
-     */
-    account_id: string;
-    /**
      * Outcome
      *
      * connected or reconnected
      */
     outcome: string;
+    /**
+     * Account Id
+     */
+    account_id: string;
     /**
      * Workspace Id
      */
@@ -1191,21 +1188,21 @@ export type ConnectChoiceList = {
  */
 export type ConnectChoiceOut = {
     /**
-     * Account Type
+     * Platform Account Id
      */
-    account_type: string;
-    /**
-     * Display Name
-     */
-    display_name: string | null;
+    platform_account_id: string;
     /**
      * Handle
      */
     handle: string;
     /**
-     * Platform Account Id
+     * Display Name
      */
-    platform_account_id: string;
+    display_name: string | null;
+    /**
+     * Account Type
+     */
+    account_type: string;
 };
 
 /**
@@ -1213,17 +1210,17 @@ export type ConnectChoiceOut = {
  */
 export type ConnectIn = {
     /**
-     * Instance
-     *
-     * Mastodon: the server the account is on, like mastodon.social
-     */
-    instance?: string | null;
-    /**
      * Return Path
      *
      * Web-app path to return to
      */
     return_path?: string;
+    /**
+     * Instance
+     *
+     * Mastodon: the server the account is on, like mastodon.social
+     */
+    instance?: string | null;
 };
 
 /**
@@ -1253,13 +1250,88 @@ export type ContentItemList = {
  */
 export type ContentItemOut = {
     /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Url
+     */
+    url: string;
+    /**
+     * Source Id
+     */
+    source_id: string | null;
+    /**
+     * Source Name
+     */
+    source_name: string | null;
+    /**
      * Author
      */
     author: string | null;
     /**
+     * Published At
+     */
+    published_at: string | null;
+    /**
+     * Fetched At
+     */
+    fetched_at: string;
+    /**
+     * Summary
+     */
+    summary: string | null;
+    /**
+     * Topics
+     */
+    topics: Array<string>;
+    /**
+     * Language
+     */
+    language: string | null;
+    /**
+     * Relevance
+     *
+     * For the requested group, else the maximum
+     */
+    relevance: number | null;
+    /**
+     * Freshness
+     */
+    freshness: number | null;
+    /**
+     * Engagement Potential
+     */
+    engagement_potential: number | null;
+    /**
+     * Engagement Rationale
+     */
+    engagement_rationale: string | null;
+    /**
+     * Risk Flags
+     */
+    risk_flags: Array<string>;
+    /**
      * Best Pillar
      */
     best_pillar: string | null;
+    /**
+     * Scored Group Id
+     */
+    scored_group_id: string | null;
+    state: ItemState;
+    /**
+     * State Reason
+     */
+    state_reason: string | null;
+    /**
+     * Og Image Url
+     */
+    og_image_url: string | null;
     /**
      * Coverage
      *
@@ -1276,84 +1348,9 @@ export type ContentItemOut = {
      */
     duplicates?: Array<DuplicateRefOut>;
     /**
-     * Engagement Potential
-     */
-    engagement_potential: number | null;
-    /**
-     * Engagement Rationale
-     */
-    engagement_rationale: string | null;
-    /**
-     * Fetched At
-     */
-    fetched_at: string;
-    /**
-     * Freshness
-     */
-    freshness: number | null;
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Language
-     */
-    language: string | null;
-    /**
-     * Og Image Url
-     */
-    og_image_url: string | null;
-    /**
-     * Published At
-     */
-    published_at: string | null;
-    /**
-     * Relevance
-     *
-     * For the requested group, else the maximum
-     */
-    relevance: number | null;
-    /**
-     * Risk Flags
-     */
-    risk_flags: Array<string>;
-    /**
-     * Scored Group Id
-     */
-    scored_group_id: string | null;
-    /**
      * Scores
      */
     scores?: Array<GroupScoreOut>;
-    /**
-     * Source Id
-     */
-    source_id: string | null;
-    /**
-     * Source Name
-     */
-    source_name: string | null;
-    state: ItemState;
-    /**
-     * State Reason
-     */
-    state_reason: string | null;
-    /**
-     * Summary
-     */
-    summary: string | null;
-    /**
-     * Title
-     */
-    title: string;
-    /**
-     * Topics
-     */
-    topics: Array<string>;
-    /**
-     * Url
-     */
-    url: string;
 };
 
 /**
@@ -1379,10 +1376,6 @@ export type ContentRefOut = {
      */
     id: string;
     /**
-     * Source Name
-     */
-    source_name: string | null;
-    /**
      * Title
      */
     title: string;
@@ -1390,6 +1383,10 @@ export type ContentRefOut = {
      * Url
      */
     url: string;
+    /**
+     * Source Name
+     */
+    source_name: string | null;
 };
 
 /**
@@ -1397,17 +1394,29 @@ export type ContentRefOut = {
  */
 export type ContentStatsOut = {
     /**
-     * Above Threshold
+     * Days
      */
-    above_threshold: number;
+    days: number;
+    /**
+     * Ingested
+     */
+    ingested: number;
     /**
      * After Dedupe
      */
     after_dedupe: number;
     /**
-     * Days
+     * Above Threshold
      */
-    days: number;
+    above_threshold: number;
+    /**
+     * Filtered
+     */
+    filtered: number;
+    /**
+     * Threshold
+     */
+    threshold: number;
     /**
      * Drafted
      *
@@ -1415,23 +1424,11 @@ export type ContentStatsOut = {
      */
     drafted: number | null;
     /**
-     * Filtered
-     */
-    filtered: number;
-    /**
-     * Ingested
-     */
-    ingested: number;
-    /**
      * Published
      *
      * Null until publishing exists (M8)
      */
     published: number | null;
-    /**
-     * Threshold
-     */
-    threshold: number;
 };
 
 /**
@@ -1439,9 +1436,17 @@ export type ContentStatsOut = {
  */
 export type CostReportOut = {
     /**
-     * By Account
+     * Since
      */
-    by_account: Array<CostRowOut>;
+    since: string;
+    /**
+     * Until
+     */
+    until: string;
+    /**
+     * Total Usd
+     */
+    total_usd: string;
     /**
      * By Agent
      */
@@ -1455,31 +1460,15 @@ export type CostReportOut = {
      */
     by_workflow: Array<CostRowOut>;
     /**
-     * Since
+     * By Account
      */
-    since: string;
-    /**
-     * Total Usd
-     */
-    total_usd: string;
-    /**
-     * Until
-     */
-    until: string;
+    by_account: Array<CostRowOut>;
 };
 
 /**
  * CostRowOut
  */
 export type CostRowOut = {
-    /**
-     * Calls
-     */
-    calls: number;
-    /**
-     * Cost Usd
-     */
-    cost_usd: string;
     /**
      * Key
      */
@@ -1489,6 +1478,10 @@ export type CostRowOut = {
      */
     label: string;
     /**
+     * Cost Usd
+     */
+    cost_usd: string;
+    /**
      * Tokens In
      */
     tokens_in: number;
@@ -1496,6 +1489,10 @@ export type CostRowOut = {
      * Tokens Out
      */
     tokens_out: number;
+    /**
+     * Calls
+     */
+    calls: number;
 };
 
 /**
@@ -1513,25 +1510,23 @@ export type DeadLetterList = {
  */
 export type DeadLetterOut = {
     /**
-     * Account Nickname
-     */
-    account_nickname: string | null;
-    /**
-     * Attempts
-     */
-    attempts: number;
-    /**
-     * Error
-     */
-    error: string;
-    /**
-     * Failed At
-     */
-    failed_at: string;
-    /**
      * Id
      */
     id: string;
+    /**
+     * Subject Id
+     *
+     * The scheduled post
+     */
+    subject_id: string;
+    /**
+     * Social Account Id
+     */
+    social_account_id: string | null;
+    /**
+     * Account Nickname
+     */
+    account_nickname: string | null;
     /**
      * Post Set Id
      */
@@ -1541,23 +1536,25 @@ export type DeadLetterOut = {
      */
     post_set_title: string | null;
     /**
-     * Resolution
+     * Error
      */
-    resolution: string | null;
+    error: string;
+    /**
+     * Attempts
+     */
+    attempts: number;
+    /**
+     * Failed At
+     */
+    failed_at: string;
     /**
      * Resolved At
      */
     resolved_at: string | null;
     /**
-     * Social Account Id
+     * Resolution
      */
-    social_account_id: string | null;
-    /**
-     * Subject Id
-     *
-     * The scheduled post
-     */
-    subject_id: string;
+    resolution: string | null;
 };
 
 /**
@@ -1583,6 +1580,12 @@ export type DecisionIn = {
      */
     action: 'approve' | 'reject';
     /**
+     * Variant Scope
+     *
+     * Post variant ids; null = every pending account
+     */
+    variant_scope?: Array<string> | null;
+    /**
      * Content Hashes
      *
      * post_variant_id → the content_hash you were shown, for every account in scope; a changed post is refused with 422 approval_content_mismatch
@@ -1594,22 +1597,12 @@ export type DecisionIn = {
      * Reason
      */
     reason?: string | null;
-    /**
-     * Variant Scope
-     *
-     * Post variant ids; null = every pending account
-     */
-    variant_scope?: Array<string> | null;
 };
 
 /**
  * DecisionOut
  */
 export type DecisionOut = {
-    /**
-     * Action
-     */
-    action: string;
     /**
      * Approver Label
      */
@@ -1619,17 +1612,21 @@ export type DecisionOut = {
      */
     channel_type: string;
     /**
-     * Decided At
+     * Action
      */
-    decided_at: string;
+    action: string;
+    /**
+     * Variant Scope
+     */
+    variant_scope: Array<string>;
     /**
      * Reason
      */
     reason: string | null;
     /**
-     * Variant Scope
+     * Decided At
      */
-    variant_scope: Array<string>;
+    decided_at: string;
 };
 
 /**
@@ -1637,41 +1634,41 @@ export type DecisionOut = {
  */
 export type DeliveryOut = {
     /**
-     * Attempts
+     * Id
      */
-    attempts: number;
-    /**
-     * Created At
-     */
-    created_at: string;
-    /**
-     * Delivered At
-     */
-    delivered_at: string | null;
+    id: string;
     /**
      * Event Type
      */
     event_type: string;
     /**
-     * Id
+     * State
      */
-    id: string;
+    state: string;
     /**
-     * Last Error
+     * Attempts
      */
-    last_error: string | null;
+    attempts: number;
     /**
      * Last Status
      */
     last_status: number | null;
     /**
+     * Last Error
+     */
+    last_error: string | null;
+    /**
      * Next Attempt At
      */
     next_attempt_at: string;
     /**
-     * State
+     * Delivered At
      */
-    state: string;
+    delivered_at: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
 };
 
 /**
@@ -1713,15 +1710,15 @@ export type DigestIn = {
  */
 export type DismissIn = {
     /**
+     * Undo
+     */
+    undo?: boolean;
+    /**
      * Group Id
      *
      * The group view acted from
      */
     group_id?: string | null;
-    /**
-     * Undo
-     */
-    undo?: boolean;
 };
 
 /**
@@ -1745,25 +1742,25 @@ export type DraftIn = {
  */
 export type DuplicateRefOut = {
     /**
-     * Fetched At
-     */
-    fetched_at: string;
-    /**
      * Id
      */
     id: string;
     /**
-     * Similarity
+     * Title
      */
-    similarity: number | null;
+    title: string;
     /**
      * Source Name
      */
     source_name: string | null;
     /**
-     * Title
+     * Similarity
      */
-    title: string;
+    similarity: number | null;
+    /**
+     * Fetched At
+     */
+    fetched_at: string;
 };
 
 /**
@@ -1780,25 +1777,25 @@ export type ErrorBody = {
      */
     code: string;
     /**
+     * Message
+     */
+    message: string;
+    /**
      * Detail
      */
     detail?: string | null;
-    /**
-     * Docs Url
-     */
-    docs_url?: string | null;
     /**
      * Field Errors
      */
     field_errors?: Array<FieldError>;
     /**
-     * Message
-     */
-    message: string;
-    /**
      * Request Id
      */
     request_id?: string | null;
+    /**
+     * Docs Url
+     */
+    docs_url?: string | null;
 };
 
 /**
@@ -1813,21 +1810,21 @@ export type ErrorEnvelope = {
  */
 export type EstimateIn = {
     /**
-     * Aspect
-     */
-    aspect?: 'square' | 'landscape' | 'portrait';
-    /**
-     * Count
-     */
-    count?: number;
-    /**
      * Kind
      */
     kind?: 'image' | 'video';
     /**
+     * Aspect
+     */
+    aspect?: 'square' | 'landscape' | 'portrait';
+    /**
      * Quality
      */
     quality?: 'low' | 'medium' | 'high';
+    /**
+     * Count
+     */
+    count?: number;
 };
 
 /**
@@ -1835,17 +1832,27 @@ export type EstimateIn = {
  */
 export type EstimateOut = {
     /**
-     * Cost Usd
+     * Kind
      */
-    cost_usd: string;
+    kind: string;
     /**
      * Count
      */
     count: number;
     /**
-     * Kind
+     * Cost Usd
      */
-    kind: string;
+    cost_usd: string;
+    /**
+     * Seconds
+     *
+     * Expected time for one image
+     */
+    seconds: number;
+    /**
+     * Request Ceiling Usd
+     */
+    request_ceiling_usd: string;
     /**
      * Month Spent Usd
      */
@@ -1870,16 +1877,6 @@ export type EstimateOut = {
      * Provider
      */
     provider: string;
-    /**
-     * Request Ceiling Usd
-     */
-    request_ceiling_usd: string;
-    /**
-     * Seconds
-     *
-     * Expected time for one image
-     */
-    seconds: number;
 };
 
 /**
@@ -1887,39 +1884,19 @@ export type EstimateOut = {
  */
 export type EvergreenIn = {
     /**
-     * Cooldown Days
-     */
-    cooldown_days?: number;
-    /**
      * Evergreen
      */
     evergreen: boolean;
+    /**
+     * Cooldown Days
+     */
+    cooldown_days?: number;
 };
 
 /**
  * ExportOut
  */
 export type ExportOut = {
-    /**
-     * Byte Size
-     */
-    byte_size: number | null;
-    /**
-     * Created At
-     */
-    created_at: string;
-    /**
-     * Error
-     */
-    error: string | null;
-    /**
-     * Expires At
-     */
-    expires_at: string | null;
-    /**
-     * Finished At
-     */
-    finished_at: string | null;
     /**
      * Id
      */
@@ -1928,6 +1905,26 @@ export type ExportOut = {
      * State
      */
     state: string;
+    /**
+     * Byte Size
+     */
+    byte_size: number | null;
+    /**
+     * Error
+     */
+    error: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Finished At
+     */
+    finished_at: string | null;
+    /**
+     * Expires At
+     */
+    expires_at: string | null;
 };
 
 /**
@@ -1945,10 +1942,6 @@ export type FeedTestIn = {
  */
 export type FeedTestItem = {
     /**
-     * Published At
-     */
-    published_at: string | null;
-    /**
      * Title
      */
     title: string;
@@ -1956,6 +1949,10 @@ export type FeedTestItem = {
      * Url
      */
     url: string;
+    /**
+     * Published At
+     */
+    published_at: string | null;
 };
 
 /**
@@ -1963,13 +1960,13 @@ export type FeedTestItem = {
  */
 export type FeedTestOut = {
     /**
-     * Error
+     * Ok
      */
-    error: string | null;
+    ok: boolean;
     /**
-     * Error Code
+     * Title
      */
-    error_code: string | null;
+    title: string | null;
     /**
      * Item Count
      */
@@ -1979,13 +1976,13 @@ export type FeedTestOut = {
      */
     items: Array<FeedTestItem>;
     /**
-     * Ok
+     * Error Code
      */
-    ok: boolean;
+    error_code: string | null;
     /**
-     * Title
+     * Error
      */
-    title: string | null;
+    error: string | null;
 };
 
 /**
@@ -1993,13 +1990,13 @@ export type FeedTestOut = {
  */
 export type FetchQueuedOut = {
     /**
-     * Detail
-     */
-    detail?: string;
-    /**
      * Queued At
      */
     queued_at: string;
+    /**
+     * Detail
+     */
+    detail?: string;
 };
 
 /**
@@ -2007,13 +2004,13 @@ export type FetchQueuedOut = {
  */
 export type FieldError = {
     /**
-     * Code
-     */
-    code: string;
-    /**
      * Field
      */
     field: string;
+    /**
+     * Code
+     */
+    code: string;
     /**
      * Message
      */
@@ -2045,6 +2042,14 @@ export type GrantList = {
  */
 export type GrantOut = {
     /**
+     * Id
+     */
+    id: string;
+    /**
+     * User Id
+     */
+    user_id: string;
+    /**
      * Client Id
      */
     client_id: string;
@@ -2053,29 +2058,21 @@ export type GrantOut = {
      */
     client_name: string | null;
     /**
+     * Scopes
+     */
+    scopes: Array<string>;
+    /**
      * Created At
      */
     created_at: string;
-    /**
-     * Expires At
-     */
-    expires_at: string;
-    /**
-     * Id
-     */
-    id: string;
     /**
      * Last Used At
      */
     last_used_at: string | null;
     /**
-     * Scopes
+     * Expires At
      */
-    scopes: Array<string>;
-    /**
-     * User Id
-     */
-    user_id: string;
+    expires_at: string;
 };
 
 /**
@@ -2083,30 +2080,30 @@ export type GrantOut = {
  */
 export type GroupIn = {
     /**
-     * Color
+     * Name
      */
-    color?: string | null;
+    name: string;
     /**
      * Description
      */
     description?: string | null;
     /**
-     * Name
+     * Color
      */
-    name: string;
+    color?: string | null;
+    stagger_mode?: StaggerMode;
     /**
-     * Social Account Ids
+     * Stagger Min Seconds
      */
-    social_account_ids?: Array<string>;
+    stagger_min_seconds?: number;
     /**
      * Stagger Max Seconds
      */
     stagger_max_seconds?: number;
     /**
-     * Stagger Min Seconds
+     * Social Account Ids
      */
-    stagger_min_seconds?: number;
-    stagger_mode?: StaggerMode;
+    social_account_ids?: Array<string>;
 };
 
 /**
@@ -2114,27 +2111,27 @@ export type GroupIn = {
  */
 export type GroupMemberOut = {
     /**
-     * Enabled By Default
+     * Social Account Id
      */
-    enabled_by_default: boolean;
-    /**
-     * Handle
-     */
-    handle: string;
+    social_account_id: string;
+    platform: Platform;
     /**
      * Nickname
      */
     nickname: string;
-    platform: Platform;
+    /**
+     * Handle
+     */
+    handle: string;
+    status: AccountStatus;
     /**
      * Position
      */
     position: number;
     /**
-     * Social Account Id
+     * Enabled By Default
      */
-    social_account_id: string;
-    status: AccountStatus;
+    enabled_by_default: boolean;
 };
 
 /**
@@ -2142,33 +2139,52 @@ export type GroupMemberOut = {
  */
 export type GroupOut = {
     /**
-     * Color
+     * Id
      */
-    color: string | null;
+    id: string;
     /**
-     * Content Pillar Ids
+     * Name
      */
-    content_pillar_ids: Array<string>;
-    /**
-     * Created At
-     */
-    created_at: string;
-    /**
-     * Default Brand Voice Id
-     */
-    default_brand_voice_id: string | null;
+    name: string;
     /**
      * Description
      */
     description: string | null;
     /**
+     * Color
+     */
+    color: string | null;
+    /**
+     * Default Brand Voice Id
+     */
+    default_brand_voice_id: string | null;
+    /**
+     * Posting Schedule
+     */
+    posting_schedule: Array<PostingTime> | null;
+    /**
+     * Content Pillar Ids
+     */
+    content_pillar_ids: Array<string>;
+    stagger_mode: StaggerMode;
+    /**
+     * Stagger Min Seconds
+     */
+    stagger_min_seconds: number;
+    /**
+     * Stagger Max Seconds
+     */
+    stagger_max_seconds: number;
+    /**
      * Enabled
      */
     enabled: boolean;
     /**
-     * Id
+     * Settings
      */
-    id: string;
+    settings: {
+        [key: string]: unknown;
+    };
     /**
      * Member Count
      */
@@ -2178,28 +2194,9 @@ export type GroupOut = {
      */
     members: Array<GroupMemberOut>;
     /**
-     * Name
+     * Created At
      */
-    name: string;
-    /**
-     * Posting Schedule
-     */
-    posting_schedule: Array<PostingTime> | null;
-    /**
-     * Settings
-     */
-    settings: {
-        [key: string]: unknown;
-    };
-    /**
-     * Stagger Max Seconds
-     */
-    stagger_max_seconds: number;
-    /**
-     * Stagger Min Seconds
-     */
-    stagger_min_seconds: number;
-    stagger_mode: StaggerMode;
+    created_at: string;
 };
 
 /**
@@ -2207,35 +2204,35 @@ export type GroupOut = {
  */
 export type GroupPatch = {
     /**
-     * Color
+     * Name
      */
-    color?: string | null;
+    name?: string | null;
     /**
      * Description
      */
     description?: string | null;
     /**
-     * Enabled
+     * Color
      */
-    enabled?: boolean | null;
-    /**
-     * Name
-     */
-    name?: string | null;
+    color?: string | null;
     /**
      * Posting Schedule
      */
     posting_schedule?: Array<PostingTime> | null;
-    settings?: LevelSettings | null;
+    stagger_mode?: StaggerMode | null;
+    /**
+     * Stagger Min Seconds
+     */
+    stagger_min_seconds?: number | null;
     /**
      * Stagger Max Seconds
      */
     stagger_max_seconds?: number | null;
     /**
-     * Stagger Min Seconds
+     * Enabled
      */
-    stagger_min_seconds?: number | null;
-    stagger_mode?: StaggerMode | null;
+    enabled?: boolean | null;
+    settings?: LevelSettings | null;
 };
 
 /**
@@ -2247,47 +2244,41 @@ export type GroupScoreOut = {
      */
     account_group_id: string;
     /**
-     * Best Pillar
+     * Group Name
      */
-    best_pillar: string | null;
+    group_name: string;
+    /**
+     * Relevance
+     */
+    relevance: number;
+    /**
+     * Pillar Match
+     */
+    pillar_match: number | null;
     /**
      * Freshness
      */
     freshness: number | null;
     /**
-     * Group Name
+     * Source Weight
      */
-    group_name: string;
+    source_weight: number | null;
     /**
-     * Pillar Match
+     * Best Pillar
      */
-    pillar_match: number | null;
+    best_pillar: string | null;
     /**
      * Pillar Scores
      */
     pillar_scores: {
         [key: string]: number;
     };
-    /**
-     * Relevance
-     */
-    relevance: number;
-    /**
-     * Source Weight
-     */
-    source_weight: number | null;
 };
 
 /**
  * GuardrailOut
  */
 export type GuardrailOut = {
-    /**
-     * Details
-     */
-    details: {
-        [key: string]: unknown;
-    };
     /**
      * Guardrail Key
      */
@@ -2302,6 +2293,12 @@ export type GuardrailOut = {
      * Score
      */
     score: number | null;
+    /**
+     * Details
+     */
+    details: {
+        [key: string]: unknown;
+    };
 };
 
 /**
@@ -2309,19 +2306,19 @@ export type GuardrailOut = {
  */
 export type HashtagIn = {
     /**
-     * Aliases
-     */
-    aliases?: Array<string> | null;
-    /**
-     * Status
-     */
-    status: 'allowed' | 'preferred' | 'banned';
-    /**
      * Tag
      *
      * With or without #
      */
     tag: string;
+    /**
+     * Status
+     */
+    status: 'allowed' | 'preferred' | 'banned';
+    /**
+     * Aliases
+     */
+    aliases?: Array<string> | null;
 };
 
 /**
@@ -2339,17 +2336,15 @@ export type HashtagList = {
  */
 export type HashtagOut = {
     /**
-     * Aliases
-     */
-    aliases: Array<string>;
-    /**
-     * First Used At
-     */
-    first_used_at: string | null;
-    /**
      * Id
      */
     id: string;
+    /**
+     * Tag
+     *
+     * Lower case, without #
+     */
+    tag: string;
     /**
      * Status
      *
@@ -2357,11 +2352,13 @@ export type HashtagOut = {
      */
     status: string;
     /**
-     * Tag
-     *
-     * Lower case, without #
+     * Aliases
      */
-    tag: string;
+    aliases: Array<string>;
+    /**
+     * First Used At
+     */
+    first_used_at: string | null;
     /**
      * Updated At
      */
@@ -2389,23 +2386,13 @@ export type HashtagStatList = {
  */
 export type HashtagStatOut = {
     /**
-     * Avg Engagement
+     * Social Account Id
      */
-    avg_engagement: number;
+    social_account_id: string;
     /**
-     * Computed At
+     * Tag
      */
-    computed_at: string;
-    /**
-     * Evidence
-     */
-    evidence: 'measured' | 'not_enough_data';
-    /**
-     * Lift
-     *
-     * Average engagement relative to the account's median post (1.0 = typical); null below the sample minimum
-     */
-    lift: number | null;
+    tag: string;
     /**
      * Platform
      */
@@ -2415,13 +2402,23 @@ export type HashtagStatOut = {
      */
     post_count: number;
     /**
-     * Social Account Id
+     * Avg Engagement
      */
-    social_account_id: string;
+    avg_engagement: number;
     /**
-     * Tag
+     * Lift
+     *
+     * Average engagement relative to the account's median post (1.0 = typical); null below the sample minimum
      */
-    tag: string;
+    lift: number | null;
+    /**
+     * Evidence
+     */
+    evidence: 'measured' | 'not_enough_data';
+    /**
+     * Computed At
+     */
+    computed_at: string;
 };
 
 /**
@@ -2463,6 +2460,10 @@ export type ImportIn = {
  */
 export type InstallIn = {
     /**
+     * Slug
+     */
+    slug?: string | null;
+    /**
      * Credentials
      *
      * Stored encrypted, never returned
@@ -2470,16 +2471,19 @@ export type InstallIn = {
     credentials?: {
         [key: string]: unknown;
     } | null;
-    /**
-     * Slug
-     */
-    slug?: string | null;
 };
 
 /**
  * InvitationCreatedOut
  */
 export type InvitationCreatedOut = {
+    invitation: InvitationOut;
+    /**
+     * Token
+     *
+     * Shown exactly once.
+     */
+    token: string;
     /**
      * Accept Url
      */
@@ -2490,13 +2494,6 @@ export type InvitationCreatedOut = {
      * True when the invitation was emailed; otherwise share accept_url yourself.
      */
     email_sent?: boolean;
-    invitation: InvitationOut;
-    /**
-     * Token
-     *
-     * Shown exactly once.
-     */
-    token: string;
 };
 
 /**
@@ -2515,29 +2512,29 @@ export type InvitationIn = {
  */
 export type InvitationOut = {
     /**
-     * Created At
+     * Id
      */
-    created_at: string;
+    id: string;
     /**
      * Email
      */
     email: string;
     /**
-     * Expires At
+     * Role
      */
-    expires_at: string;
-    /**
-     * Id
-     */
-    id: string;
+    role: string;
     /**
      * Invited By
      */
     invited_by: string | null;
     /**
-     * Role
+     * Created At
      */
-    role: string;
+    created_at: string;
+    /**
+     * Expires At
+     */
+    expires_at: string;
 };
 
 /**
@@ -2560,38 +2557,6 @@ export type JobList = {
  */
 export type JobOut = {
     /**
-     * Actual Cost Usd
-     */
-    actual_cost_usd: string | null;
-    /**
-     * Alt Text
-     */
-    alt_text: string | null;
-    /**
-     * Attempt Count
-     */
-    attempt_count: number;
-    /**
-     * Batch Id
-     */
-    batch_id: string | null;
-    /**
-     * Created At
-     */
-    created_at: string;
-    /**
-     * Error
-     */
-    error: string | null;
-    /**
-     * Estimated Cost Usd
-     */
-    estimated_cost_usd: string;
-    /**
-     * Finished At
-     */
-    finished_at: string | null;
-    /**
      * Id
      */
     id: string;
@@ -2599,6 +2564,24 @@ export type JobOut = {
      * Kind
      */
     kind: string;
+    /**
+     * State
+     *
+     * queued, running, succeeded, failed, cancelled, timed_out
+     */
+    state: string;
+    /**
+     * Prompt
+     */
+    prompt: string;
+    /**
+     * Alt Text
+     */
+    alt_text: string | null;
+    /**
+     * Provider
+     */
+    provider: string;
     /**
      * Model
      */
@@ -2612,33 +2595,55 @@ export type JobOut = {
      */
     post_variant_id: string | null;
     /**
-     * Prompt
+     * Batch Id
      */
-    prompt: string;
-    /**
-     * Provider
-     */
-    provider: string;
-    /**
-     * Result Asset Id
-     */
-    result_asset_id: string | null;
+    batch_id: string | null;
     /**
      * Slot
      */
     slot: number;
     /**
-     * State
-     *
-     * queued, running, succeeded, failed, cancelled, timed_out
+     * Estimated Cost Usd
      */
-    state: string;
+    estimated_cost_usd: string;
+    /**
+     * Actual Cost Usd
+     */
+    actual_cost_usd: string | null;
+    /**
+     * Attempt Count
+     */
+    attempt_count: number;
+    /**
+     * Error
+     */
+    error: string | null;
+    /**
+     * Result Asset Id
+     */
+    result_asset_id: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Finished At
+     */
+    finished_at: string | null;
 };
 
 /**
  * KillSwitchIn
  */
 export type KillSwitchIn = {
+    /**
+     * Scope Type
+     */
+    scope_type: 'workspace' | 'account_group' | 'social_account';
+    /**
+     * Scope Id
+     */
+    scope_id?: string | null;
     /**
      * Engaged
      *
@@ -2649,14 +2654,6 @@ export type KillSwitchIn = {
      * Reason
      */
     reason?: string | null;
-    /**
-     * Scope Id
-     */
-    scope_id?: string | null;
-    /**
-     * Scope Type
-     */
-    scope_type: 'workspace' | 'account_group' | 'social_account';
 };
 
 /**
@@ -2666,22 +2663,22 @@ export type KillSwitchIn = {
  */
 export type LevelSettings = {
     /**
-     * Assisted Threshold
+     * Daily Post Cap
      */
-    assisted_threshold?: number | null;
+    daily_post_cap?: number | null;
     /**
      * Autopilot Mode
      */
     autopilot_mode?: 'manual' | 'assisted' | 'full' | null;
     /**
-     * Daily Post Cap
+     * Assisted Threshold
      */
-    daily_post_cap?: number | null;
-    quiet_hours?: QuietHours | null;
+    assisted_threshold?: number | null;
     /**
      * Required Approvers
      */
     required_approvers?: number | null;
+    quiet_hours?: QuietHours | null;
 };
 
 /**
@@ -2689,13 +2686,13 @@ export type LevelSettings = {
  */
 export type LimitsIn = {
     /**
-     * Monthly Budget Usd
-     */
-    monthly_budget_usd?: number | string | null;
-    /**
      * Request Ceiling Usd
      */
     request_ceiling_usd?: number | string | null;
+    /**
+     * Monthly Budget Usd
+     */
+    monthly_budget_usd?: number | string | null;
 };
 
 /**
@@ -2703,61 +2700,61 @@ export type LimitsIn = {
  */
 export type LlmSettingsOut = {
     /**
-     * Anthropic Key Preview
+     * Sandbox Llm
      */
-    anthropic_key_preview: string | null;
-    /**
-     * Custom Api Base
-     */
-    custom_api_base: string | null;
-    /**
-     * Custom Key Preview
-     */
-    custom_key_preview: string | null;
-    /**
-     * Gemini Key Preview
-     */
-    gemini_key_preview: string | null;
-    /**
-     * Groq Key Preview
-     */
-    groq_key_preview: string | null;
-    /**
-     * Has Anthropic Key
-     */
-    has_anthropic_key: boolean;
-    /**
-     * Has Custom Key
-     */
-    has_custom_key: boolean;
-    /**
-     * Has Gemini Key
-     */
-    has_gemini_key: boolean;
-    /**
-     * Has Groq Key
-     */
-    has_groq_key: boolean;
+    sandbox_llm: boolean;
     /**
      * Has Openai Key
      */
     has_openai_key: boolean;
     /**
-     * Has Openrouter Key
-     */
-    has_openrouter_key: boolean;
-    /**
      * Openai Key Preview
      */
     openai_key_preview: string | null;
+    /**
+     * Has Anthropic Key
+     */
+    has_anthropic_key: boolean;
+    /**
+     * Anthropic Key Preview
+     */
+    anthropic_key_preview: string | null;
+    /**
+     * Has Gemini Key
+     */
+    has_gemini_key: boolean;
+    /**
+     * Gemini Key Preview
+     */
+    gemini_key_preview: string | null;
+    /**
+     * Has Openrouter Key
+     */
+    has_openrouter_key: boolean;
     /**
      * Openrouter Key Preview
      */
     openrouter_key_preview: string | null;
     /**
-     * Sandbox Llm
+     * Has Groq Key
      */
-    sandbox_llm: boolean;
+    has_groq_key: boolean;
+    /**
+     * Groq Key Preview
+     */
+    groq_key_preview: string | null;
+    /**
+     * Custom Api Base
+     */
+    custom_api_base: string | null;
+    /**
+     * Has Custom Key
+     */
+    has_custom_key: boolean;
+    /**
+     * Custom Key Preview
+     */
+    custom_key_preview: string | null;
 };
 
 /**
@@ -2765,9 +2762,29 @@ export type LlmSettingsOut = {
  */
 export type LlmSettingsPatch = {
     /**
+     * Sandbox Llm
+     */
+    sandbox_llm?: boolean | null;
+    /**
+     * Openai Api Key
+     */
+    openai_api_key?: string | null;
+    /**
      * Anthropic Api Key
      */
     anthropic_api_key?: string | null;
+    /**
+     * Gemini Api Key
+     */
+    gemini_api_key?: string | null;
+    /**
+     * Openrouter Api Key
+     */
+    openrouter_api_key?: string | null;
+    /**
+     * Groq Api Key
+     */
+    groq_api_key?: string | null;
     /**
      * Custom Api Base
      */
@@ -2776,36 +2793,12 @@ export type LlmSettingsPatch = {
      * Custom Api Key
      */
     custom_api_key?: string | null;
-    /**
-     * Gemini Api Key
-     */
-    gemini_api_key?: string | null;
-    /**
-     * Groq Api Key
-     */
-    groq_api_key?: string | null;
-    /**
-     * Openai Api Key
-     */
-    openai_api_key?: string | null;
-    /**
-     * Openrouter Api Key
-     */
-    openrouter_api_key?: string | null;
-    /**
-     * Sandbox Llm
-     */
-    sandbox_llm?: boolean | null;
 };
 
 /**
  * LoginIn
  */
 export type LoginIn = {
-    /**
-     * Device Label
-     */
-    device_label?: string | null;
     /**
      * Email
      */
@@ -2814,6 +2807,10 @@ export type LoginIn = {
      * Password
      */
     password: string;
+    /**
+     * Device Label
+     */
+    device_label?: string | null;
 };
 
 /**
@@ -2821,21 +2818,25 @@ export type LoginIn = {
  */
 export type MeOut = {
     /**
-     * Display Name
+     * Id
      */
-    display_name: string;
+    id: string;
     /**
      * Email
      */
     email: string;
     /**
+     * Display Name
+     */
+    display_name: string;
+    /**
      * Email Verified
      */
     email_verified: boolean;
     /**
-     * Id
+     * Avatar Url
      */
-    id: string;
+    avatar_url?: string | null;
     /**
      * Workspace Memberships
      */
@@ -2850,10 +2851,6 @@ export type MeOut = {
  */
 export type MediaAspect = {
     /**
-     * Height
-     */
-    height: number;
-    /**
      * Key
      */
     key: string;
@@ -2861,16 +2858,16 @@ export type MediaAspect = {
      * Width
      */
     width: number;
+    /**
+     * Height
+     */
+    height: number;
 };
 
 /**
  * MediaAspectOut
  */
 export type MediaAspectOut = {
-    /**
-     * Height
-     */
-    height: number;
     /**
      * Key
      *
@@ -2881,6 +2878,10 @@ export type MediaAspectOut = {
      * Width
      */
     width: number;
+    /**
+     * Height
+     */
+    height: number;
 };
 
 /**
@@ -2888,11 +2889,11 @@ export type MediaAspectOut = {
  */
 export type MediaChoiceIn = {
     /**
-     * Alt Text
+     * Asset Id
      *
-     * Default: the asset's default alt text
+     * A master asset
      */
-    alt_text?: string | null;
+    asset_id: string;
     /**
      * Aspect
      *
@@ -2900,11 +2901,11 @@ export type MediaChoiceIn = {
      */
     aspect?: string | null;
     /**
-     * Asset Id
+     * Alt Text
      *
-     * A master asset
+     * Default: the asset's default alt text
      */
-    asset_id: string;
+    alt_text?: string | null;
 };
 
 /**
@@ -2912,13 +2913,19 @@ export type MediaChoiceIn = {
  */
 export type MediaIngestIn = {
     /**
-     * Alt Text
+     * Remote Url
      */
-    alt_text?: string | null;
+    remote_url?: string | null;
     /**
      * Base64 Data
      */
     base64_data?: string | null;
+    /**
+     * Presigned Url
+     *
+     * A caller-managed presigned download URL after its upload completes
+     */
+    presigned_url?: string | null;
     /**
      * Content Type
      */
@@ -2928,15 +2935,9 @@ export type MediaIngestIn = {
      */
     filename?: string | null;
     /**
-     * Presigned Url
-     *
-     * A caller-managed presigned download URL after its upload completes
+     * Alt Text
      */
-    presigned_url?: string | null;
-    /**
-     * Remote Url
-     */
-    remote_url?: string | null;
+    alt_text?: string | null;
 };
 
 /**
@@ -2954,32 +2955,6 @@ export type MediaList = {
  */
 export type MediaOut = {
     /**
-     * Byte Size
-     */
-    byte_size: number;
-    /**
-     * Checksum
-     *
-     * sha256 hex; what a version's content hash covers
-     */
-    checksum: string;
-    /**
-     * Content Type
-     */
-    content_type: string;
-    /**
-     * Created At
-     */
-    created_at: string;
-    /**
-     * Default Alt Text
-     */
-    default_alt_text: string | null;
-    /**
-     * Height
-     */
-    height: number;
-    /**
      * Id
      */
     id: string;
@@ -2988,19 +2963,31 @@ export type MediaOut = {
      */
     media_type: string;
     /**
+     * Content Type
+     */
+    content_type: string;
+    /**
+     * Width
+     */
+    width: number;
+    /**
+     * Height
+     */
+    height: number;
+    /**
+     * Byte Size
+     */
+    byte_size: number;
+    /**
      * Origin
      *
      * upload, remote_url, og_image, generated or rendition
      */
     origin: string;
     /**
-     * Original Filename
+     * Source Url
      */
-    original_filename?: string | null;
-    /**
-     * Parent Asset Id
-     */
-    parent_asset_id: string | null;
+    source_url: string | null;
     /**
      * Rendition Key
      *
@@ -3008,21 +2995,35 @@ export type MediaOut = {
      */
     rendition_key: string;
     /**
-     * Renditions
+     * Parent Asset Id
      */
-    renditions?: Array<MediaOut>;
+    parent_asset_id: string | null;
     /**
-     * Source Url
+     * Checksum
+     *
+     * sha256 hex; what a version's content hash covers
      */
-    source_url: string | null;
+    checksum: string;
+    /**
+     * Default Alt Text
+     */
+    default_alt_text: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Original Filename
+     */
+    original_filename?: string | null;
     /**
      * Status
      */
     status?: string;
     /**
-     * Width
+     * Renditions
      */
-    width: number;
+    renditions?: Array<MediaOut>;
 };
 
 /**
@@ -3030,25 +3031,17 @@ export type MediaOut = {
  */
 export type MemberOut = {
     /**
-     * Away Until
+     * User Id
      */
-    away_until?: string | null;
-    /**
-     * Delegate User Id
-     */
-    delegate_user_id?: string | null;
-    /**
-     * Display Name
-     */
-    display_name: string;
+    user_id: string;
     /**
      * Email
      */
     email: string;
     /**
-     * Joined At
+     * Display Name
      */
-    joined_at: string | null;
+    display_name: string;
     /**
      * Role
      */
@@ -3058,9 +3051,17 @@ export type MemberOut = {
      */
     scope_restricted: boolean;
     /**
-     * User Id
+     * Joined At
      */
-    user_id: string;
+    joined_at: string | null;
+    /**
+     * Away Until
+     */
+    away_until?: string | null;
+    /**
+     * Delegate User Id
+     */
+    delegate_user_id?: string | null;
 };
 
 /**
@@ -3068,13 +3069,13 @@ export type MemberOut = {
  */
 export type MemberPatch = {
     /**
-     * Enabled By Default
-     */
-    enabled_by_default?: boolean | null;
-    /**
      * Position
      */
     position?: number | null;
+    /**
+     * Enabled By Default
+     */
+    enabled_by_default?: boolean | null;
 };
 
 /**
@@ -3092,13 +3093,13 @@ export type MembersIn = {
  */
 export type MembershipOut = {
     /**
-     * Role
-     */
-    role: string;
-    /**
      * Workspace Id
      */
     workspace_id: string;
+    /**
+     * Role
+     */
+    role: string;
 };
 
 /**
@@ -3106,13 +3107,13 @@ export type MembershipOut = {
  */
 export type MetaDeauthorizeOut = {
     /**
-     * Confirmation Code
-     */
-    confirmation_code: string;
-    /**
      * Status
      */
     status: string;
+    /**
+     * Confirmation Code
+     */
+    confirmation_code: string;
 };
 
 /**
@@ -3120,13 +3121,13 @@ export type MetaDeauthorizeOut = {
  */
 export type MetaDeletionOut = {
     /**
-     * Confirmation Code
-     */
-    confirmation_code: string;
-    /**
      * Url
      */
     url: string;
+    /**
+     * Confirmation Code
+     */
+    confirmation_code: string;
 };
 
 /**
@@ -3134,33 +3135,33 @@ export type MetaDeletionOut = {
  */
 export type MetaDeletionStatusOut = {
     /**
-     * Accounts Affected
-     */
-    accounts_affected: number;
-    /**
-     * Completed At
-     */
-    completed_at: string | null;
-    /**
      * Confirmation Code
      */
     confirmation_code: string;
-    /**
-     * Jobs Cancelled
-     */
-    jobs_cancelled: number;
     /**
      * Request Type
      */
     request_type: string;
     /**
+     * Status
+     */
+    status: string;
+    /**
+     * Accounts Affected
+     */
+    accounts_affected: number;
+    /**
+     * Jobs Cancelled
+     */
+    jobs_cancelled: number;
+    /**
      * Requested At
      */
     requested_at: string;
     /**
-     * Status
+     * Completed At
      */
-    status: string;
+    completed_at: string | null;
 };
 
 /**
@@ -3180,31 +3181,23 @@ export type MfaSetupIn = {
  */
 export type MfaVerifyIn = {
     /**
-     * Code
-     *
-     * Authenticator or recovery code
-     */
-    code: string;
-    /**
      * Mfa Token
      *
      * From the mfa_required error
      */
     mfa_token: string;
+    /**
+     * Code
+     *
+     * Authenticator or recovery code
+     */
+    code: string;
 };
 
 /**
  * NotificationOut
  */
 export type NotificationOut = {
-    /**
-     * Body
-     */
-    body: string | null;
-    /**
-     * Created At
-     */
-    created_at: string;
     /**
      * Id
      */
@@ -3214,29 +3207,37 @@ export type NotificationOut = {
      */
     kind: string;
     /**
-     * Read At
-     */
-    read_at: string | null;
-    /**
      * Severity
      */
     severity: string;
     /**
-     * Social Account Id
+     * Title
      */
-    social_account_id: string | null;
+    title: string;
     /**
-     * Subject Id
+     * Body
      */
-    subject_id: string | null;
+    body: string | null;
     /**
      * Subject Type
      */
     subject_type: string | null;
     /**
-     * Title
+     * Subject Id
      */
-    title: string;
+    subject_id: string | null;
+    /**
+     * Social Account Id
+     */
+    social_account_id: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Read At
+     */
+    read_at: string | null;
 };
 
 /**
@@ -3255,13 +3256,13 @@ export type OAuthAppIn = {
 export type OAuthAppOut = {
     provider: OAuthProvider;
     /**
-     * Redirect Uris
-     */
-    redirect_uris: Array<string>;
-    /**
      * Source
      */
     source: 'workspace' | 'server' | 'missing';
+    /**
+     * Redirect Uris
+     */
+    redirect_uris: Array<string>;
 };
 
 /**
@@ -3414,9 +3415,9 @@ export type PairingCodeOut = {
      */
     code: string;
     /**
-     * Command
+     * Expires At
      */
-    command: string;
+    expires_at: string;
     /**
      * Deep Link
      *
@@ -3424,9 +3425,9 @@ export type PairingCodeOut = {
      */
     deep_link: string | null;
     /**
-     * Expires At
+     * Command
      */
-    expires_at: string;
+    command: string;
 };
 
 /**
@@ -3437,6 +3438,10 @@ export type PendingIn = {
      * Action
      */
     action: string;
+    /**
+     * Tool
+     */
+    tool: string;
     /**
      * Arguments
      */
@@ -3449,10 +3454,6 @@ export type PendingIn = {
      * Ignored: the confirmation page shows Mera's own description
      */
     summary?: string;
-    /**
-     * Tool
-     */
-    tool: string;
 };
 
 /**
@@ -3460,9 +3461,17 @@ export type PendingIn = {
  */
 export type PendingOut = {
     /**
+     * Id
+     */
+    id: string;
+    /**
      * Action
      */
     action: string;
+    /**
+     * Tool
+     */
+    tool: string;
     /**
      * Arguments
      */
@@ -3470,17 +3479,13 @@ export type PendingOut = {
         [key: string]: unknown;
     };
     /**
-     * Confirm Url
+     * Summary
      */
-    confirm_url?: string | null;
+    summary: string;
     /**
-     * Expires At
+     * State
      */
-    expires_at: string;
-    /**
-     * Id
-     */
-    id: string;
+    state: string;
     /**
      * Result
      */
@@ -3488,17 +3493,13 @@ export type PendingOut = {
         [key: string]: unknown;
     } | null;
     /**
-     * State
+     * Expires At
      */
-    state: string;
+    expires_at: string;
     /**
-     * Summary
+     * Confirm Url
      */
-    summary: string;
-    /**
-     * Tool
-     */
-    tool: string;
+    confirm_url?: string | null;
 };
 
 /**
@@ -3506,27 +3507,27 @@ export type PendingOut = {
  */
 export type PillarIn = {
     /**
+     * Name
+     */
+    name: string;
+    /**
      * Description
      */
     description?: string | null;
+    /**
+     * Keywords
+     */
+    keywords?: Array<string>;
+    /**
+     * Weight
+     */
+    weight?: number;
     /**
      * Group Id
      *
      * Null = workspace-wide
      */
     group_id?: string | null;
-    /**
-     * Keywords
-     */
-    keywords?: Array<string>;
-    /**
-     * Name
-     */
-    name: string;
-    /**
-     * Weight
-     */
-    weight?: number;
 };
 
 /**
@@ -3544,19 +3545,31 @@ export type PillarList = {
  */
 export type PillarOut = {
     /**
+     * Id
+     */
+    id: string;
+    /**
      * Account Group Id
      *
      * Null = workspace-wide
      */
     account_group_id: string | null;
     /**
-     * Created At
+     * Name
      */
-    created_at: string;
+    name: string;
     /**
      * Description
      */
     description: string | null;
+    /**
+     * Keywords
+     */
+    keywords: Array<string>;
+    /**
+     * Weight
+     */
+    weight: number;
     /**
      * Embedded
      *
@@ -3564,31 +3577,23 @@ export type PillarOut = {
      */
     embedded: boolean;
     /**
-     * Id
+     * Created At
      */
-    id: string;
-    /**
-     * Keywords
-     */
-    keywords: Array<string>;
-    /**
-     * Name
-     */
-    name: string;
+    created_at: string;
     /**
      * Updated At
      */
     updated_at: string;
-    /**
-     * Weight
-     */
-    weight: number;
 };
 
 /**
  * PillarPatch
  */
 export type PillarPatch = {
+    /**
+     * Name
+     */
+    name?: string | null;
     /**
      * Description
      *
@@ -3600,10 +3605,6 @@ export type PillarPatch = {
      */
     keywords?: Array<string> | null;
     /**
-     * Name
-     */
-    name?: string | null;
-    /**
      * Weight
      */
     weight?: number | null;
@@ -3614,17 +3615,17 @@ export type PillarPatch = {
  */
 export type PinIn = {
     /**
-     * Pin
-     *
-     * 6 to 8 digits
-     */
-    pin: string;
-    /**
      * Proof
      *
      * Your current authenticator or recovery code; your password if MFA is off
      */
     proof: string;
+    /**
+     * Pin
+     *
+     * 6 to 8 digits
+     */
+    pin: string;
 };
 
 /**
@@ -3636,18 +3637,35 @@ export type Platform = 'bluesky' | 'mastodon' | 'linkedin_member' | 'linkedin_or
  * PlatformCapabilities
  */
 export type PlatformCapabilities = {
+    platform: Platform;
     /**
-     * Account Analytics
+     * Display Name
      */
-    account_analytics: 'full' | 'counts_only' | 'paid' | 'none';
+    display_name: string;
+    /**
+     * Phase
+     */
+    phase: number;
+    /**
+     * Connect Method
+     */
+    connect_method?: 'oauth' | 'oauth_instance' | 'app_password';
+    /**
+     * Posts Per 24H
+     */
+    posts_per_24h?: number | null;
     /**
      * Account Types
      */
     account_types: Array<AccountType>;
     /**
-     * Connect Method
+     * Max Chars
      */
-    connect_method?: 'oauth' | 'oauth_instance' | 'app_password';
+    max_chars: number;
+    /**
+     * Counts Graphemes
+     */
+    counts_graphemes?: boolean;
     /**
      * Conventional Hashtags
      */
@@ -3656,37 +3674,44 @@ export type PlatformCapabilities = {
         number
     ];
     /**
-     * Counts Graphemes
+     * Max Hashtags
      */
-    counts_graphemes?: boolean;
-    /**
-     * Display Name
-     */
-    display_name: string;
-    /**
-     * First Comment Max Chars
-     */
-    first_comment_max_chars?: number | null;
-    /**
-     * Hook Chars
-     */
-    hook_chars?: number | null;
+    max_hashtags?: number | null;
     /**
      * Link Placement
      */
     link_placement?: 'body' | 'first_comment' | 'reply' | 'none';
     /**
-     * Max Chars
+     * Hook Chars
      */
-    max_chars: number;
+    hook_chars?: number | null;
     /**
-     * Max Hashtags
+     * Target Chars
      */
-    max_hashtags?: number | null;
+    target_chars?: [
+        number,
+        number
+    ] | null;
     /**
-     * Max Image Bytes
+     * Supports Threads
      */
-    max_image_bytes?: number;
+    supports_threads: boolean;
+    /**
+     * Supports First Comment
+     */
+    supports_first_comment?: boolean;
+    /**
+     * First Comment Max Chars
+     */
+    first_comment_max_chars?: number | null;
+    /**
+     * Requires Media
+     */
+    requires_media?: boolean;
+    /**
+     * Supports Alt Text
+     */
+    supports_alt_text?: boolean;
     /**
      * Max Media
      */
@@ -3696,73 +3721,49 @@ export type PlatformCapabilities = {
      */
     media_aspects?: Array<MediaAspect>;
     /**
-     * Notes
+     * Max Image Bytes
      */
-    notes?: Array<string>;
-    /**
-     * Phase
-     */
-    phase: number;
-    platform: Platform;
-    /**
-     * Posts Per 24H
-     */
-    posts_per_24h?: number | null;
-    /**
-     * Posts Per Day Limit
-     */
-    posts_per_day_limit?: number | null;
-    /**
-     * Prohibits Duplicate Across Accounts
-     */
-    prohibits_duplicate_across_accounts?: boolean;
-    /**
-     * Rate Limit Shared Across Accounts
-     */
-    rate_limit_shared_across_accounts?: boolean;
-    /**
-     * Requires Media
-     */
-    requires_media?: boolean;
-    /**
-     * Requires Stagger Within Platform
-     */
-    requires_stagger_within_platform?: boolean;
-    /**
-     * Supports Alt Text
-     */
-    supports_alt_text?: boolean;
-    /**
-     * Supports Delete
-     */
-    supports_delete?: boolean;
-    /**
-     * Supports Edit
-     */
-    supports_edit: boolean;
-    /**
-     * Supports First Comment
-     */
-    supports_first_comment?: boolean;
-    /**
-     * Supports Hide Comments
-     */
-    supports_hide_comments: boolean;
+    max_image_bytes?: number;
     /**
      * Supports Native Scheduling
      */
     supports_native_scheduling?: boolean;
     /**
-     * Supports Threads
+     * Supports Edit
      */
-    supports_threads: boolean;
+    supports_edit: boolean;
     /**
-     * Target Chars
+     * Supports Delete
      */
-    target_chars?: [
-        number,
-        number
-    ] | null;
+    supports_delete?: boolean;
+    /**
+     * Supports Hide Comments
+     */
+    supports_hide_comments: boolean;
+    /**
+     * Account Analytics
+     */
+    account_analytics: 'full' | 'counts_only' | 'paid' | 'none';
+    /**
+     * Posts Per Day Limit
+     */
+    posts_per_day_limit?: number | null;
+    /**
+     * Rate Limit Shared Across Accounts
+     */
+    rate_limit_shared_across_accounts?: boolean;
+    /**
+     * Prohibits Duplicate Across Accounts
+     */
+    prohibits_duplicate_across_accounts?: boolean;
+    /**
+     * Requires Stagger Within Platform
+     */
+    requires_stagger_within_platform?: boolean;
+    /**
+     * Notes
+     */
+    notes?: Array<string>;
 };
 
 /**
@@ -3779,12 +3780,29 @@ export type PlatformList = {
  * PlatformOut
  */
 export type PlatformOut = {
+    platform: Platform;
+    /**
+     * Display Name
+     */
+    display_name: string;
+    /**
+     * Phase
+     */
+    phase: number;
     /**
      * Connect Method
      *
      * oauth (redirect), oauth_instance (ask for the server first), or app_password (Bluesky)
      */
     connect_method: 'oauth' | 'oauth_instance' | 'app_password';
+    /**
+     * Max Chars
+     */
+    max_chars: number;
+    /**
+     * Counts Graphemes
+     */
+    counts_graphemes: boolean;
     /**
      * Conventional Hashtags
      */
@@ -3793,33 +3811,32 @@ export type PlatformOut = {
         number
     ];
     /**
-     * Counts Graphemes
+     * Max Hashtags
      */
-    counts_graphemes: boolean;
-    /**
-     * Display Name
-     */
-    display_name: string;
-    /**
-     * Hook Chars
-     */
-    hook_chars: number | null;
+    max_hashtags: number | null;
     /**
      * Link Placement
      */
     link_placement: 'body' | 'first_comment' | 'reply' | 'none';
     /**
-     * Max Chars
+     * Hook Chars
      */
-    max_chars: number;
+    hook_chars: number | null;
     /**
-     * Max Hashtags
+     * Target Chars
      */
-    max_hashtags: number | null;
+    target_chars: [
+        number,
+        number
+    ] | null;
     /**
-     * Max Image Bytes
+     * Supports Threads
      */
-    max_image_bytes: number;
+    supports_threads: boolean;
+    /**
+     * Requires Media
+     */
+    requires_media: boolean;
     /**
      * Max Media
      *
@@ -3833,33 +3850,17 @@ export type PlatformOut = {
      */
     media_aspects: Array<MediaAspectOut>;
     /**
-     * Phase
+     * Max Image Bytes
      */
-    phase: number;
-    platform: Platform;
+    max_image_bytes: number;
     /**
      * Prohibits Duplicate Across Accounts
      */
     prohibits_duplicate_across_accounts: boolean;
     /**
-     * Requires Media
-     */
-    requires_media: boolean;
-    /**
      * Null where no writing skill is vendored
      */
     skill: SkillBundleOut | null;
-    /**
-     * Supports Threads
-     */
-    supports_threads: boolean;
-    /**
-     * Target Chars
-     */
-    target_chars: [
-        number,
-        number
-    ] | null;
 };
 
 /**
@@ -3867,15 +3868,27 @@ export type PlatformOut = {
  */
 export type PolicyIn = {
     /**
+     * Scope Type
+     */
+    scope_type: 'workspace' | 'account_group' | 'social_account';
+    /**
+     * Scope Id
+     */
+    scope_id?: string | null;
+    /**
+     * Required Approver Count
+     */
+    required_approver_count?: number | null;
+    /**
+     * Quorum Mode
+     */
+    quorum_mode?: 'any_of' | 'all_of' | null;
+    /**
      * Approver User Ids
      *
      * Empty: anyone who can approve the account
      */
     approver_user_ids?: Array<string> | null;
-    /**
-     * Escalate After Minutes
-     */
-    escalate_after_minutes?: number | null;
     /**
      * Escalate To User Ids
      *
@@ -3883,29 +3896,17 @@ export type PolicyIn = {
      */
     escalate_to_user_ids?: Array<string> | null;
     /**
-     * Expires After Minutes
-     */
-    expires_after_minutes?: number | null;
-    /**
-     * Quorum Mode
-     */
-    quorum_mode?: 'any_of' | 'all_of' | null;
-    /**
      * Remind After Minutes
      */
     remind_after_minutes?: number | null;
     /**
-     * Required Approver Count
+     * Escalate After Minutes
      */
-    required_approver_count?: number | null;
+    escalate_after_minutes?: number | null;
     /**
-     * Scope Id
+     * Expires After Minutes
      */
-    scope_id?: string | null;
-    /**
-     * Scope Type
-     */
-    scope_type: 'workspace' | 'account_group' | 'social_account';
+    expires_after_minutes?: number | null;
     /**
      * Validity Minutes
      */
@@ -3927,13 +3928,29 @@ export type PolicyList = {
  */
 export type PolicyOut = {
     /**
+     * Id
+     */
+    id: string;
+    /**
+     * Scope Type
+     */
+    scope_type: string;
+    /**
+     * Scope Id
+     */
+    scope_id: string | null;
+    /**
+     * Required Approver Count
+     */
+    required_approver_count: number;
+    /**
+     * Quorum Mode
+     */
+    quorum_mode: string;
+    /**
      * Approver User Ids
      */
     approver_user_ids: Array<string>;
-    /**
-     * Escalate After Minutes
-     */
-    escalate_after_minutes: number;
     /**
      * Escalate To User Ids
      *
@@ -3941,41 +3958,25 @@ export type PolicyOut = {
      */
     escalate_to_user_ids?: Array<string>;
     /**
-     * Expires After Minutes
-     */
-    expires_after_minutes: number;
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Quorum Mode
-     */
-    quorum_mode: string;
-    /**
      * Remind After Minutes
      */
     remind_after_minutes: number;
     /**
-     * Required Approver Count
+     * Escalate After Minutes
      */
-    required_approver_count: number;
+    escalate_after_minutes: number;
     /**
-     * Scope Id
+     * Expires After Minutes
      */
-    scope_id: string | null;
-    /**
-     * Scope Type
-     */
-    scope_type: string;
-    /**
-     * Updated At
-     */
-    updated_at: string;
+    expires_after_minutes: number;
     /**
      * Validity Minutes
      */
     validity_minutes: number;
+    /**
+     * Updated At
+     */
+    updated_at: string;
 };
 
 /**
@@ -3983,13 +3984,13 @@ export type PolicyOut = {
  */
 export type PollOut = {
     /**
-     * New
-     */
-    new?: number;
-    /**
      * Polled
      */
     polled?: number;
+    /**
+     * New
+     */
+    new?: number;
     /**
      * Triaged
      */
@@ -4005,6 +4006,23 @@ export type PostSetIn = {
      */
     content_item_id?: string | null;
     /**
+     * Topic
+     *
+     * Brief when there is no item
+     */
+    topic?: string | null;
+    /**
+     * Title
+     */
+    title?: string | null;
+    targets?: TargetsIn;
+    /**
+     * Template Id
+     *
+     * Start from a template: its brief, outline and hashtags fill in what is not given here, and its groups are the targets when none are
+     */
+    template_id?: string | null;
+    /**
      * Generate
      *
      * Queue drafting immediately
@@ -4018,27 +4036,10 @@ export type PostSetIn = {
      * Scheduled At
      */
     scheduled_at?: string | null;
-    targets?: TargetsIn;
-    /**
-     * Template Id
-     *
-     * Start from a template: its brief, outline and hashtags fill in what is not given here, and its groups are the targets when none are
-     */
-    template_id?: string | null;
     /**
      * Timezone
      */
     timezone?: string | null;
-    /**
-     * Title
-     */
-    title?: string | null;
-    /**
-     * Topic
-     *
-     * Brief when there is no item
-     */
-    topic?: string | null;
 };
 
 /**
@@ -4056,90 +4057,9 @@ export type PostSetList = {
  */
 export type PostSetOut = {
     /**
-     * Ab Hypothesis
-     */
-    ab_hypothesis?: string | null;
-    /**
-     * Ab Label
-     */
-    ab_label?: string | null;
-    /**
-     * Ab Parent Id
-     *
-     * Set on version B
-     */
-    ab_parent_id?: string | null;
-    /**
-     * Composite Hash
-     */
-    composite_hash: string | null;
-    content: ContentRefOut | null;
-    /**
-     * Created At
-     */
-    created_at: string;
-    /**
-     * Generation Error
-     */
-    generation_error: string | null;
-    /**
-     * Generation Status
-     *
-     * idle, queued, running or failed
-     */
-    generation_status: string;
-    /**
      * Id
      */
     id: string;
-    /**
-     * Is Evergreen
-     */
-    is_evergreen?: boolean;
-    /**
-     * Last Run Id
-     */
-    last_run_id: string | null;
-    /**
-     * Origin
-     */
-    origin: string;
-    /**
-     * Publish Mode
-     */
-    publish_mode?: string;
-    /**
-     * Recycle After
-     */
-    recycle_after?: string | null;
-    /**
-     * Requested Scheduled At
-     */
-    requested_scheduled_at?: string | null;
-    /**
-     * Requested Timezone
-     */
-    requested_timezone?: string | null;
-    /**
-     * Set Guardrails
-     */
-    set_guardrails: Array<GuardrailOut>;
-    /**
-     * Skipped
-     */
-    skipped?: Array<SkippedOut>;
-    /**
-     * State
-     */
-    state: string;
-    /**
-     * Target Account Group Ids
-     */
-    target_account_group_ids: Array<string>;
-    /**
-     * Target Social Account Ids
-     */
-    target_social_account_ids: Array<string>;
     /**
      * Title
      */
@@ -4149,6 +4069,45 @@ export type PostSetOut = {
      */
     topic_brief: string | null;
     /**
+     * Origin
+     */
+    origin: string;
+    /**
+     * State
+     */
+    state: string;
+    content: ContentRefOut | null;
+    /**
+     * Target Account Group Ids
+     */
+    target_account_group_ids: Array<string>;
+    /**
+     * Target Social Account Ids
+     */
+    target_social_account_ids: Array<string>;
+    /**
+     * Composite Hash
+     */
+    composite_hash: string | null;
+    /**
+     * Generation Status
+     *
+     * idle, queued, running or failed
+     */
+    generation_status: string;
+    /**
+     * Generation Error
+     */
+    generation_error: string | null;
+    /**
+     * Last Run Id
+     */
+    last_run_id: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
      * Updated At
      */
     updated_at: string;
@@ -4156,6 +4115,48 @@ export type PostSetOut = {
      * Variants
      */
     variants: Array<VariantOut>;
+    /**
+     * Set Guardrails
+     */
+    set_guardrails: Array<GuardrailOut>;
+    /**
+     * Skipped
+     */
+    skipped?: Array<SkippedOut>;
+    /**
+     * Is Evergreen
+     */
+    is_evergreen?: boolean;
+    /**
+     * Recycle After
+     */
+    recycle_after?: string | null;
+    /**
+     * Ab Parent Id
+     *
+     * Set on version B
+     */
+    ab_parent_id?: string | null;
+    /**
+     * Ab Label
+     */
+    ab_label?: string | null;
+    /**
+     * Ab Hypothesis
+     */
+    ab_hypothesis?: string | null;
+    /**
+     * Publish Mode
+     */
+    publish_mode?: string;
+    /**
+     * Requested Scheduled At
+     */
+    requested_scheduled_at?: string | null;
+    /**
+     * Requested Timezone
+     */
+    requested_timezone?: string | null;
 };
 
 /**
@@ -4187,37 +4188,37 @@ export type PostingSlotList = {
  */
 export type PostingSlotOut = {
     /**
-     * Account Group Id
+     * Social Account Id
      */
-    account_group_id: string | null;
+    social_account_id: string;
     /**
      * Account Nickname
      */
     account_nickname: string;
     /**
-     * At
-     */
-    at: string;
-    /**
      * Platform
      */
     platform: string;
     /**
-     * Social Account Id
+     * Account Group Id
      */
-    social_account_id: string;
+    account_group_id: string | null;
     /**
-     * Source
-     *
-     * account, group or workspace: whose times these are
+     * At
      */
-    source: string;
+    at: string;
     /**
      * Taken
      *
      * A queued or published post is within the spacing
      */
     taken: boolean;
+    /**
+     * Source
+     *
+     * account, group or workspace: whose times these are
+     */
+    source: string;
 };
 
 /**
@@ -4241,21 +4242,21 @@ export type PostingTime = {
  */
 export type ProposeIn = {
     /**
-     * Name
-     */
-    name: string;
-    /**
-     * Package
-     */
-    package?: string | null;
-    /**
      * Slug
      */
     slug: string;
     /**
+     * Name
+     */
+    name: string;
+    /**
      * Url
      */
     url?: string | null;
+    /**
+     * Package
+     */
+    package?: string | null;
 };
 
 /**
@@ -4273,39 +4274,9 @@ export type PublishedPostList = {
  */
 export type PublishedPostOut = {
     /**
-     * Account Group Id
-     */
-    account_group_id: string | null;
-    /**
-     * Account Nickname
-     */
-    account_nickname: string;
-    /**
-     * Content Hash
-     *
-     * Exactly which bytes went out
-     */
-    content_hash: string;
-    /**
-     * Excerpt
-     */
-    excerpt: string;
-    /**
      * Id
      */
     id: string;
-    /**
-     * Permalink
-     */
-    permalink: string | null;
-    /**
-     * Platform
-     */
-    platform: string;
-    /**
-     * Platform Post Id
-     */
-    platform_post_id: string;
     /**
      * Post Set Id
      */
@@ -4315,13 +4286,43 @@ export type PublishedPostOut = {
      */
     post_variant_id: string;
     /**
+     * Social Account Id
+     */
+    social_account_id: string;
+    /**
+     * Account Nickname
+     */
+    account_nickname: string;
+    /**
+     * Platform
+     */
+    platform: string;
+    /**
+     * Account Group Id
+     */
+    account_group_id: string | null;
+    /**
+     * Platform Post Id
+     */
+    platform_post_id: string;
+    /**
+     * Permalink
+     */
+    permalink: string | null;
+    /**
      * Published At
      */
     published_at: string;
     /**
-     * Social Account Id
+     * Excerpt
      */
-    social_account_id: string;
+    excerpt: string;
+    /**
+     * Content Hash
+     *
+     * Exactly which bytes went out
+     */
+    content_hash: string;
 };
 
 /**
@@ -4329,19 +4330,23 @@ export type PublishedPostOut = {
  */
 export type QuietHours = {
     /**
-     * End
-     */
-    end: string;
-    /**
      * Start
      */
     start: string;
+    /**
+     * End
+     */
+    end: string;
 };
 
 /**
  * Readiness
  */
 export type Readiness = {
+    /**
+     * Status
+     */
+    status: string;
     /**
      * Database
      */
@@ -4350,10 +4355,6 @@ export type Readiness = {
      * Migration Revision
      */
     migration_revision: string;
-    /**
-     * Status
-     */
-    status: string;
 };
 
 /**
@@ -4397,10 +4398,6 @@ export type RegenerateIn = {
  */
 export type RegisterIn = {
     /**
-     * Display Name
-     */
-    display_name: string;
-    /**
      * Email
      */
     email: string;
@@ -4408,6 +4405,10 @@ export type RegisterIn = {
      * Password
      */
     password: string;
+    /**
+     * Display Name
+     */
+    display_name: string;
 };
 
 /**
@@ -4415,47 +4416,13 @@ export type RegisterIn = {
  */
 export type ReplyOut = {
     /**
-     * Approved At
-     */
-    approved_at: string | null;
-    /**
-     * Body
-     */
-    body: string;
-    /**
-     * Comment Id
-     */
-    comment_id: string;
-    /**
-     * Confidence
-     */
-    confidence: number | null;
-    /**
-     * Content Hash
-     *
-     * What an approval binds to
-     */
-    content_hash: string;
-    /**
-     * Created At
-     */
-    created_at: string;
-    /**
-     * Error
-     */
-    error: string | null;
-    /**
      * Id
      */
     id: string;
     /**
-     * Platform Reply Id
+     * Comment Id
      */
-    platform_reply_id: string | null;
-    /**
-     * Sent At
-     */
-    sent_at: string | null;
+    comment_id: string;
     /**
      * Social Account Id
      *
@@ -4463,15 +4430,49 @@ export type ReplyOut = {
      */
     social_account_id: string;
     /**
-     * Source
+     * Body
      */
-    source: string;
+    body: string;
+    /**
+     * Content Hash
+     *
+     * What an approval binds to
+     */
+    content_hash: string;
     /**
      * State
      *
      * draft, pending_approval, approved, sending, sent, failed, rejected
      */
     state: string;
+    /**
+     * Source
+     */
+    source: string;
+    /**
+     * Confidence
+     */
+    confidence: number | null;
+    /**
+     * Error
+     */
+    error: string | null;
+    /**
+     * Platform Reply Id
+     */
+    platform_reply_id: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Approved At
+     */
+    approved_at: string | null;
+    /**
+     * Sent At
+     */
+    sent_at: string | null;
 };
 
 /**
@@ -4497,17 +4498,17 @@ export type ResolvedOut = {
      */
     key: string;
     /**
-     * Rule
+     * Value
      */
-    rule: string;
+    value: unknown;
     /**
      * Source Level
      */
     source_level: string;
     /**
-     * Value
+     * Rule
      */
-    value: unknown;
+    rule: string;
 };
 
 /**
@@ -4541,13 +4542,17 @@ export type RoleIn = {
  */
 export type RuleIn = {
     /**
-     * Action
+     * Name
      */
-    action?: 'draft_reply' | 'escalate' | 'ignore' | 'hide' | null;
+    name?: string | null;
     /**
-     * Enabled
+     * Scope Type
      */
-    enabled?: boolean | null;
+    scope_type?: 'workspace' | 'account_group' | 'social_account' | null;
+    /**
+     * Scope Id
+     */
+    scope_id?: string | null;
     /**
      * Match
      *
@@ -4557,25 +4562,21 @@ export type RuleIn = {
         [key: string]: Array<string>;
     } | null;
     /**
-     * Name
+     * Action
      */
-    name?: string | null;
-    /**
-     * Priority
-     */
-    priority?: number | null;
+    action?: 'draft_reply' | 'escalate' | 'ignore' | 'hide' | null;
     /**
      * Reply Template
      */
     reply_template?: string | null;
     /**
-     * Scope Id
+     * Priority
      */
-    scope_id?: string | null;
+    priority?: number | null;
     /**
-     * Scope Type
+     * Enabled
      */
-    scope_type?: 'workspace' | 'account_group' | 'social_account' | null;
+    enabled?: boolean | null;
 };
 
 /**
@@ -4593,21 +4594,21 @@ export type RuleList = {
  */
 export type RuleOut = {
     /**
-     * Action
-     */
-    action: string;
-    /**
-     * Created At
-     */
-    created_at: string;
-    /**
-     * Enabled
-     */
-    enabled: boolean;
-    /**
      * Id
      */
     id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Scope Type
+     */
+    scope_type: string;
+    /**
+     * Scope Id
+     */
+    scope_id: string | null;
     /**
      * Match
      */
@@ -4615,25 +4616,25 @@ export type RuleOut = {
         [key: string]: unknown;
     };
     /**
-     * Name
+     * Action
      */
-    name: string;
-    /**
-     * Priority
-     */
-    priority: number;
+    action: string;
     /**
      * Reply Template
      */
     reply_template: string | null;
     /**
-     * Scope Id
+     * Priority
      */
-    scope_id: string | null;
+    priority: number;
     /**
-     * Scope Type
+     * Enabled
      */
-    scope_type: string;
+    enabled: boolean;
+    /**
+     * Created At
+     */
+    created_at: string;
 };
 
 /**
@@ -4651,55 +4652,29 @@ export type RunList = {
  */
 export type RunOut = {
     /**
-     * Children
-     *
-     * Child runs of an orchestration, with their steps
-     */
-    children?: Array<RunOut>;
-    /**
-     * Cost Usd
-     */
-    cost_usd: string;
-    /**
-     * Error
-     */
-    error: string | null;
-    /**
-     * Finished At
-     */
-    finished_at: string | null;
-    /**
      * Id
      */
     id: string;
     /**
-     * Parent Run Id
+     * Workflow Key
      */
-    parent_run_id?: string | null;
+    workflow_key: string;
     /**
-     * Started At
+     * Trigger
      */
-    started_at: string;
+    trigger: string;
     /**
-     * State
+     * Subject Type
      */
-    state: string;
-    /**
-     * Step Count
-     */
-    step_count: number;
-    /**
-     * Steps
-     */
-    steps: Array<StepOut>;
+    subject_type: string | null;
     /**
      * Subject Id
      */
     subject_id: string | null;
     /**
-     * Subject Type
+     * State
      */
-    subject_type: string | null;
+    state: string;
     /**
      * Tokens In
      */
@@ -4709,13 +4684,39 @@ export type RunOut = {
      */
     tokens_out: number;
     /**
-     * Trigger
+     * Cost Usd
      */
-    trigger: string;
+    cost_usd: string;
     /**
-     * Workflow Key
+     * Error
      */
-    workflow_key: string;
+    error: string | null;
+    /**
+     * Started At
+     */
+    started_at: string;
+    /**
+     * Finished At
+     */
+    finished_at: string | null;
+    /**
+     * Step Count
+     */
+    step_count: number;
+    /**
+     * Steps
+     */
+    steps: Array<StepOut>;
+    /**
+     * Parent Run Id
+     */
+    parent_run_id?: string | null;
+    /**
+     * Children
+     *
+     * Child runs of an orchestration, with their steps
+     */
+    children?: Array<RunOut>;
 };
 
 /**
@@ -4733,10 +4734,6 @@ export type RunStarted = {
  */
 export type SandboxResult = {
     /**
-     * Answer
-     */
-    answer: string | null;
-    /**
      * Outcome
      */
     outcome: string;
@@ -4746,6 +4743,10 @@ export type SandboxResult = {
     replies: Array<{
         [key: string]: unknown;
     }>;
+    /**
+     * Answer
+     */
+    answer: string | null;
 };
 
 /**
@@ -4763,13 +4764,13 @@ export type SandboxSendIn = {
  */
 export type SandboxTapIn = {
     /**
-     * Data
-     */
-    data: string;
-    /**
      * Message Id
      */
     message_id: string;
+    /**
+     * Data
+     */
+    data: string;
 };
 
 /**
@@ -4817,67 +4818,9 @@ export type ScheduledPostList = {
  */
 export type ScheduledPostOut = {
     /**
-     * Account Avatar Url
-     */
-    account_avatar_url: string | null;
-    /**
-     * Account Group Id
-     */
-    account_group_id: string | null;
-    /**
-     * Account Handle
-     */
-    account_handle: string;
-    /**
-     * Account Nickname
-     */
-    account_nickname: string;
-    /**
-     * Attempt Count
-     */
-    attempt_count: number;
-    /**
-     * Excerpt
-     */
-    excerpt: string;
-    /**
-     * Group Color
-     */
-    group_color: string | null;
-    /**
-     * Group Name
-     */
-    group_name: string | null;
-    /**
      * Id
      */
     id: string;
-    /**
-     * Last Error
-     */
-    last_error: string | null;
-    /**
-     * Max Attempts
-     */
-    max_attempts: number;
-    /**
-     * Moved By
-     *
-     * Rules that moved the slot: quiet hours, spacing, daily cap
-     */
-    moved_by: Array<string>;
-    /**
-     * Next Attempt At
-     */
-    next_attempt_at: string | null;
-    /**
-     * Permalink
-     */
-    permalink: string | null;
-    /**
-     * Platform
-     */
-    platform: string;
     /**
      * Post Set Id
      */
@@ -4897,19 +4840,43 @@ export type ScheduledPostOut = {
      */
     post_version_id: string;
     /**
-     * Published At
+     * Social Account Id
      */
-    published_at: string | null;
+    social_account_id: string;
+    /**
+     * Account Nickname
+     */
+    account_nickname: string;
+    /**
+     * Account Handle
+     */
+    account_handle: string;
+    /**
+     * Account Avatar Url
+     */
+    account_avatar_url: string | null;
+    /**
+     * Platform
+     */
+    platform: string;
+    /**
+     * Account Group Id
+     */
+    account_group_id: string | null;
+    /**
+     * Group Name
+     */
+    group_name: string | null;
+    /**
+     * Group Color
+     */
+    group_color: string | null;
     /**
      * Scheduled For
      *
      * Includes the stagger offset; stored once
      */
     scheduled_for: string;
-    /**
-     * Social Account Id
-     */
-    social_account_id: string;
     /**
      * Stagger Offset Seconds
      */
@@ -4920,6 +4887,40 @@ export type ScheduledPostOut = {
      * queued, publishing, published, failed, dead_lettered, cancelled
      */
     state: string;
+    /**
+     * Attempt Count
+     */
+    attempt_count: number;
+    /**
+     * Max Attempts
+     */
+    max_attempts: number;
+    /**
+     * Next Attempt At
+     */
+    next_attempt_at: string | null;
+    /**
+     * Last Error
+     */
+    last_error: string | null;
+    /**
+     * Moved By
+     *
+     * Rules that moved the slot: quiet hours, spacing, daily cap
+     */
+    moved_by: Array<string>;
+    /**
+     * Excerpt
+     */
+    excerpt: string;
+    /**
+     * Permalink
+     */
+    permalink: string | null;
+    /**
+     * Published At
+     */
+    published_at: string | null;
 };
 
 /**
@@ -4941,13 +4942,13 @@ export type ScopesIn = {
  */
 export type ScopesOut = {
     /**
-     * Account Group Ids
-     */
-    account_group_ids: Array<string>;
-    /**
      * Restricted
      */
     restricted: boolean;
+    /**
+     * Account Group Ids
+     */
+    account_group_ids: Array<string>;
     /**
      * Social Account Ids
      */
@@ -4979,15 +4980,15 @@ export type SecondFactorIn = {
  */
 export type SecondFactorOut = {
     /**
-     * Expires At
-     */
-    expires_at: string;
-    /**
      * Token
      *
      * Send as X-Mera-Second-Factor with the action, once
      */
     token: string;
+    /**
+     * Expires At
+     */
+    expires_at: string;
 };
 
 /**
@@ -5021,12 +5022,6 @@ export type SecondFactorPolicyIn = {
  */
 export type SecurityOut = {
     /**
-     * Codes Locked Until
-     *
-     * Authenticator codes are refused until then (5 wrong codes)
-     */
-    codes_locked_until?: string | null;
-    /**
      * Mfa Enabled
      */
     mfa_enabled: boolean;
@@ -5039,11 +5034,17 @@ export type SecurityOut = {
      */
     mfa_pending: boolean;
     /**
-     * Mfa Required
-     *
-     * This deployment requires MFA for Admins and Owners
+     * Recovery Codes Left
      */
-    mfa_required: boolean;
+    recovery_codes_left: number;
+    /**
+     * Pin Set
+     */
+    pin_set: boolean;
+    /**
+     * Pin Locked Until
+     */
+    pin_locked_until: string | null;
     /**
      * Password Set
      *
@@ -5051,23 +5052,43 @@ export type SecurityOut = {
      */
     password_set?: boolean;
     /**
-     * Pin Locked Until
+     * Codes Locked Until
+     *
+     * Authenticator codes are refused until then (5 wrong codes)
      */
-    pin_locked_until: string | null;
+    codes_locked_until?: string | null;
     /**
-     * Pin Set
+     * Mfa Required
+     *
+     * This deployment requires MFA for Admins and Owners
      */
-    pin_set: boolean;
-    /**
-     * Recovery Codes Left
-     */
-    recovery_codes_left: number;
+    mfa_required: boolean;
 };
 
 /**
  * ServerIn
  */
 export type ServerIn = {
+    /**
+     * Slug
+     */
+    slug: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Transport
+     */
+    transport: 'http' | 'stdio';
+    /**
+     * Url
+     */
+    url?: string | null;
+    /**
+     * Package
+     */
+    package?: string | null;
     /**
      * Args
      */
@@ -5089,43 +5110,15 @@ export type ServerIn = {
      */
     egress_allowlist?: Array<string>;
     /**
-     * Name
-     */
-    name: string;
-    /**
-     * Package
-     */
-    package?: string | null;
-    /**
      * Scope Group Ids
      */
     scope_group_ids?: Array<string>;
-    /**
-     * Slug
-     */
-    slug: string;
-    /**
-     * Transport
-     */
-    transport: 'http' | 'stdio';
-    /**
-     * Url
-     */
-    url?: string | null;
 };
 
 /**
  * SetStatusOut
  */
 export type SetStatusOut = {
-    /**
-     * Accounts
-     *
-     * Per-account publish state and error
-     */
-    accounts: Array<{
-        [key: string]: unknown;
-    }>;
     /**
      * Post Set Id
      */
@@ -5134,6 +5127,14 @@ export type SetStatusOut = {
      * State
      */
     state: string;
+    /**
+     * Accounts
+     *
+     * Per-account publish state and error
+     */
+    accounts: Array<{
+        [key: string]: unknown;
+    }>;
 };
 
 /**
@@ -5177,14 +5178,6 @@ export type SignInOut = {
  */
 export type SkillBundleOut = {
     /**
-     * Commit
-     */
-    commit: string;
-    /**
-     * Licence
-     */
-    licence: string;
-    /**
      * Name
      */
     name: string;
@@ -5192,6 +5185,14 @@ export type SkillBundleOut = {
      * Repo
      */
     repo: string;
+    /**
+     * Commit
+     */
+    commit: string;
+    /**
+     * Licence
+     */
+    licence: string;
     /**
      * Roles
      */
@@ -5202,12 +5203,6 @@ export type SkillBundleOut = {
  * SkillRoleOut
  */
 export type SkillRoleOut = {
-    /**
-     * Chars
-     *
-     * Characters an agent receives after cleanup
-     */
-    chars: number;
     /**
      * Role
      */
@@ -5220,21 +5215,19 @@ export type SkillRoleOut = {
      * Used By
      */
     used_by: string;
+    /**
+     * Chars
+     *
+     * Characters an agent receives after cleanup
+     */
+    chars: number;
 };
 
 /**
  * SkillTextOut
  */
 export type SkillTextOut = {
-    /**
-     * Commit
-     */
-    commit: string;
     platform: Platform;
-    /**
-     * Repo
-     */
-    repo: string;
     /**
      * Role
      */
@@ -5243,6 +5236,14 @@ export type SkillTextOut = {
      * Skill
      */
     skill: string;
+    /**
+     * Repo
+     */
+    repo: string;
+    /**
+     * Commit
+     */
+    commit: string;
     /**
      * Text
      *
@@ -5256,15 +5257,15 @@ export type SkillTextOut = {
  */
 export type SkippedOut = {
     /**
+     * Social Account Id
+     */
+    social_account_id: string;
+    /**
      * Reason
      *
      * excluded, inactive or unknown
      */
     reason: string;
-    /**
-     * Social Account Id
-     */
-    social_account_id: string;
 };
 
 /**
@@ -5276,17 +5277,17 @@ export type SlotProposalOut = {
      */
     at: string;
     /**
-     * Reason
+     * Score
      */
-    reason: string;
+    score: number;
     /**
      * Samples
      */
     samples: number;
     /**
-     * Score
+     * Reason
      */
-    score: number;
+    reason: string;
 };
 
 /**
@@ -5312,13 +5313,15 @@ export type SlotProposalsOut = {
  */
 export type SlotScoreOut = {
     /**
+     * Weekday
+     *
+     * 0 = Monday, in the account's time zone
+     */
+    weekday: number;
+    /**
      * Hour
      */
     hour: number;
-    /**
-     * Samples
-     */
-    samples: number;
     /**
      * Score
      *
@@ -5326,11 +5329,9 @@ export type SlotScoreOut = {
      */
     score: number;
     /**
-     * Weekday
-     *
-     * 0 = Monday, in the account's time zone
+     * Samples
      */
-    weekday: number;
+    samples: number;
 };
 
 /**
@@ -5348,6 +5349,31 @@ export type SourceGroupsIn = {
  */
 export type SourceHealthOut = {
     /**
+     * Source Id
+     */
+    source_id: string;
+    status: SourceStatus;
+    /**
+     * Last Fetched At
+     */
+    last_fetched_at: string | null;
+    /**
+     * Last Success At
+     */
+    last_success_at: string | null;
+    /**
+     * Last Error
+     */
+    last_error: string | null;
+    /**
+     * Last Http Status
+     */
+    last_http_status: number | null;
+    /**
+     * Last Yield
+     */
+    last_yield: number | null;
+    /**
      * Consecutive Failures
      */
     consecutive_failures: number;
@@ -5355,34 +5381,6 @@ export type SourceHealthOut = {
      * Failing Since
      */
     failing_since: string | null;
-    /**
-     * Filtered 7D
-     */
-    filtered_7d: number;
-    /**
-     * Items 7D
-     */
-    items_7d: number;
-    /**
-     * Last Error
-     */
-    last_error: string | null;
-    /**
-     * Last Fetched At
-     */
-    last_fetched_at: string | null;
-    /**
-     * Last Http Status
-     */
-    last_http_status: number | null;
-    /**
-     * Last Success At
-     */
-    last_success_at: string | null;
-    /**
-     * Last Yield
-     */
-    last_yield: number | null;
     /**
      * Next Fetch At
      */
@@ -5394,32 +5392,38 @@ export type SourceHealthOut = {
      */
     retrying: boolean;
     /**
-     * Source Id
+     * Items 7D
      */
-    source_id: string;
-    status: SourceStatus;
+    items_7d: number;
+    /**
+     * Filtered 7D
+     */
+    filtered_7d: number;
 };
 
 /**
  * SourceIn
  */
 export type SourceIn = {
+    source_type?: SourceType;
     /**
-     * Exclude Keywords
+     * Name
      */
-    exclude_keywords?: Array<string>;
+    name: string;
     /**
-     * Fetch Interval Seconds
+     * Url
+     *
+     * Feed URL (RSS or Atom); unused for mcp
      */
-    fetch_interval_seconds?: number;
-    /**
-     * Group Ids
-     */
-    group_ids?: Array<string>;
+    url?: string;
     /**
      * Include Keywords
      */
     include_keywords?: Array<string>;
+    /**
+     * Exclude Keywords
+     */
+    exclude_keywords?: Array<string>;
     /**
      * Language
      *
@@ -5427,11 +5431,17 @@ export type SourceIn = {
      */
     language?: string | null;
     /**
-     * Mcp Arguments
+     * Fetch Interval Seconds
      */
-    mcp_arguments?: {
-        [key: string]: unknown;
-    } | null;
+    fetch_interval_seconds?: number;
+    /**
+     * Weight
+     */
+    weight?: number;
+    /**
+     * Group Ids
+     */
+    group_ids?: Array<string>;
     /**
      * Mcp Server Id
      *
@@ -5443,20 +5453,11 @@ export type SourceIn = {
      */
     mcp_tool?: string | null;
     /**
-     * Name
+     * Mcp Arguments
      */
-    name: string;
-    source_type?: SourceType;
-    /**
-     * Url
-     *
-     * Feed URL (RSS or Atom); unused for mcp
-     */
-    url?: string;
-    /**
-     * Weight
-     */
-    weight?: number;
+    mcp_arguments?: {
+        [key: string]: unknown;
+    } | null;
 };
 
 /**
@@ -5474,47 +5475,45 @@ export type SourceList = {
  */
 export type SourceOut = {
     /**
-     * Consecutive Failures
+     * Id
      */
-    consecutive_failures: number;
+    id: string;
+    source_type: SourceType;
     /**
-     * Created At
+     * Name
      */
-    created_at: string;
+    name: string;
+    /**
+     * Url
+     */
+    url: string | null;
+    /**
+     * Include Keywords
+     */
+    include_keywords: Array<string>;
     /**
      * Exclude Keywords
      */
     exclude_keywords: Array<string>;
     /**
+     * Language
+     */
+    language: string | null;
+    /**
      * Fetch Interval Seconds
      */
     fetch_interval_seconds: number;
+    /**
+     * Weight
+     */
+    weight: number;
+    status: SourceStatus;
     /**
      * Group Ids
      *
      * Groups this source feeds; empty = every group
      */
     group_ids: Array<string>;
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Include Keywords
-     */
-    include_keywords: Array<string>;
-    /**
-     * Items 7D
-     */
-    items_7d: number;
-    /**
-     * Language
-     */
-    language: string | null;
-    /**
-     * Last Error
-     */
-    last_error: string | null;
     /**
      * Last Fetched At
      */
@@ -5524,23 +5523,25 @@ export type SourceOut = {
      */
     last_success_at: string | null;
     /**
-     * Name
+     * Last Error
      */
-    name: string;
+    last_error: string | null;
+    /**
+     * Consecutive Failures
+     */
+    consecutive_failures: number;
     /**
      * Next Fetch At
      */
     next_fetch_at: string | null;
-    source_type: SourceType;
-    status: SourceStatus;
     /**
-     * Url
+     * Items 7D
      */
-    url: string | null;
+    items_7d: number;
     /**
-     * Weight
+     * Created At
      */
-    weight: number;
+    created_at: string;
 };
 
 /**
@@ -5548,17 +5549,21 @@ export type SourceOut = {
  */
 export type SourcePatch = {
     /**
-     * Exclude Keywords
+     * Name
      */
-    exclude_keywords?: Array<string> | null;
+    name?: string | null;
     /**
-     * Fetch Interval Seconds
+     * Url
      */
-    fetch_interval_seconds?: number | null;
+    url?: string | null;
     /**
      * Include Keywords
      */
     include_keywords?: Array<string> | null;
+    /**
+     * Exclude Keywords
+     */
+    exclude_keywords?: Array<string> | null;
     /**
      * Language
      *
@@ -5566,21 +5571,17 @@ export type SourcePatch = {
      */
     language?: string | null;
     /**
-     * Name
+     * Fetch Interval Seconds
      */
-    name?: string | null;
-    /**
-     * active (resume) or paused
-     */
-    status?: SourceStatus | null;
-    /**
-     * Url
-     */
-    url?: string | null;
+    fetch_interval_seconds?: number | null;
     /**
      * Weight
      */
     weight?: number | null;
+    /**
+     * active (resume) or paused
+     */
+    status?: SourceStatus | null;
 };
 
 /**
@@ -5598,31 +5599,31 @@ export type SourceType = 'rss' | 'newsapi' | 'gnews' | 'google_news' | 'reddit' 
  */
 export type SpendOut = {
     /**
+     * Month Start
+     */
+    month_start: string;
+    /**
+     * Month Spent Usd
+     */
+    month_spent_usd: string;
+    /**
+     * Monthly Budget Usd
+     */
+    monthly_budget_usd: string;
+    /**
+     * Request Ceiling Usd
+     */
+    request_ceiling_usd: string;
+    /**
      * Jobs
      */
     jobs: {
         [key: string]: number;
     };
     /**
-     * Month Spent Usd
-     */
-    month_spent_usd: string;
-    /**
-     * Month Start
-     */
-    month_start: string;
-    /**
-     * Monthly Budget Usd
-     */
-    monthly_budget_usd: string;
-    /**
      * Provider
      */
     provider: string | null;
-    /**
-     * Request Ceiling Usd
-     */
-    request_ceiling_usd: string;
     /**
      * Video Enabled
      */
@@ -5639,69 +5640,37 @@ export type StaggerMode = 'none' | 'fixed' | 'random_spread';
  */
 export type StepOut = {
     /**
-     * Agent Key
-     */
-    agent_key: string;
-    /**
-     * Cost Usd
-     */
-    cost_usd: string;
-    /**
-     * Error
-     */
-    error: string | null;
-    /**
-     * Fallback From
-     */
-    fallback_from: string | null;
-    /**
      * Id
      */
     id: string;
-    /**
-     * Input Redacted
-     */
-    input_redacted: {
-        [key: string]: unknown;
-    };
-    /**
-     * Latency Ms
-     */
-    latency_ms: number;
-    /**
-     * Model
-     */
-    model: string | null;
-    /**
-     * Output
-     */
-    output: {
-        [key: string]: unknown;
-    };
-    /**
-     * Post Variant Id
-     */
-    post_variant_id: string | null;
-    /**
-     * Price Source
-     */
-    price_source: string | null;
     /**
      * Seq
      */
     seq: number;
     /**
-     * Started At
+     * Agent Key
      */
-    started_at: string;
+    agent_key: string;
+    /**
+     * Step Type
+     */
+    step_type: string;
     /**
      * State
      */
     state: string;
     /**
-     * Step Type
+     * Model
      */
-    step_type: string;
+    model: string | null;
+    /**
+     * Fallback From
+     */
+    fallback_from: string | null;
+    /**
+     * Price Source
+     */
+    price_source: string | null;
     /**
      * Tokens In
      */
@@ -5710,6 +5679,38 @@ export type StepOut = {
      * Tokens Out
      */
     tokens_out: number;
+    /**
+     * Cost Usd
+     */
+    cost_usd: string;
+    /**
+     * Latency Ms
+     */
+    latency_ms: number;
+    /**
+     * Post Variant Id
+     */
+    post_variant_id: string | null;
+    /**
+     * Input Redacted
+     */
+    input_redacted: {
+        [key: string]: unknown;
+    };
+    /**
+     * Output
+     */
+    output: {
+        [key: string]: unknown;
+    };
+    /**
+     * Error
+     */
+    error: string | null;
+    /**
+     * Started At
+     */
+    started_at: string;
 };
 
 /**
@@ -5731,15 +5732,15 @@ export type StepUpIn = {
  */
 export type StepUpOut = {
     /**
-     * Expires At
-     */
-    expires_at: string;
-    /**
      * Proof
      *
      * Use as ``proof`` once, within a few minutes
      */
     proof: string;
+    /**
+     * Expires At
+     */
+    expires_at: string;
 };
 
 /**
@@ -5765,21 +5766,21 @@ export type SubmitIn = {
  */
 export type SummaryOut = {
     /**
-     * Platforms
-     *
-     * Platforms whose comments Mera can read
-     */
-    platforms: Array<string>;
-    /**
-     * Replies Pending Approval
-     */
-    replies_pending_approval: number;
-    /**
      * States
      */
     states: {
         [key: string]: number;
     };
+    /**
+     * Replies Pending Approval
+     */
+    replies_pending_approval: number;
+    /**
+     * Platforms
+     *
+     * Platforms whose comments Mera can read
+     */
+    platforms: Array<string>;
 };
 
 /**
@@ -5797,31 +5798,31 @@ export type TagList = {
  */
 export type TagOut = {
     /**
+     * Tag
+     */
+    tag: string;
+    /**
+     * Rank
+     */
+    rank: number;
+    /**
      * Basis
      *
      * history, platform_convention or content_only
      */
     basis: string;
     /**
-     * Lift Vs Account Median
-     */
-    lift_vs_account_median: number | null;
-    /**
-     * Rank
-     */
-    rank: number;
-    /**
-     * Rationale
-     */
-    rationale: string;
-    /**
      * Sample Size
      */
     sample_size: number;
     /**
-     * Tag
+     * Lift Vs Account Median
      */
-    tag: string;
+    lift_vs_account_median: number | null;
+    /**
+     * Rationale
+     */
+    rationale: string;
 };
 
 /**
@@ -5833,13 +5834,13 @@ export type TargetsIn = {
      */
     account_group_ids?: Array<string>;
     /**
-     * Exclude Social Account Ids
-     */
-    exclude_social_account_ids?: Array<string>;
-    /**
      * Social Account Ids
      */
     social_account_ids?: Array<string>;
+    /**
+     * Exclude Social Account Ids
+     */
+    exclude_social_account_ids?: Array<string>;
 };
 
 /**
@@ -5857,29 +5858,29 @@ export type TelegramBotIn = {
  */
 export type TemplateIn = {
     /**
+     * Name
+     */
+    name: string;
+    /**
      * Description
      */
     description?: string | null;
     /**
-     * Hashtags
+     * Topic
      */
-    hashtags?: Array<string>;
-    /**
-     * Name
-     */
-    name: string;
+    topic: string;
     /**
      * Outline
      */
     outline?: string | null;
     /**
+     * Hashtags
+     */
+    hashtags?: Array<string>;
+    /**
      * Target Group Ids
      */
     target_group_ids?: Array<string>;
-    /**
-     * Topic
-     */
-    topic: string;
 };
 
 /**
@@ -5897,14 +5898,6 @@ export type TemplateList = {
  */
 export type TemplateOut = {
     /**
-     * Description
-     */
-    description: string | null;
-    /**
-     * Hashtags
-     */
-    hashtags: Array<string>;
-    /**
      * Id
      */
     id: string;
@@ -5913,15 +5906,9 @@ export type TemplateOut = {
      */
     name: string;
     /**
-     * Outline
-     *
-     * Structure the Writer follows
+     * Description
      */
-    outline: string | null;
-    /**
-     * Target Group Ids
-     */
-    target_group_ids: Array<string>;
+    description: string | null;
     /**
      * Topic
      *
@@ -5929,13 +5916,27 @@ export type TemplateOut = {
      */
     topic: string;
     /**
-     * Updated At
+     * Outline
+     *
+     * Structure the Writer follows
      */
-    updated_at: string;
+    outline: string | null;
+    /**
+     * Hashtags
+     */
+    hashtags: Array<string>;
+    /**
+     * Target Group Ids
+     */
+    target_group_ids: Array<string>;
     /**
      * Use Count
      */
     use_count: number;
+    /**
+     * Updated At
+     */
+    updated_at: string;
 };
 
 /**
@@ -5943,29 +5944,29 @@ export type TemplateOut = {
  */
 export type TemplatePatch = {
     /**
+     * Name
+     */
+    name?: string | null;
+    /**
      * Description
      */
     description?: string | null;
     /**
-     * Hashtags
+     * Topic
      */
-    hashtags?: Array<string> | null;
-    /**
-     * Name
-     */
-    name?: string | null;
+    topic?: string | null;
     /**
      * Outline
      */
     outline?: string | null;
     /**
+     * Hashtags
+     */
+    hashtags?: Array<string> | null;
+    /**
      * Target Group Ids
      */
     target_group_ids?: Array<string> | null;
-    /**
-     * Topic
-     */
-    topic?: string | null;
 };
 
 /**
@@ -5973,13 +5974,13 @@ export type TemplatePatch = {
  */
 export type TestOut = {
     /**
-     * Error
-     */
-    error: string | null;
-    /**
      * Sent
      */
     sent: number;
+    /**
+     * Error
+     */
+    error: string | null;
 };
 
 /**
@@ -5991,13 +5992,13 @@ export type TokenPairOut = {
      */
     access_token: string;
     /**
-     * Expires In
-     */
-    expires_in: number;
-    /**
      * Refresh Token
      */
     refresh_token: string;
+    /**
+     * Expires In
+     */
+    expires_in: number;
     /**
      * Token Type
      */
@@ -6009,14 +6010,6 @@ export type TokenPairOut = {
  */
 export type ToolPatch = {
     /**
-     * Acknowledge Flag
-     */
-    acknowledge_flag?: boolean | null;
-    /**
-     * Approval Policy
-     */
-    approval_policy?: 'always' | 'auto' | 'blocked' | null;
-    /**
      * Enabled
      */
     enabled?: boolean | null;
@@ -6024,6 +6017,14 @@ export type ToolPatch = {
      * Risk Class
      */
     risk_class?: 'read' | 'write' | 'destructive' | null;
+    /**
+     * Approval Policy
+     */
+    approval_policy?: 'always' | 'auto' | 'blocked' | null;
+    /**
+     * Acknowledge Flag
+     */
+    acknowledge_flag?: boolean | null;
 };
 
 /**
@@ -6031,25 +6032,21 @@ export type ToolPatch = {
  */
 export type TotpSetupOut = {
     /**
-     * Otpauth Uri
-     */
-    otpauth_uri: string;
-    /**
      * Secret
      *
      * Shown once; add it to an authenticator app
      */
     secret: string;
+    /**
+     * Otpauth Uri
+     */
+    otpauth_uri: string;
 };
 
 /**
  * TriageIn
  */
 export type TriageIn = {
-    /**
-     * Assigned To User Id
-     */
-    assigned_to_user_id?: string | null;
     /**
      * Comment Ids
      */
@@ -6058,6 +6055,10 @@ export type TriageIn = {
      * State
      */
     state: 'new' | 'triaged' | 'ignored' | 'escalated';
+    /**
+     * Assigned To User Id
+     */
+    assigned_to_user_id?: string | null;
 };
 
 /**
@@ -6075,17 +6076,17 @@ export type TriageOut = {
  */
 export type UserOut = {
     /**
-     * Display Name
+     * Id
      */
-    display_name: string;
+    id: string;
     /**
      * Email
      */
     email: string;
     /**
-     * Id
+     * Display Name
      */
-    id: string;
+    display_name: string;
 };
 
 /**
@@ -6103,15 +6104,15 @@ export type ValidationList = {
  */
 export type ValidationOut = {
     /**
+     * Variant Id
+     */
+    variant_id: string;
+    /**
      * Issues
      */
     issues: Array<{
         [key: string]: unknown;
     }>;
-    /**
-     * Variant Id
-     */
-    variant_id: string;
 };
 
 /**
@@ -6119,13 +6120,13 @@ export type ValidationOut = {
  */
 export type VariantIn = {
     /**
-     * Generate
-     */
-    generate?: boolean;
-    /**
      * Social Account Id
      */
     social_account_id: string;
+    /**
+     * Generate
+     */
+    generate?: boolean;
 };
 
 /**
@@ -6143,17 +6144,17 @@ export type VariantList = {
  */
 export type VariantMediaIn = {
     /**
-     * Based On Version Id
-     *
-     * The version you changed
-     */
-    based_on_version_id: string;
-    /**
      * Media
      *
      * In order (carousel order)
      */
     media: Array<MediaChoiceIn>;
+    /**
+     * Based On Version Id
+     *
+     * The version you changed
+     */
+    based_on_version_id: string;
 };
 
 /**
@@ -6161,71 +6162,71 @@ export type VariantMediaIn = {
  */
 export type VariantOut = {
     /**
-     * Account Type
-     */
-    account_type: string;
-    /**
-     * Avatar Url
-     */
-    avatar_url: string | null;
-    /**
-     * Brand Voice Id
-     */
-    brand_voice_id: string | null;
-    current_version: VersionOut | null;
-    /**
-     * Enabled
-     */
-    enabled: boolean;
-    /**
-     * Group Name
-     */
-    group_name: string | null;
-    /**
-     * Guardrails
-     */
-    guardrails: Array<GuardrailOut>;
-    /**
-     * Handle
-     */
-    handle: string;
-    /**
      * Id
      */
     id: string;
-    /**
-     * Nickname
-     */
-    nickname: string;
-    platform: Platform;
-    /**
-     * Position
-     */
-    position: number;
     /**
      * Social Account Id
      */
     social_account_id: string;
     /**
-     * Stagger Offset Seconds
+     * Nickname
      */
-    stagger_offset_seconds: number;
+    nickname: string;
     /**
-     * State
+     * Handle
      */
-    state: string;
+    handle: string;
     /**
-     * Version Count
+     * Avatar Url
      */
-    version_count: number;
+    avatar_url: string | null;
+    /**
+     * Account Type
+     */
+    account_type: string;
+    platform: Platform;
     /**
      * Via Account Group Id
      */
     via_account_group_id: string | null;
     /**
+     * Group Name
+     */
+    group_name: string | null;
+    /**
+     * Enabled
+     */
+    enabled: boolean;
+    /**
+     * State
+     */
+    state: string;
+    /**
+     * Brand Voice Id
+     */
+    brand_voice_id: string | null;
+    /**
      * Voice Name
      */
     voice_name: string;
+    /**
+     * Position
+     */
+    position: number;
+    /**
+     * Stagger Offset Seconds
+     */
+    stagger_offset_seconds: number;
+    /**
+     * Version Count
+     */
+    version_count: number;
+    current_version: VersionOut | null;
+    /**
+     * Guardrails
+     */
+    guardrails: Array<GuardrailOut>;
 };
 
 /**
@@ -6233,15 +6234,15 @@ export type VariantOut = {
  */
 export type VariantPatch = {
     /**
+     * Enabled
+     */
+    enabled?: boolean | null;
+    /**
      * Brand Voice Id
      *
      * null clears the override
      */
     brand_voice_id?: string | null;
-    /**
-     * Enabled
-     */
-    enabled?: boolean | null;
 };
 
 /**
@@ -6275,11 +6276,19 @@ export type VerifyEmailIn = {
  */
 export type VersionDiffOut = {
     /**
-     * Alt Text Changed
-     *
-     * Checksums whose alt text changed
+     * From Version No
      */
-    alt_text_changed: Array<string>;
+    from_version_no: number;
+    /**
+     * To Version No
+     */
+    to_version_no: number;
+    /**
+     * Same Content
+     *
+     * Equal content hashes: an approval would still hold
+     */
+    same_content: boolean;
     /**
      * Body
      */
@@ -6289,9 +6298,9 @@ export type VersionDiffOut = {
      */
     body_changed: boolean;
     /**
-     * From Version No
+     * Thread Parts
      */
-    from_version_no: number;
+    thread_parts: Array<Array<DiffOp>>;
     /**
      * Hashtags Added
      */
@@ -6301,13 +6310,13 @@ export type VersionDiffOut = {
      */
     hashtags_removed: Array<string>;
     /**
-     * Link After
-     */
-    link_after: string | null;
-    /**
      * Link Before
      */
     link_before: string | null;
+    /**
+     * Link After
+     */
+    link_after: string | null;
     /**
      * Media Added
      *
@@ -6323,19 +6332,11 @@ export type VersionDiffOut = {
      */
     media_reordered: boolean;
     /**
-     * Same Content
+     * Alt Text Changed
      *
-     * Equal content hashes: an approval would still hold
+     * Checksums whose alt text changed
      */
-    same_content: boolean;
-    /**
-     * Thread Parts
-     */
-    thread_parts: Array<Array<DiffOp>>;
-    /**
-     * To Version No
-     */
-    to_version_no: number;
+    alt_text_changed: Array<string>;
 };
 
 /**
@@ -6343,21 +6344,13 @@ export type VersionDiffOut = {
  */
 export type VersionIn = {
     /**
-     * Based On Version Id
-     *
-     * The version you edited; a newer one makes this a 409
-     */
-    based_on_version_id?: string | null;
-    /**
      * Body
      */
     body: string;
     /**
-     * First Comment
-     *
-     * Optional comment published only after the main post succeeds
+     * Thread Parts
      */
-    first_comment?: string | null;
+    thread_parts?: Array<string> | null;
     /**
      * Hashtags
      */
@@ -6367,9 +6360,17 @@ export type VersionIn = {
      */
     link_url?: string | null;
     /**
-     * Thread Parts
+     * First Comment
+     *
+     * Optional comment published only after the main post succeeds
      */
-    thread_parts?: Array<string> | null;
+    first_comment?: string | null;
+    /**
+     * Based On Version Id
+     *
+     * The version you edited; a newer one makes this a 409
+     */
+    based_on_version_id?: string | null;
 };
 
 /**
@@ -6387,15 +6388,83 @@ export type VersionList = {
  */
 export type VersionOut = {
     /**
+     * Id
+     */
+    id: string;
+    /**
+     * Version No
+     */
+    version_no: number;
+    /**
+     * Body
+     */
+    body: string;
+    /**
+     * Thread Parts
+     */
+    thread_parts: Array<string> | null;
+    /**
+     * Hashtags
+     */
+    hashtags: Array<string>;
+    /**
+     * Link Url
+     */
+    link_url: string | null;
+    /**
+     * First Comment
+     */
+    first_comment: string | null;
+    /**
+     * Media
+     */
+    media: Array<{
+        [key: string]: unknown;
+    }>;
+    /**
+     * Content Hash
+     *
+     * sha256 hex; what an approval binds to
+     */
+    content_hash: string;
+    /**
+     * Confidence Score
+     */
+    confidence_score: number | null;
+    /**
+     * Compliance Flags
+     */
+    compliance_flags: Array<{
+        [key: string]: unknown;
+    }>;
+    /**
+     * Validation
+     */
+    validation: Array<{
+        [key: string]: unknown;
+    }>;
+    /**
      * Agent Notes
      */
     agent_notes: {
         [key: string]: unknown;
     };
     /**
-     * Body
+     * Hashtag Suggestions
      */
-    body: string;
+    hashtag_suggestions: Array<{
+        [key: string]: unknown;
+    }>;
+    /**
+     * Source
+     *
+     * agent or human
+     */
+    source: string;
+    /**
+     * Revision Instruction
+     */
+    revision_instruction: string | null;
     /**
      * Char Count
      *
@@ -6407,96 +6476,41 @@ export type VersionOut = {
      */
     char_limit: number;
     /**
-     * Compliance Flags
-     */
-    compliance_flags: Array<{
-        [key: string]: unknown;
-    }>;
-    /**
-     * Confidence Score
-     */
-    confidence_score: number | null;
-    /**
-     * Content Hash
-     *
-     * sha256 hex; what an approval binds to
-     */
-    content_hash: string;
-    /**
      * Created At
      */
     created_at: string;
-    /**
-     * First Comment
-     */
-    first_comment: string | null;
-    /**
-     * Hashtag Suggestions
-     */
-    hashtag_suggestions: Array<{
-        [key: string]: unknown;
-    }>;
-    /**
-     * Hashtags
-     */
-    hashtags: Array<string>;
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Link Url
-     */
-    link_url: string | null;
-    /**
-     * Media
-     */
-    media: Array<{
-        [key: string]: unknown;
-    }>;
-    /**
-     * Revision Instruction
-     */
-    revision_instruction: string | null;
-    /**
-     * Source
-     *
-     * agent or human
-     */
-    source: string;
-    /**
-     * Thread Parts
-     */
-    thread_parts: Array<string> | null;
-    /**
-     * Validation
-     */
-    validation: Array<{
-        [key: string]: unknown;
-    }>;
-    /**
-     * Version No
-     */
-    version_no: number;
 };
 
 /**
  * VoiceIn
  */
 export type VoiceIn = {
+    scope_type: VoiceScope;
     /**
-     * About
+     * Scope Id
      */
-    about?: string | null;
+    scope_id?: string | null;
     /**
-     * Banned Words
+     * Name
      */
-    banned_words?: Array<string>;
+    name: string;
+    /**
+     * Tone
+     */
+    tone?: string | null;
+    /**
+     * Target Audience
+     */
+    target_audience?: string | null;
     /**
      * Cta Style
      */
     cta_style?: string | null;
     emoji_policy?: EmojiPolicy;
+    /**
+     * Banned Words
+     */
+    banned_words?: Array<string>;
     /**
      * Example Posts
      */
@@ -6506,26 +6520,13 @@ export type VoiceIn = {
      */
     is_default?: boolean;
     /**
-     * Name
+     * About
      */
-    name: string;
-    /**
-     * Scope Id
-     */
-    scope_id?: string | null;
-    scope_type: VoiceScope;
+    about?: string | null;
     /**
      * Story Bank
      */
     story_bank?: Array<string>;
-    /**
-     * Target Audience
-     */
-    target_audience?: string | null;
-    /**
-     * Tone
-     */
-    tone?: string | null;
 };
 
 /**
@@ -6543,36 +6544,43 @@ export type VoiceList = {
  */
 export type VoiceOut = {
     /**
-     * About
-     *
-     * Who is posting (the skills' voice profile)
+     * Id
      */
-    about: string | null;
+    id: string;
+    scope_type: VoiceScope;
     /**
-     * Banned Words
+     * Scope Id
      */
-    banned_words: Array<string>;
+    scope_id: string | null;
     /**
-     * Created At
+     * Scope Name
      */
-    created_at: string;
+    scope_name: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Tone
+     */
+    tone: string | null;
+    /**
+     * Target Audience
+     */
+    target_audience: string | null;
     /**
      * Cta Style
      */
     cta_style: string | null;
     emoji_policy: EmojiPolicy;
     /**
+     * Banned Words
+     */
+    banned_words: Array<string>;
+    /**
      * Example Posts
      */
     example_posts: Array<string>;
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Is Default
-     */
-    is_default: boolean;
     /**
      * Learned Preferences
      *
@@ -6582,18 +6590,15 @@ export type VoiceOut = {
         [key: string]: unknown;
     }>;
     /**
-     * Name
+     * Is Default
      */
-    name: string;
+    is_default: boolean;
     /**
-     * Scope Id
+     * About
+     *
+     * Who is posting (the skills' voice profile)
      */
-    scope_id: string | null;
-    /**
-     * Scope Name
-     */
-    scope_name: string;
-    scope_type: VoiceScope;
+    about: string | null;
     /**
      * Story Bank
      *
@@ -6601,13 +6606,9 @@ export type VoiceOut = {
      */
     story_bank: Array<string>;
     /**
-     * Target Audience
+     * Created At
      */
-    target_audience: string | null;
-    /**
-     * Tone
-     */
-    tone: string | null;
+    created_at: string;
     /**
      * Updated At
      */
@@ -6619,18 +6620,26 @@ export type VoiceOut = {
  */
 export type VoicePatch = {
     /**
-     * About
+     * Name
      */
-    about?: string | null;
+    name?: string | null;
     /**
-     * Banned Words
+     * Tone
      */
-    banned_words?: Array<string> | null;
+    tone?: string | null;
+    /**
+     * Target Audience
+     */
+    target_audience?: string | null;
     /**
      * Cta Style
      */
     cta_style?: string | null;
     emoji_policy?: EmojiPolicy | null;
+    /**
+     * Banned Words
+     */
+    banned_words?: Array<string> | null;
     /**
      * Example Posts
      */
@@ -6640,32 +6649,24 @@ export type VoicePatch = {
      */
     is_default?: boolean | null;
     /**
-     * Name
+     * About
      */
-    name?: string | null;
+    about?: string | null;
     /**
      * Story Bank
      */
     story_bank?: Array<string> | null;
-    /**
-     * Target Audience
-     */
-    target_audience?: string | null;
-    /**
-     * Tone
-     */
-    tone?: string | null;
 };
 
 /**
  * VoiceSampleIn
  */
 export type VoiceSampleIn = {
-    platform?: Platform;
     /**
      * Topic
      */
     topic: string;
+    platform?: Platform;
 };
 
 /**
@@ -6673,13 +6674,13 @@ export type VoiceSampleIn = {
  */
 export type VoiceSampleOut = {
     /**
-     * Angle
-     */
-    angle: string;
-    /**
      * Body
      */
     body: string;
+    /**
+     * Angle
+     */
+    angle: string;
     /**
      * Self Critique
      */
@@ -6700,23 +6701,39 @@ export type VoiceScope = 'workspace' | 'account_group' | 'social_account';
  */
 export type WebhookIn = {
     /**
-     * Description
+     * Url
      */
-    description?: string | null;
+    url: string;
     /**
      * Events
      */
     events: Array<string>;
     /**
-     * Url
+     * Description
      */
-    url: string;
+    description?: string | null;
 };
 
 /**
  * WebhookOut
  */
 export type WebhookOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Url
+     */
+    url: string;
+    /**
+     * Description
+     */
+    description: string | null;
+    /**
+     * Events
+     */
+    events: Array<string>;
     /**
      * Active
      */
@@ -6726,35 +6743,19 @@ export type WebhookOut = {
      */
     consecutive_failures: number;
     /**
-     * Created At
-     */
-    created_at: string;
-    /**
-     * Description
-     */
-    description: string | null;
-    /**
      * Disabled Reason
      */
     disabled_reason: string | null;
     /**
-     * Events
+     * Created At
      */
-    events: Array<string>;
-    /**
-     * Id
-     */
-    id: string;
+    created_at: string;
     /**
      * Secret
      *
      * Shown once: on creation and rotation
      */
     secret?: string | null;
-    /**
-     * Url
-     */
-    url: string;
 };
 
 /**
@@ -6762,21 +6763,21 @@ export type WebhookOut = {
  */
 export type WebhookPatch = {
     /**
-     * Active
+     * Url
      */
-    active?: boolean | null;
+    url?: string | null;
     /**
      * Events
      */
     events?: Array<string> | null;
     /**
+     * Active
+     */
+    active?: boolean | null;
+    /**
      * Rotate Secret
      */
     rotate_secret?: boolean;
-    /**
-     * Url
-     */
-    url?: string | null;
 };
 
 /**
@@ -6791,21 +6792,17 @@ export type WorkspaceIn = {
      * Slug
      */
     slug: string;
+    workspace_type?: WorkspaceType;
     /**
      * Timezone
      */
     timezone?: string;
-    workspace_type?: WorkspaceType;
 };
 
 /**
  * WorkspaceOut
  */
 export type WorkspaceOut = {
-    /**
-     * Archived
-     */
-    archived: boolean;
     /**
      * Id
      */
@@ -6815,9 +6812,25 @@ export type WorkspaceOut = {
      */
     name: string;
     /**
+     * Slug
+     */
+    slug: string;
+    /**
+     * Workspace Type
+     */
+    workspace_type: string;
+    /**
+     * Timezone
+     */
+    timezone: string;
+    /**
      * Role
      */
     role: string;
+    /**
+     * Archived
+     */
+    archived: boolean;
     /**
      * Settings
      *
@@ -6826,18 +6839,6 @@ export type WorkspaceOut = {
     settings?: {
         [key: string]: unknown;
     };
-    /**
-     * Slug
-     */
-    slug: string;
-    /**
-     * Timezone
-     */
-    timezone: string;
-    /**
-     * Workspace Type
-     */
-    workspace_type: string;
 };
 
 /**
@@ -6848,12 +6849,12 @@ export type WorkspacePatch = {
      * Name
      */
     name?: string | null;
-    settings?: LevelSettings | null;
     /**
      * Timezone
      */
     timezone?: string | null;
     workspace_type?: WorkspaceType | null;
+    settings?: LevelSettings | null;
 };
 
 /**
@@ -6906,27 +6907,27 @@ export type SparlbyApiV1RoutersInboxEditIn = {
  */
 export type SparlbyApiV1RoutersMediaGenerationGenerateIn = {
     /**
+     * Kind
+     */
+    kind?: 'image' | 'video';
+    /**
      * Aspect
      */
     aspect?: 'square' | 'landscape' | 'portrait';
     /**
-     * Attach
-     *
-     * Replace the variant's images with the result (new version)
+     * Quality
      */
-    attach?: boolean;
+    quality?: 'low' | 'medium' | 'high';
     /**
      * Count
      */
     count?: number;
     /**
-     * Instruction
+     * Prompt
+     *
+     * Omit with a variant: the Media agent plans
      */
-    instruction?: string | null;
-    /**
-     * Kind
-     */
-    kind?: 'image' | 'video';
+    prompt?: string | null;
     /**
      * Post Set Id
      */
@@ -6936,15 +6937,15 @@ export type SparlbyApiV1RoutersMediaGenerationGenerateIn = {
      */
     post_variant_id?: string | null;
     /**
-     * Prompt
-     *
-     * Omit with a variant: the Media agent plans
+     * Instruction
      */
-    prompt?: string | null;
+    instruction?: string | null;
     /**
-     * Quality
+     * Attach
+     *
+     * Replace the variant's images with the result (new version)
      */
-    quality?: 'low' | 'medium' | 'high';
+    attach?: boolean;
 };
 
 /**
@@ -6985,55 +6986,160 @@ export type OAuthAppInWritable = {
     client_secret: string;
 };
 
-export type RequestEmailVerificationData = {
+export type HealthzData = {
     body?: never;
     path?: never;
     query?: never;
-    url: '/api/v1/auth/email/verification';
+    url: '/healthz';
 };
 
-export type RequestEmailVerificationErrors = {
+export type HealthzErrors = {
     /**
      * Error envelope
      */
     default: ErrorEnvelope;
 };
 
-export type RequestEmailVerificationError = RequestEmailVerificationErrors[keyof RequestEmailVerificationErrors];
+export type HealthzError = HealthzErrors[keyof HealthzErrors];
 
-export type RequestEmailVerificationResponses = {
+export type HealthzResponses = {
     /**
      * Successful Response
      */
-    200: VerificationRequestOut;
+    200: Health;
 };
 
-export type RequestEmailVerificationResponse = RequestEmailVerificationResponses[keyof RequestEmailVerificationResponses];
+export type HealthzResponse = HealthzResponses[keyof HealthzResponses];
 
-export type VerifyEmailData = {
-    body: VerifyEmailIn;
+export type ReadyzData = {
+    body?: never;
     path?: never;
     query?: never;
-    url: '/api/v1/auth/email/verify';
+    url: '/readyz';
 };
 
-export type VerifyEmailErrors = {
+export type ReadyzErrors = {
     /**
      * Error envelope
      */
     default: ErrorEnvelope;
 };
 
-export type VerifyEmailError = VerifyEmailErrors[keyof VerifyEmailErrors];
+export type ReadyzError = ReadyzErrors[keyof ReadyzErrors];
 
-export type VerifyEmailResponses = {
+export type ReadyzResponses = {
     /**
      * Successful Response
      */
-    204: void;
+    200: Readiness;
 };
 
-export type VerifyEmailResponse = VerifyEmailResponses[keyof VerifyEmailResponses];
+export type ReadyzResponse = ReadyzResponses[keyof ReadyzResponses];
+
+export type MetaDataDeletionData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/webhooks/meta/data-deletion';
+};
+
+export type MetaDataDeletionErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type MetaDataDeletionError = MetaDataDeletionErrors[keyof MetaDataDeletionErrors];
+
+export type MetaDataDeletionResponses = {
+    /**
+     * Successful Response
+     */
+    200: MetaDeletionOut;
+};
+
+export type MetaDataDeletionResponse = MetaDataDeletionResponses[keyof MetaDataDeletionResponses];
+
+export type MetaDataDeletionStatusData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Code
+         */
+        code: string;
+    };
+    url: '/webhooks/meta/data-deletion/status';
+};
+
+export type MetaDataDeletionStatusErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type MetaDataDeletionStatusError = MetaDataDeletionStatusErrors[keyof MetaDataDeletionStatusErrors];
+
+export type MetaDataDeletionStatusResponses = {
+    /**
+     * Successful Response
+     */
+    200: MetaDeletionStatusOut;
+};
+
+export type MetaDataDeletionStatusResponse = MetaDataDeletionStatusResponses[keyof MetaDataDeletionStatusResponses];
+
+export type MetaDeauthorizeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/webhooks/meta/deauthorize';
+};
+
+export type MetaDeauthorizeErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type MetaDeauthorizeError = MetaDeauthorizeErrors[keyof MetaDeauthorizeErrors];
+
+export type MetaDeauthorizeResponses = {
+    /**
+     * Successful Response
+     */
+    200: MetaDeauthorizeOut;
+};
+
+export type MetaDeauthorizeResponse = MetaDeauthorizeResponses[keyof MetaDeauthorizeResponses];
+
+export type RegisterData = {
+    body: RegisterIn;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/register';
+};
+
+export type RegisterErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type RegisterError = RegisterErrors[keyof RegisterErrors];
+
+export type RegisterResponses = {
+    /**
+     * Successful Response
+     */
+    201: UserOut;
+};
+
+export type RegisterResponse = RegisterResponses[keyof RegisterResponses];
 
 export type LoginData = {
     body: LoginIn;
@@ -7059,6 +7165,31 @@ export type LoginResponses = {
 };
 
 export type LoginResponse = LoginResponses[keyof LoginResponses];
+
+export type RefreshData = {
+    body: RefreshIn;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/refresh';
+};
+
+export type RefreshErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type RefreshError = RefreshErrors[keyof RefreshErrors];
+
+export type RefreshResponses = {
+    /**
+     * Successful Response
+     */
+    200: TokenPairOut;
+};
+
+export type RefreshResponse = RefreshResponses[keyof RefreshResponses];
 
 export type LogoutData = {
     body: RefreshIn;
@@ -7135,184 +7266,55 @@ export type MeResponses = {
 
 export type MeResponse = MeResponses[keyof MeResponses];
 
-export type ExportMeData = {
+export type RequestEmailVerificationData = {
     body?: never;
     path?: never;
     query?: never;
-    url: '/api/v1/auth/me/export';
+    url: '/api/v1/auth/email/verification';
 };
 
-export type ExportMeErrors = {
+export type RequestEmailVerificationErrors = {
     /**
      * Error envelope
      */
     default: ErrorEnvelope;
 };
 
-export type ExportMeError = ExportMeErrors[keyof ExportMeErrors];
+export type RequestEmailVerificationError = RequestEmailVerificationErrors[keyof RequestEmailVerificationErrors];
 
-export type ExportMeResponses = {
-    /**
-     * Response Export Me Api V1 Auth Me Export Get
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type ExportMeResponse = ExportMeResponses[keyof ExportMeResponses];
-
-export type MfaConfirmData = {
-    body: CodeIn;
-    path?: never;
-    query?: never;
-    url: '/api/v1/auth/mfa/confirm';
-};
-
-export type MfaConfirmErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type MfaConfirmError = MfaConfirmErrors[keyof MfaConfirmErrors];
-
-export type MfaConfirmResponses = {
+export type RequestEmailVerificationResponses = {
     /**
      * Successful Response
      */
-    200: RecoveryCodesOut;
+    200: VerificationRequestOut;
 };
 
-export type MfaConfirmResponse = MfaConfirmResponses[keyof MfaConfirmResponses];
+export type RequestEmailVerificationResponse = RequestEmailVerificationResponses[keyof RequestEmailVerificationResponses];
 
-export type MfaDisableData = {
-    body: SparlbyApiV1RoutersAuthProofIn;
+export type VerifyEmailData = {
+    body: VerifyEmailIn;
     path?: never;
     query?: never;
-    url: '/api/v1/auth/mfa/disable';
+    url: '/api/v1/auth/email/verify';
 };
 
-export type MfaDisableErrors = {
+export type VerifyEmailErrors = {
     /**
      * Error envelope
      */
     default: ErrorEnvelope;
 };
 
-export type MfaDisableError = MfaDisableErrors[keyof MfaDisableErrors];
+export type VerifyEmailError = VerifyEmailErrors[keyof VerifyEmailErrors];
 
-export type MfaDisableResponses = {
+export type VerifyEmailResponses = {
     /**
      * Successful Response
      */
     204: void;
 };
 
-export type MfaDisableResponse = MfaDisableResponses[keyof MfaDisableResponses];
-
-export type MfaRecoveryCodesData = {
-    body: SparlbyApiV1RoutersAuthProofIn;
-    path?: never;
-    query?: never;
-    url: '/api/v1/auth/mfa/recovery-codes';
-};
-
-export type MfaRecoveryCodesErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type MfaRecoveryCodesError = MfaRecoveryCodesErrors[keyof MfaRecoveryCodesErrors];
-
-export type MfaRecoveryCodesResponses = {
-    /**
-     * Successful Response
-     */
-    200: RecoveryCodesOut;
-};
-
-export type MfaRecoveryCodesResponse = MfaRecoveryCodesResponses[keyof MfaRecoveryCodesResponses];
-
-export type MfaSetupData = {
-    body: MfaSetupIn;
-    path?: never;
-    query?: never;
-    url: '/api/v1/auth/mfa/setup';
-};
-
-export type MfaSetupErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type MfaSetupError = MfaSetupErrors[keyof MfaSetupErrors];
-
-export type MfaSetupResponses = {
-    /**
-     * Successful Response
-     */
-    200: TotpSetupOut;
-};
-
-export type MfaSetupResponse = MfaSetupResponses[keyof MfaSetupResponses];
-
-export type VerifyMfaData = {
-    body: MfaVerifyIn;
-    path?: never;
-    query?: never;
-    url: '/api/v1/auth/mfa/verify';
-};
-
-export type VerifyMfaErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type VerifyMfaError = VerifyMfaErrors[keyof VerifyMfaErrors];
-
-export type VerifyMfaResponses = {
-    /**
-     * Successful Response
-     */
-    200: TokenPairOut;
-};
-
-export type VerifyMfaResponse = VerifyMfaResponses[keyof VerifyMfaResponses];
-
-export type OauthExchangeData = {
-    body: OAuthExchangeIn;
-    path?: never;
-    query?: never;
-    url: '/api/v1/auth/oauth/exchange';
-};
-
-export type OauthExchangeErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type OauthExchangeError = OauthExchangeErrors[keyof OauthExchangeErrors];
-
-export type OauthExchangeResponses = {
-    /**
-     * Successful Response
-     */
-    200: TokenPairOut;
-};
-
-export type OauthExchangeResponse = OauthExchangeResponses[keyof OauthExchangeResponses];
+export type VerifyEmailResponse = VerifyEmailResponses[keyof VerifyEmailResponses];
 
 export type OauthAuthorizeData = {
     body?: never;
@@ -7400,6 +7402,181 @@ export type OauthCallbackResponses = {
 
 export type OauthCallbackResponse = OauthCallbackResponses[keyof OauthCallbackResponses];
 
+export type OauthExchangeData = {
+    body: OAuthExchangeIn;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/oauth/exchange';
+};
+
+export type OauthExchangeErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type OauthExchangeError = OauthExchangeErrors[keyof OauthExchangeErrors];
+
+export type OauthExchangeResponses = {
+    /**
+     * Successful Response
+     */
+    200: TokenPairOut;
+};
+
+export type OauthExchangeResponse = OauthExchangeResponses[keyof OauthExchangeResponses];
+
+export type VerifyMfaData = {
+    body: MfaVerifyIn;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/mfa/verify';
+};
+
+export type VerifyMfaErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type VerifyMfaError = VerifyMfaErrors[keyof VerifyMfaErrors];
+
+export type VerifyMfaResponses = {
+    /**
+     * Successful Response
+     */
+    200: TokenPairOut;
+};
+
+export type VerifyMfaResponse = VerifyMfaResponses[keyof VerifyMfaResponses];
+
+export type SecurityStatusData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/security';
+};
+
+export type SecurityStatusErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type SecurityStatusError = SecurityStatusErrors[keyof SecurityStatusErrors];
+
+export type SecurityStatusResponses = {
+    /**
+     * Successful Response
+     */
+    200: SecurityOut;
+};
+
+export type SecurityStatusResponse = SecurityStatusResponses[keyof SecurityStatusResponses];
+
+export type MfaSetupData = {
+    body: MfaSetupIn;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/mfa/setup';
+};
+
+export type MfaSetupErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type MfaSetupError = MfaSetupErrors[keyof MfaSetupErrors];
+
+export type MfaSetupResponses = {
+    /**
+     * Successful Response
+     */
+    200: TotpSetupOut;
+};
+
+export type MfaSetupResponse = MfaSetupResponses[keyof MfaSetupResponses];
+
+export type MfaConfirmData = {
+    body: CodeIn;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/mfa/confirm';
+};
+
+export type MfaConfirmErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type MfaConfirmError = MfaConfirmErrors[keyof MfaConfirmErrors];
+
+export type MfaConfirmResponses = {
+    /**
+     * Successful Response
+     */
+    200: RecoveryCodesOut;
+};
+
+export type MfaConfirmResponse = MfaConfirmResponses[keyof MfaConfirmResponses];
+
+export type MfaDisableData = {
+    body: SparlbyApiV1RoutersAuthProofIn;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/mfa/disable';
+};
+
+export type MfaDisableErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type MfaDisableError = MfaDisableErrors[keyof MfaDisableErrors];
+
+export type MfaDisableResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type MfaDisableResponse = MfaDisableResponses[keyof MfaDisableResponses];
+
+export type MfaRecoveryCodesData = {
+    body: SparlbyApiV1RoutersAuthProofIn;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/mfa/recovery-codes';
+};
+
+export type MfaRecoveryCodesErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type MfaRecoveryCodesError = MfaRecoveryCodesErrors[keyof MfaRecoveryCodesErrors];
+
+export type MfaRecoveryCodesResponses = {
+    /**
+     * Successful Response
+     */
+    200: RecoveryCodesOut;
+};
+
+export type MfaRecoveryCodesResponse = MfaRecoveryCodesResponses[keyof MfaRecoveryCodesResponses];
+
 export type SetPinData = {
     body: PinIn;
     path?: never;
@@ -7450,80 +7627,34 @@ export type ClearPinResponses = {
 
 export type ClearPinResponse = ClearPinResponses[keyof ClearPinResponses];
 
-export type RefreshData = {
-    body: RefreshIn;
-    path?: never;
-    query?: never;
-    url: '/api/v1/auth/refresh';
-};
-
-export type RefreshErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type RefreshError = RefreshErrors[keyof RefreshErrors];
-
-export type RefreshResponses = {
-    /**
-     * Successful Response
-     */
-    200: TokenPairOut;
-};
-
-export type RefreshResponse = RefreshResponses[keyof RefreshResponses];
-
-export type RegisterData = {
-    body: RegisterIn;
-    path?: never;
-    query?: never;
-    url: '/api/v1/auth/register';
-};
-
-export type RegisterErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type RegisterError = RegisterErrors[keyof RegisterErrors];
-
-export type RegisterResponses = {
-    /**
-     * Successful Response
-     */
-    201: UserOut;
-};
-
-export type RegisterResponse = RegisterResponses[keyof RegisterResponses];
-
-export type SecurityStatusData = {
+export type ExportMeData = {
     body?: never;
     path?: never;
     query?: never;
-    url: '/api/v1/auth/security';
+    url: '/api/v1/auth/me/export';
 };
 
-export type SecurityStatusErrors = {
+export type ExportMeErrors = {
     /**
      * Error envelope
      */
     default: ErrorEnvelope;
 };
 
-export type SecurityStatusError = SecurityStatusErrors[keyof SecurityStatusErrors];
+export type ExportMeError = ExportMeErrors[keyof ExportMeErrors];
 
-export type SecurityStatusResponses = {
+export type ExportMeResponses = {
     /**
+     * Response Export Me Api V1 Auth Me Export Get
+     *
      * Successful Response
      */
-    200: SecurityOut;
+    200: {
+        [key: string]: unknown;
+    };
 };
 
-export type SecurityStatusResponse = SecurityStatusResponses[keyof SecurityStatusResponses];
+export type ExportMeResponse = ExportMeResponses[keyof ExportMeResponses];
 
 export type StepUpData = {
     body: StepUpIn;
@@ -7550,261 +7681,561 @@ export type StepUpResponses = {
 
 export type StepUpResponse = StepUpResponses[keyof StepUpResponses];
 
-export type AcceptInvitationData = {
-    body: AcceptIn;
-    path?: never;
-    query?: never;
-    url: '/api/v1/invitations/accept';
-};
-
-export type AcceptInvitationErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type AcceptInvitationError = AcceptInvitationErrors[keyof AcceptInvitationErrors];
-
-export type AcceptInvitationResponses = {
-    /**
-     * Successful Response
-     */
-    200: AcceptOut;
-};
-
-export type AcceptInvitationResponse = AcceptInvitationResponses[keyof AcceptInvitationResponses];
-
-export type AuthorizeData = {
-    body: AuthorizeIn;
-    path?: never;
-    query?: never;
-    url: '/api/v1/oauth/authorize';
-};
-
-export type AuthorizeErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type AuthorizeError = AuthorizeErrors[keyof AuthorizeErrors];
-
-export type AuthorizeResponses = {
-    /**
-     * Successful Response
-     */
-    200: AuthorizeOut;
-};
-
-export type AuthorizeResponse = AuthorizeResponses[keyof AuthorizeResponses];
-
-export type ClientInfoData = {
-    body?: never;
-    path?: never;
-    query: {
-        /**
-         * Client Id
-         */
-        client_id: string;
-    };
-    url: '/api/v1/oauth/client-info';
-};
-
-export type ClientInfoErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ClientInfoError = ClientInfoErrors[keyof ClientInfoErrors];
-
-export type ClientInfoResponses = {
-    /**
-     * Successful Response
-     */
-    200: ClientInfoOut;
-};
-
-export type ClientInfoResponse = ClientInfoResponses[keyof ClientInfoResponses];
-
-export type ListPlatformsData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/v1/platforms';
-};
-
-export type ListPlatformsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListPlatformsError = ListPlatformsErrors[keyof ListPlatformsErrors];
-
-export type ListPlatformsResponses = {
-    /**
-     * Successful Response
-     */
-    200: PlatformList;
-};
-
-export type ListPlatformsResponse = ListPlatformsResponses[keyof ListPlatformsResponses];
-
-export type PlatformSkillData = {
+export type ListExportsData = {
     body?: never;
     path: {
-        platform: Platform;
         /**
-         * Role
+         * Workspace Id
          */
-        role: string;
+        workspace_id: string;
     };
     query?: never;
-    url: '/api/v1/platforms/{platform}/skills/{role}';
+    url: '/api/v1/workspaces/{workspace_id}/exports';
 };
 
-export type PlatformSkillErrors = {
+export type ListExportsErrors = {
     /**
      * Error envelope
      */
     default: ErrorEnvelope;
 };
 
-export type PlatformSkillError = PlatformSkillErrors[keyof PlatformSkillErrors];
+export type ListExportsError = ListExportsErrors[keyof ListExportsErrors];
 
-export type PlatformSkillResponses = {
+export type ListExportsResponses = {
     /**
+     * Response List Exports Api V1 Workspaces  Workspace Id  Exports Get
+     *
      * Successful Response
      */
-    200: SkillTextOut;
-};
-
-export type PlatformSkillResponse = PlatformSkillResponses[keyof PlatformSkillResponses];
-
-export type ConnectChoicesData = {
-    body?: never;
-    path?: never;
-    query: {
-        /**
-         * Connect Code
-         */
-        connect_code: string;
+    200: {
+        [key: string]: Array<ExportOut>;
     };
-    url: '/api/v1/social-accounts/connect/choices';
 };
 
-export type ConnectChoicesErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
+export type ListExportsResponse = ListExportsResponses[keyof ListExportsResponses];
 
-export type ConnectChoicesError = ConnectChoicesErrors[keyof ConnectChoicesErrors];
-
-export type ConnectChoicesResponses = {
-    /**
-     * Successful Response
-     */
-    200: ConnectChoiceList;
-};
-
-export type ConnectChoicesResponse = ConnectChoicesResponses[keyof ConnectChoicesResponses];
-
-export type ConnectChooseManyData = {
-    body: ChooseManyIn;
-    path?: never;
-    query?: never;
-    url: '/api/v1/social-accounts/connect/choose-many';
-};
-
-export type ConnectChooseManyErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ConnectChooseManyError = ConnectChooseManyErrors[keyof ConnectChooseManyErrors];
-
-export type ConnectChooseManyResponses = {
-    /**
-     * Successful Response
-     */
-    200: ChooseManyOut;
-};
-
-export type ConnectChooseManyResponse = ConnectChooseManyResponses[keyof ConnectChooseManyResponses];
-
-export type CompleteConnectData = {
-    body: CompleteIn;
-    path?: never;
-    query?: never;
-    url: '/api/v1/social-accounts/connect/complete';
-};
-
-export type CompleteConnectErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type CompleteConnectError = CompleteConnectErrors[keyof CompleteConnectErrors];
-
-export type CompleteConnectResponses = {
-    /**
-     * Successful Response
-     */
-    200: CompleteOut;
-};
-
-export type CompleteConnectResponse = CompleteConnectResponses[keyof CompleteConnectResponses];
-
-export type ConnectCallbackData = {
+export type RequestExportData = {
     body?: never;
     path: {
-        platform: Platform;
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
     };
-    query?: {
-        /**
-         * Code
-         */
-        code?: string | null;
-        /**
-         * State
-         */
-        state?: string | null;
-        /**
-         * Error
-         */
-        error?: string | null;
-    };
-    url: '/api/v1/social-accounts/oauth/{platform}/callback';
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/exports';
 };
 
-export type ConnectCallbackErrors = {
+export type RequestExportErrors = {
     /**
      * Error envelope
      */
     default: ErrorEnvelope;
 };
 
-export type ConnectCallbackError = ConnectCallbackErrors[keyof ConnectCallbackErrors];
+export type RequestExportError = RequestExportErrors[keyof RequestExportErrors];
 
-export type ConnectCallbackResponses = {
+export type RequestExportResponses = {
+    /**
+     * Successful Response
+     */
+    202: ExportOut;
+};
+
+export type RequestExportResponse = RequestExportResponses[keyof RequestExportResponses];
+
+export type ExportLinkData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Export Id
+         */
+        export_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/exports/{export_id}/link';
+};
+
+export type ExportLinkErrors = {
     /**
      * Error envelope
      */
     default: ErrorEnvelope;
 };
 
-export type ConnectCallbackResponse = ConnectCallbackResponses[keyof ConnectCallbackResponses];
+export type ExportLinkError = ExportLinkErrors[keyof ExportLinkErrors];
+
+export type ExportLinkResponses = {
+    /**
+     * Response Export Link Api V1 Workspaces  Workspace Id  Exports  Export Id  Link Get
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: string;
+    };
+};
+
+export type ExportLinkResponse = ExportLinkResponses[keyof ExportLinkResponses];
+
+export type EraseCommentAuthorData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Comment Id
+         */
+        comment_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/inbox/comments/{comment_id}/author-data';
+};
+
+export type EraseCommentAuthorErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type EraseCommentAuthorError = EraseCommentAuthorErrors[keyof EraseCommentAuthorErrors];
+
+export type EraseCommentAuthorResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type EraseCommentAuthorResponse = EraseCommentAuthorResponses[keyof EraseCommentAuthorResponses];
+
+export type SecurityAlertsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/security-alerts';
+};
+
+export type SecurityAlertsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type SecurityAlertsError = SecurityAlertsErrors[keyof SecurityAlertsErrors];
+
+export type SecurityAlertsResponses = {
+    /**
+     * Response Security Alerts Api V1 Workspaces  Workspace Id  Security Alerts Get
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type SecurityAlertsResponse = SecurityAlertsResponses[keyof SecurityAlertsResponses];
+
+export type SetDigestData = {
+    body: DigestIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/members/me/digest';
+};
+
+export type SetDigestErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type SetDigestError = SetDigestErrors[keyof SetDigestErrors];
+
+export type SetDigestResponses = {
+    /**
+     * Response Set Digest Api V1 Workspaces  Workspace Id  Members Me Digest Put
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: string;
+    };
+};
+
+export type SetDigestResponse = SetDigestResponses[keyof SetDigestResponses];
+
+export type ListWebhooksData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/webhooks';
+};
+
+export type ListWebhooksErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListWebhooksError = ListWebhooksErrors[keyof ListWebhooksErrors];
+
+export type ListWebhooksResponses = {
+    /**
+     * Response List Webhooks Api V1 Workspaces  Workspace Id  Webhooks Get
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type ListWebhooksResponse = ListWebhooksResponses[keyof ListWebhooksResponses];
+
+export type CreateWebhookData = {
+    body: WebhookIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/webhooks';
+};
+
+export type CreateWebhookErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type CreateWebhookError = CreateWebhookErrors[keyof CreateWebhookErrors];
+
+export type CreateWebhookResponses = {
+    /**
+     * Successful Response
+     */
+    201: WebhookOut;
+};
+
+export type CreateWebhookResponse = CreateWebhookResponses[keyof CreateWebhookResponses];
+
+export type DeleteWebhookData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Webhook Id
+         */
+        webhook_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/webhooks/{webhook_id}';
+};
+
+export type DeleteWebhookErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type DeleteWebhookError = DeleteWebhookErrors[keyof DeleteWebhookErrors];
+
+export type DeleteWebhookResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteWebhookResponse = DeleteWebhookResponses[keyof DeleteWebhookResponses];
+
+export type UpdateWebhookData = {
+    body: WebhookPatch;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Webhook Id
+         */
+        webhook_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/webhooks/{webhook_id}';
+};
+
+export type UpdateWebhookErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type UpdateWebhookError = UpdateWebhookErrors[keyof UpdateWebhookErrors];
+
+export type UpdateWebhookResponses = {
+    /**
+     * Successful Response
+     */
+    200: WebhookOut;
+};
+
+export type UpdateWebhookResponse = UpdateWebhookResponses[keyof UpdateWebhookResponses];
+
+export type ListDeliveriesData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Webhook Id
+         */
+        webhook_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/webhooks/{webhook_id}/deliveries';
+};
+
+export type ListDeliveriesErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListDeliveriesError = ListDeliveriesErrors[keyof ListDeliveriesErrors];
+
+export type ListDeliveriesResponses = {
+    /**
+     * Response List Deliveries Api V1 Workspaces  Workspace Id  Webhooks  Webhook Id  Deliveries Get
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: Array<DeliveryOut>;
+    };
+};
+
+export type ListDeliveriesResponse = ListDeliveriesResponses[keyof ListDeliveriesResponses];
+
+export type TestWebhookData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Webhook Id
+         */
+        webhook_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/webhooks/{webhook_id}/test';
+};
+
+export type TestWebhookErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type TestWebhookError = TestWebhookErrors[keyof TestWebhookErrors];
+
+export type TestWebhookResponses = {
+    /**
+     * Successful Response
+     */
+    200: DeliveryOut;
+};
+
+export type TestWebhookResponse = TestWebhookResponses[keyof TestWebhookResponses];
+
+export type CreateAbData = {
+    body: AbIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Set Id
+         */
+        set_id: string;
+        /**
+         * Variant Id
+         */
+        variant_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/variants/{variant_id}/ab';
+};
+
+export type CreateAbErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type CreateAbError = CreateAbErrors[keyof CreateAbErrors];
+
+export type CreateAbResponses = {
+    /**
+     * Successful Response
+     */
+    201: PostSetOut;
+};
+
+export type CreateAbResponse = CreateAbResponses[keyof CreateAbResponses];
+
+export type AbResultsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Set Id
+         */
+        set_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/ab';
+};
+
+export type AbResultsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type AbResultsError = AbResultsErrors[keyof AbResultsErrors];
+
+export type AbResultsResponses = {
+    /**
+     * Response Ab Results Api V1 Workspaces  Workspace Id  Post Sets  Set Id  Ab Get
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type AbResultsResponse = AbResultsResponses[keyof AbResultsResponses];
+
+export type CloneWorkspaceData = {
+    body: CloneIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/clone';
+};
+
+export type CloneWorkspaceErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type CloneWorkspaceError = CloneWorkspaceErrors[keyof CloneWorkspaceErrors];
+
+export type CloneWorkspaceResponses = {
+    /**
+     * Response Clone Workspace Api V1 Workspaces  Workspace Id  Clone Post
+     *
+     * Successful Response
+     */
+    201: {
+        [key: string]: unknown;
+    };
+};
+
+export type CloneWorkspaceResponse = CloneWorkspaceResponses[keyof CloneWorkspaceResponses];
+
+export type SetEvergreenData = {
+    body: EvergreenIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Set Id
+         */
+        set_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/evergreen';
+};
+
+export type SetEvergreenErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type SetEvergreenError = SetEvergreenErrors[keyof SetEvergreenErrors];
+
+export type SetEvergreenResponses = {
+    /**
+     * Response Set Evergreen Api V1 Workspaces  Workspace Id  Post Sets  Set Id  Evergreen Put
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type SetEvergreenResponse = SetEvergreenResponses[keyof SetEvergreenResponses];
 
 export type ListWorkspacesData = {
     body?: never;
@@ -7945,6 +8376,1211 @@ export type UpdateWorkspaceResponses = {
 };
 
 export type UpdateWorkspaceResponse = UpdateWorkspaceResponses[keyof UpdateWorkspaceResponses];
+
+export type ListMembersData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/members';
+};
+
+export type ListMembersErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListMembersError = ListMembersErrors[keyof ListMembersErrors];
+
+export type ListMembersResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageMemberOut;
+};
+
+export type ListMembersResponse = ListMembersResponses[keyof ListMembersResponses];
+
+export type RemoveMemberData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/members/{user_id}';
+};
+
+export type RemoveMemberErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type RemoveMemberError = RemoveMemberErrors[keyof RemoveMemberErrors];
+
+export type RemoveMemberResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RemoveMemberResponse = RemoveMemberResponses[keyof RemoveMemberResponses];
+
+export type ChangeMemberRoleData = {
+    body: RoleIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/members/{user_id}';
+};
+
+export type ChangeMemberRoleErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ChangeMemberRoleError = ChangeMemberRoleErrors[keyof ChangeMemberRoleErrors];
+
+export type ChangeMemberRoleResponses = {
+    /**
+     * Successful Response
+     */
+    200: MemberOut;
+};
+
+export type ChangeMemberRoleResponse = ChangeMemberRoleResponses[keyof ChangeMemberRoleResponses];
+
+export type SetMemberAwayData = {
+    body: AwayIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/members/{user_id}/away';
+};
+
+export type SetMemberAwayErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type SetMemberAwayError = SetMemberAwayErrors[keyof SetMemberAwayErrors];
+
+export type SetMemberAwayResponses = {
+    /**
+     * Successful Response
+     */
+    200: MemberOut;
+};
+
+export type SetMemberAwayResponse = SetMemberAwayResponses[keyof SetMemberAwayResponses];
+
+export type AuditLogData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Before Id
+         */
+        before_id?: number | null;
+        /**
+         * Action
+         *
+         * Action prefix, e.g. approval.
+         */
+        action?: string | null;
+        /**
+         * Actor Id
+         */
+        actor_id?: string | null;
+        /**
+         * Account Id
+         */
+        account_id?: string | null;
+        /**
+         * Surface
+         */
+        surface?: string | null;
+        /**
+         * Since
+         */
+        since?: string | null;
+        /**
+         * Until
+         */
+        until?: string | null;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/audit-log';
+};
+
+export type AuditLogErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type AuditLogError = AuditLogErrors[keyof AuditLogErrors];
+
+export type AuditLogResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageAuditEntryOut;
+};
+
+export type AuditLogResponse = AuditLogResponses[keyof AuditLogResponses];
+
+export type ArchiveWorkspaceData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/archive';
+};
+
+export type ArchiveWorkspaceErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ArchiveWorkspaceError = ArchiveWorkspaceErrors[keyof ArchiveWorkspaceErrors];
+
+export type ArchiveWorkspaceResponses = {
+    /**
+     * Successful Response
+     */
+    200: WorkspaceOut;
+};
+
+export type ArchiveWorkspaceResponse = ArchiveWorkspaceResponses[keyof ArchiveWorkspaceResponses];
+
+export type UnarchiveWorkspaceData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/unarchive';
+};
+
+export type UnarchiveWorkspaceErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type UnarchiveWorkspaceError = UnarchiveWorkspaceErrors[keyof UnarchiveWorkspaceErrors];
+
+export type UnarchiveWorkspaceResponses = {
+    /**
+     * Successful Response
+     */
+    200: WorkspaceOut;
+};
+
+export type UnarchiveWorkspaceResponse = UnarchiveWorkspaceResponses[keyof UnarchiveWorkspaceResponses];
+
+export type ListApiKeysData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/api-keys';
+};
+
+export type ListApiKeysErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListApiKeysError = ListApiKeysErrors[keyof ListApiKeysErrors];
+
+export type ListApiKeysResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageApiKeyOut;
+};
+
+export type ListApiKeysResponse = ListApiKeysResponses[keyof ListApiKeysResponses];
+
+export type CreateApiKeyData = {
+    body: ApiKeyIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/api-keys';
+};
+
+export type CreateApiKeyErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type CreateApiKeyError = CreateApiKeyErrors[keyof CreateApiKeyErrors];
+
+export type CreateApiKeyResponses = {
+    /**
+     * Successful Response
+     */
+    201: ApiKeyCreatedOut;
+};
+
+export type CreateApiKeyResponse = CreateApiKeyResponses[keyof CreateApiKeyResponses];
+
+export type RevokeApiKeyData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Key Id
+         */
+        key_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/api-keys/{key_id}';
+};
+
+export type RevokeApiKeyErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type RevokeApiKeyError = RevokeApiKeyErrors[keyof RevokeApiKeyErrors];
+
+export type RevokeApiKeyResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RevokeApiKeyResponse = RevokeApiKeyResponses[keyof RevokeApiKeyResponses];
+
+export type ListInvitationsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/members/invitations';
+};
+
+export type ListInvitationsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListInvitationsError = ListInvitationsErrors[keyof ListInvitationsErrors];
+
+export type ListInvitationsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageInvitationOut;
+};
+
+export type ListInvitationsResponse = ListInvitationsResponses[keyof ListInvitationsResponses];
+
+export type CreateInvitationData = {
+    body: InvitationIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/members/invitations';
+};
+
+export type CreateInvitationErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type CreateInvitationError = CreateInvitationErrors[keyof CreateInvitationErrors];
+
+export type CreateInvitationResponses = {
+    /**
+     * Successful Response
+     */
+    201: InvitationCreatedOut;
+};
+
+export type CreateInvitationResponse = CreateInvitationResponses[keyof CreateInvitationResponses];
+
+export type RevokeInvitationData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Invitation Id
+         */
+        invitation_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/members/invitations/{invitation_id}';
+};
+
+export type RevokeInvitationErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type RevokeInvitationError = RevokeInvitationErrors[keyof RevokeInvitationErrors];
+
+export type RevokeInvitationResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RevokeInvitationResponse = RevokeInvitationResponses[keyof RevokeInvitationResponses];
+
+export type GetMemberScopesData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/members/{user_id}/scopes';
+};
+
+export type GetMemberScopesErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type GetMemberScopesError = GetMemberScopesErrors[keyof GetMemberScopesErrors];
+
+export type GetMemberScopesResponses = {
+    /**
+     * Successful Response
+     */
+    200: ScopesOut;
+};
+
+export type GetMemberScopesResponse = GetMemberScopesResponses[keyof GetMemberScopesResponses];
+
+export type SetMemberScopesData = {
+    body: ScopesIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/members/{user_id}/scopes';
+};
+
+export type SetMemberScopesErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type SetMemberScopesError = SetMemberScopesErrors[keyof SetMemberScopesErrors];
+
+export type SetMemberScopesResponses = {
+    /**
+     * Successful Response
+     */
+    200: ScopesOut;
+};
+
+export type SetMemberScopesResponse = SetMemberScopesResponses[keyof SetMemberScopesResponses];
+
+export type ListNotificationsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Unread Only
+         */
+        unread_only?: boolean;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/notifications';
+};
+
+export type ListNotificationsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListNotificationsError = ListNotificationsErrors[keyof ListNotificationsErrors];
+
+export type ListNotificationsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageNotificationOut;
+};
+
+export type ListNotificationsResponse = ListNotificationsResponses[keyof ListNotificationsResponses];
+
+export type ReadNotificationData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Notification Id
+         */
+        notification_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/notifications/{notification_id}/read';
+};
+
+export type ReadNotificationErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ReadNotificationError = ReadNotificationErrors[keyof ReadNotificationErrors];
+
+export type ReadNotificationResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type ReadNotificationResponse = ReadNotificationResponses[keyof ReadNotificationResponses];
+
+export type SecondFactorData = {
+    body: SecondFactorIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/second-factor';
+};
+
+export type SecondFactorErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type SecondFactorError = SecondFactorErrors[keyof SecondFactorErrors];
+
+export type SecondFactorResponses = {
+    /**
+     * Successful Response
+     */
+    200: SecondFactorOut;
+};
+
+export type SecondFactorResponse = SecondFactorResponses[keyof SecondFactorResponses];
+
+export type GetSecondFactorPolicyData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/second-factor-policy';
+};
+
+export type GetSecondFactorPolicyErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type GetSecondFactorPolicyError = GetSecondFactorPolicyErrors[keyof GetSecondFactorPolicyErrors];
+
+export type GetSecondFactorPolicyResponses = {
+    /**
+     * Successful Response
+     */
+    200: SecondFactorPolicy;
+};
+
+export type GetSecondFactorPolicyResponse = GetSecondFactorPolicyResponses[keyof GetSecondFactorPolicyResponses];
+
+export type PutSecondFactorPolicyData = {
+    body: SecondFactorPolicyIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/second-factor-policy';
+};
+
+export type PutSecondFactorPolicyErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type PutSecondFactorPolicyError = PutSecondFactorPolicyErrors[keyof PutSecondFactorPolicyErrors];
+
+export type PutSecondFactorPolicyResponses = {
+    /**
+     * Successful Response
+     */
+    200: SecondFactorPolicy;
+};
+
+export type PutSecondFactorPolicyResponse = PutSecondFactorPolicyResponses[keyof PutSecondFactorPolicyResponses];
+
+export type GetLlmSettingsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/llm-settings';
+};
+
+export type GetLlmSettingsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type GetLlmSettingsError = GetLlmSettingsErrors[keyof GetLlmSettingsErrors];
+
+export type GetLlmSettingsResponses = {
+    /**
+     * Successful Response
+     */
+    200: LlmSettingsOut;
+};
+
+export type GetLlmSettingsResponse = GetLlmSettingsResponses[keyof GetLlmSettingsResponses];
+
+export type PatchLlmSettingsData = {
+    body: LlmSettingsPatch;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/llm-settings';
+};
+
+export type PatchLlmSettingsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type PatchLlmSettingsError = PatchLlmSettingsErrors[keyof PatchLlmSettingsErrors];
+
+export type PatchLlmSettingsResponses = {
+    /**
+     * Successful Response
+     */
+    200: LlmSettingsOut;
+};
+
+export type PatchLlmSettingsResponse = PatchLlmSettingsResponses[keyof PatchLlmSettingsResponses];
+
+export type AcceptInvitationData = {
+    body: AcceptIn;
+    path?: never;
+    query?: never;
+    url: '/api/v1/invitations/accept';
+};
+
+export type AcceptInvitationErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type AcceptInvitationError = AcceptInvitationErrors[keyof AcceptInvitationErrors];
+
+export type AcceptInvitationResponses = {
+    /**
+     * Successful Response
+     */
+    200: AcceptOut;
+};
+
+export type AcceptInvitationResponse = AcceptInvitationResponses[keyof AcceptInvitationResponses];
+
+export type ListOauthAppsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/social-oauth-apps';
+};
+
+export type ListOauthAppsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListOauthAppsError = ListOauthAppsErrors[keyof ListOauthAppsErrors];
+
+export type ListOauthAppsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageOAuthAppOut;
+};
+
+export type ListOauthAppsResponse = ListOauthAppsResponses[keyof ListOauthAppsResponses];
+
+export type SaveOauthAppData = {
+    body: OAuthAppInWritable;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        provider: OAuthProvider;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/social-oauth-apps/{provider}';
+};
+
+export type SaveOauthAppErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type SaveOauthAppError = SaveOauthAppErrors[keyof SaveOauthAppErrors];
+
+export type SaveOauthAppResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type SaveOauthAppResponse = SaveOauthAppResponses[keyof SaveOauthAppResponses];
+
+export type ListAccountsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Platform
+         */
+        platform?: Platform | null;
+        /**
+         * Status
+         */
+        status?: AccountStatus | null;
+        /**
+         * Group Id
+         */
+        group_id?: string | null;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/social-accounts';
+};
+
+export type ListAccountsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListAccountsError = ListAccountsErrors[keyof ListAccountsErrors];
+
+export type ListAccountsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageAccountOut;
+};
+
+export type ListAccountsResponse = ListAccountsResponses[keyof ListAccountsResponses];
+
+export type ConnectAccountData = {
+    body: ConnectIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        platform: Platform;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/social-accounts/connect/{platform}';
+};
+
+export type ConnectAccountErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ConnectAccountError = ConnectAccountErrors[keyof ConnectAccountErrors];
+
+export type ConnectAccountResponses = {
+    /**
+     * Successful Response
+     */
+    200: ConnectOut;
+};
+
+export type ConnectAccountResponse = ConnectAccountResponses[keyof ConnectAccountResponses];
+
+export type SignInAccountData = {
+    body: SignInIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        platform: Platform;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/social-accounts/connect/{platform}/sign-in';
+};
+
+export type SignInAccountErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type SignInAccountError = SignInAccountErrors[keyof SignInAccountErrors];
+
+export type SignInAccountResponses = {
+    /**
+     * Successful Response
+     */
+    200: SignInOut;
+};
+
+export type SignInAccountResponse = SignInAccountResponses[keyof SignInAccountResponses];
+
+export type ReauthorizeAccountData = {
+    body: ConnectIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Account Id
+         */
+        account_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/social-accounts/{account_id}/reauthorize';
+};
+
+export type ReauthorizeAccountErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ReauthorizeAccountError = ReauthorizeAccountErrors[keyof ReauthorizeAccountErrors];
+
+export type ReauthorizeAccountResponses = {
+    /**
+     * Successful Response
+     */
+    200: ConnectOut;
+};
+
+export type ReauthorizeAccountResponse = ReauthorizeAccountResponses[keyof ReauthorizeAccountResponses];
+
+export type DisconnectAccountData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Account Id
+         */
+        account_id: string;
+    };
+    query?: {
+        /**
+         * Purge
+         *
+         * Permanently delete the account from the workspace instead of marking disconnected
+         */
+        purge?: boolean;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/social-accounts/{account_id}';
+};
+
+export type DisconnectAccountErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type DisconnectAccountError = DisconnectAccountErrors[keyof DisconnectAccountErrors];
+
+export type DisconnectAccountResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DisconnectAccountResponse = DisconnectAccountResponses[keyof DisconnectAccountResponses];
+
+export type GetAccountData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Account Id
+         */
+        account_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/social-accounts/{account_id}';
+};
+
+export type GetAccountErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type GetAccountError = GetAccountErrors[keyof GetAccountErrors];
+
+export type GetAccountResponses = {
+    /**
+     * Successful Response
+     */
+    200: AccountOut;
+};
+
+export type GetAccountResponse = GetAccountResponses[keyof GetAccountResponses];
+
+export type UpdateAccountData = {
+    body: AccountPatch;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Account Id
+         */
+        account_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/social-accounts/{account_id}';
+};
+
+export type UpdateAccountErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type UpdateAccountError = UpdateAccountErrors[keyof UpdateAccountErrors];
+
+export type UpdateAccountResponses = {
+    /**
+     * Successful Response
+     */
+    200: AccountOut;
+};
+
+export type UpdateAccountResponse = UpdateAccountResponses[keyof UpdateAccountResponses];
+
+export type AccountAvatarData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Account Id
+         */
+        account_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/social-accounts/{account_id}/avatar';
+};
+
+export type AccountAvatarErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type AccountAvatarError = AccountAvatarErrors[keyof AccountAvatarErrors];
+
+export type AccountAvatarResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
+export type AccountCapabilitiesData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Account Id
+         */
+        account_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/social-accounts/{account_id}/capabilities';
+};
+
+export type AccountCapabilitiesErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type AccountCapabilitiesError = AccountCapabilitiesErrors[keyof AccountCapabilitiesErrors];
+
+export type AccountCapabilitiesResponses = {
+    /**
+     * Successful Response
+     */
+    200: PlatformCapabilities;
+};
+
+export type AccountCapabilitiesResponse = AccountCapabilitiesResponses[keyof AccountCapabilitiesResponses];
+
+export type CheckAccountHealthData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Account Id
+         */
+        account_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/social-accounts/{account_id}/health/check';
+};
+
+export type CheckAccountHealthErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type CheckAccountHealthError = CheckAccountHealthErrors[keyof CheckAccountHealthErrors];
+
+export type CheckAccountHealthResponses = {
+    /**
+     * Successful Response
+     */
+    200: AccountOut;
+};
+
+export type CheckAccountHealthResponse = CheckAccountHealthResponses[keyof CheckAccountHealthResponses];
+
+export type AccountSettingsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Account Id
+         */
+        account_id: string;
+    };
+    query?: {
+        /**
+         * Via Group Id
+         */
+        via_group_id?: string | null;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/social-accounts/{account_id}/settings';
+};
+
+export type AccountSettingsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type AccountSettingsError = AccountSettingsErrors[keyof AccountSettingsErrors];
+
+export type AccountSettingsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageResolvedOut;
+};
+
+export type AccountSettingsResponse = AccountSettingsResponses[keyof AccountSettingsResponses];
 
 export type ListGroupsData = {
     body?: never;
@@ -8286,7264 +9922,125 @@ export type GroupSettingsResponses = {
 
 export type GroupSettingsResponse = GroupSettingsResponses[keyof GroupSettingsResponses];
 
-export type ListAgentRunsData = {
+export type ConnectCallbackData = {
     body?: never;
     path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * Workflow
-         */
-        workflow?: string | null;
-        /**
-         * State
-         */
-        state?: string | null;
-        /**
-         * Subject Id
-         */
-        subject_id?: string | null;
-        /**
-         * Limit
-         */
-        limit?: number;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/agent-runs';
-};
-
-export type ListAgentRunsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListAgentRunsError = ListAgentRunsErrors[keyof ListAgentRunsErrors];
-
-export type ListAgentRunsResponses = {
-    /**
-     * Successful Response
-     */
-    200: RunList;
-};
-
-export type ListAgentRunsResponse = ListAgentRunsResponses[keyof ListAgentRunsResponses];
-
-export type AgentCostsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * From
-         */
-        from?: string | null;
-        /**
-         * To
-         */
-        to?: string | null;
-        /**
-         * Account Id
-         */
-        account_id?: string | null;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/agent-runs/costs';
-};
-
-export type AgentCostsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type AgentCostsError = AgentCostsErrors[keyof AgentCostsErrors];
-
-export type AgentCostsResponses = {
-    /**
-     * Successful Response
-     */
-    200: CostReportOut;
-};
-
-export type AgentCostsResponse = AgentCostsResponses[keyof AgentCostsResponses];
-
-export type GetAgentRunData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Run Id
-         */
-        run_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/agent-runs/{run_id}';
-};
-
-export type GetAgentRunErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type GetAgentRunError = GetAgentRunErrors[keyof GetAgentRunErrors];
-
-export type GetAgentRunResponses = {
-    /**
-     * Successful Response
-     */
-    200: RunOut;
-};
-
-export type GetAgentRunResponse = GetAgentRunResponses[keyof GetAgentRunResponses];
-
-export type AbortAgentRunData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Run Id
-         */
-        run_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/agent-runs/{run_id}/abort';
-};
-
-export type AbortAgentRunErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type AbortAgentRunError = AbortAgentRunErrors[keyof AbortAgentRunErrors];
-
-export type AbortAgentRunResponses = {
-    /**
-     * Successful Response
-     */
-    200: RunOut;
-};
-
-export type AbortAgentRunResponse = AbortAgentRunResponses[keyof AbortAgentRunResponses];
-
-export type ResumeOrchestrationData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Run Id
-         */
-        run_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/agent-runs/{run_id}/resume';
-};
-
-export type ResumeOrchestrationErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ResumeOrchestrationError = ResumeOrchestrationErrors[keyof ResumeOrchestrationErrors];
-
-export type ResumeOrchestrationResponses = {
-    /**
-     * Successful Response
-     */
-    202: RunStarted;
-};
-
-export type ResumeOrchestrationResponse = ResumeOrchestrationResponses[keyof ResumeOrchestrationResponses];
-
-export type RetryAgentRunData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Run Id
-         */
-        run_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/agent-runs/{run_id}/retry';
-};
-
-export type RetryAgentRunErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type RetryAgentRunError = RetryAgentRunErrors[keyof RetryAgentRunErrors];
-
-export type RetryAgentRunResponses = {
-    /**
-     * Successful Response
-     */
-    202: PostSetOut;
-};
-
-export type RetryAgentRunResponse = RetryAgentRunResponses[keyof RetryAgentRunResponses];
-
-export type ListAgentsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/agents';
-};
-
-export type ListAgentsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListAgentsError = ListAgentsErrors[keyof ListAgentsErrors];
-
-export type ListAgentsResponses = {
-    /**
-     * Successful Response
-     */
-    200: AgentList;
-};
-
-export type ListAgentsResponse = ListAgentsResponses[keyof ListAgentsResponses];
-
-export type SetAgentModelData = {
-    body: AgentModelIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Agent Key
-         */
-        agent_key: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/agents/{agent_key}';
-};
-
-export type SetAgentModelErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type SetAgentModelError = SetAgentModelErrors[keyof SetAgentModelErrors];
-
-export type SetAgentModelResponses = {
-    /**
-     * Successful Response
-     */
-    200: AgentOut;
-};
-
-export type SetAgentModelResponse = SetAgentModelResponses[keyof SetAgentModelResponses];
-
-export type AccountComparisonData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * From
-         */
-        from?: string | null;
-        /**
-         * To
-         */
-        to?: string | null;
-        /**
-         * Group Id
-         */
-        group_id?: string | null;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/analytics/account-comparison';
-};
-
-export type AccountComparisonErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type AccountComparisonError = AccountComparisonErrors[keyof AccountComparisonErrors];
-
-export type AccountComparisonResponses = {
-    /**
-     * Response Account Comparison Api V1 Workspaces  Workspace Id  Analytics Account Comparison Get
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type AccountComparisonResponse = AccountComparisonResponses[keyof AccountComparisonResponses];
-
-export type ApprovalTurnaroundData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * From
-         */
-        from?: string | null;
-        /**
-         * To
-         */
-        to?: string | null;
-        /**
-         * Group Id
-         */
-        group_id?: string | null;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/analytics/approval-turnaround';
-};
-
-export type ApprovalTurnaroundErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ApprovalTurnaroundError = ApprovalTurnaroundErrors[keyof ApprovalTurnaroundErrors];
-
-export type ApprovalTurnaroundResponses = {
-    /**
-     * Response Approval Turnaround Api V1 Workspaces  Workspace Id  Analytics Approval Turnaround Get
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type ApprovalTurnaroundResponse = ApprovalTurnaroundResponses[keyof ApprovalTurnaroundResponses];
-
-export type ComparisonData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * Days
-         */
-        days?: number;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/analytics/comparison';
-};
-
-export type ComparisonErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ComparisonError = ComparisonErrors[keyof ComparisonErrors];
-
-export type ComparisonResponses = {
-    /**
-     * Response Comparison Api V1 Workspaces  Workspace Id  Analytics Comparison Get
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type ComparisonResponse = ComparisonResponses[keyof ComparisonResponses];
-
-export type ConfidenceCalibrationData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * Account Id
-         */
-        account_id?: string | null;
-        /**
-         * Days
-         */
-        days?: number;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/analytics/confidence-calibration';
-};
-
-export type ConfidenceCalibrationErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ConfidenceCalibrationError = ConfidenceCalibrationErrors[keyof ConfidenceCalibrationErrors];
-
-export type ConfidenceCalibrationResponses = {
-    /**
-     * Response Confidence Calibration Api V1 Workspaces  Workspace Id  Analytics Confidence Calibration Get
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type ConfidenceCalibrationResponse = ConfidenceCalibrationResponses[keyof ConfidenceCalibrationResponses];
-
-export type ExportCsvData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * From
-         */
-        from?: string | null;
-        /**
-         * To
-         */
-        to?: string | null;
-        /**
-         * Group Id
-         */
-        group_id?: string | null;
-        /**
-         * Account Id
-         */
-        account_id?: string | null;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/analytics/export.csv';
-};
-
-export type ExportCsvErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ExportCsvError = ExportCsvErrors[keyof ExportCsvErrors];
-
-export type ExportCsvResponses = {
-    /**
-     * Successful Response
-     */
-    200: string;
-};
-
-export type ExportCsvResponse = ExportCsvResponses[keyof ExportCsvResponses];
-
-export type GroupComparisonData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * From
-         */
-        from?: string | null;
-        /**
-         * To
-         */
-        to?: string | null;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/analytics/group-comparison';
-};
-
-export type GroupComparisonErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type GroupComparisonError = GroupComparisonErrors[keyof GroupComparisonErrors];
-
-export type GroupComparisonResponses = {
-    /**
-     * Response Group Comparison Api V1 Workspaces  Workspace Id  Analytics Group Comparison Get
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type GroupComparisonResponse = GroupComparisonResponses[keyof GroupComparisonResponses];
-
-export type ListInsightsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * Kind
-         */
-        kind?: string | null;
-        /**
-         * Limit
-         */
-        limit?: number;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/analytics/insights';
-};
-
-export type ListInsightsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListInsightsError = ListInsightsErrors[keyof ListInsightsErrors];
-
-export type ListInsightsResponses = {
-    /**
-     * Response List Insights Api V1 Workspaces  Workspace Id  Analytics Insights Get
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type ListInsightsResponse = ListInsightsResponses[keyof ListInsightsResponses];
-
-export type AcknowledgeInsightData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Insight Id
-         */
-        insight_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/analytics/insights/{insight_id}/acknowledge';
-};
-
-export type AcknowledgeInsightErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type AcknowledgeInsightError = AcknowledgeInsightErrors[keyof AcknowledgeInsightErrors];
-
-export type AcknowledgeInsightResponses = {
-    /**
-     * Response Acknowledge Insight Api V1 Workspaces  Workspace Id  Analytics Insights  Insight Id  Acknowledge Post
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type AcknowledgeInsightResponse = AcknowledgeInsightResponses[keyof AcknowledgeInsightResponses];
-
-export type OverviewData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * From
-         */
-        from?: string | null;
-        /**
-         * To
-         */
-        to?: string | null;
-        /**
-         * Group Id
-         */
-        group_id?: string | null;
-        /**
-         * Account Id
-         */
-        account_id?: string | null;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/analytics/overview';
-};
-
-export type OverviewErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type OverviewError = OverviewErrors[keyof OverviewErrors];
-
-export type OverviewResponses = {
-    /**
-     * Response Overview Api V1 Workspaces  Workspace Id  Analytics Overview Get
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type OverviewResponse = OverviewResponses[keyof OverviewResponses];
-
-export type PostSetAnalyticsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Set Id
-         */
-        set_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/analytics/post-sets/{set_id}';
-};
-
-export type PostSetAnalyticsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type PostSetAnalyticsError = PostSetAnalyticsErrors[keyof PostSetAnalyticsErrors];
-
-export type PostSetAnalyticsResponses = {
-    /**
-     * Response Post Set Analytics Api V1 Workspaces  Workspace Id  Analytics Post Sets  Set Id  Get
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type PostSetAnalyticsResponse = PostSetAnalyticsResponses[keyof PostSetAnalyticsResponses];
-
-export type PostAnalyticsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Post Id
-         */
-        post_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/analytics/posts/{post_id}';
-};
-
-export type PostAnalyticsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type PostAnalyticsError = PostAnalyticsErrors[keyof PostAnalyticsErrors];
-
-export type PostAnalyticsResponses = {
-    /**
-     * Response Post Analytics Api V1 Workspaces  Workspace Id  Analytics Posts  Post Id  Get
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type PostAnalyticsResponse = PostAnalyticsResponses[keyof PostAnalyticsResponses];
-
-export type AnalyticsSettingsData = {
-    body: AutoTuneIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/analytics/settings';
-};
-
-export type AnalyticsSettingsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type AnalyticsSettingsError = AnalyticsSettingsErrors[keyof AnalyticsSettingsErrors];
-
-export type AnalyticsSettingsResponses = {
-    /**
-     * Response Analytics Settings Api V1 Workspaces  Workspace Id  Analytics Settings Put
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type AnalyticsSettingsResponse = AnalyticsSettingsResponses[keyof AnalyticsSettingsResponses];
-
-export type TimeseriesData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * Metric
-         */
-        metric?: string;
-        /**
-         * From
-         */
-        from?: string | null;
-        /**
-         * To
-         */
-        to?: string | null;
-        /**
-         * Group Id
-         */
-        group_id?: string | null;
-        /**
-         * Account Id
-         */
-        account_id?: string | null;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/analytics/timeseries';
-};
-
-export type TimeseriesErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type TimeseriesError = TimeseriesErrors[keyof TimeseriesErrors];
-
-export type TimeseriesResponses = {
-    /**
-     * Response Timeseries Api V1 Workspaces  Workspace Id  Analytics Timeseries Get
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type TimeseriesResponse = TimeseriesResponses[keyof TimeseriesResponses];
-
-export type TopPostsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * From
-         */
-        from?: string | null;
-        /**
-         * To
-         */
-        to?: string | null;
-        /**
-         * Group Id
-         */
-        group_id?: string | null;
-        /**
-         * Account Id
-         */
-        account_id?: string | null;
-        /**
-         * Limit
-         */
-        limit?: number;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/analytics/top-posts';
-};
-
-export type TopPostsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type TopPostsError = TopPostsErrors[keyof TopPostsErrors];
-
-export type TopPostsResponses = {
-    /**
-     * Response Top Posts Api V1 Workspaces  Workspace Id  Analytics Top Posts Get
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type TopPostsResponse = TopPostsResponses[keyof TopPostsResponses];
-
-export type RevertWeightData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Change Id
-         */
-        change_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/analytics/weight-changes/{change_id}/revert';
-};
-
-export type RevertWeightErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type RevertWeightError = RevertWeightErrors[keyof RevertWeightErrors];
-
-export type RevertWeightResponses = {
-    /**
-     * Response Revert Weight Api V1 Workspaces  Workspace Id  Analytics Weight Changes  Change Id  Revert Post
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type RevertWeightResponse = RevertWeightResponses[keyof RevertWeightResponses];
-
-export type WeightsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/analytics/weights';
-};
-
-export type WeightsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type WeightsError = WeightsErrors[keyof WeightsErrors];
-
-export type WeightsResponses = {
-    /**
-     * Response Weights Api V1 Workspaces  Workspace Id  Analytics Weights Get
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type WeightsResponse = WeightsResponses[keyof WeightsResponses];
-
-export type ListApiKeysData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/api-keys';
-};
-
-export type ListApiKeysErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListApiKeysError = ListApiKeysErrors[keyof ListApiKeysErrors];
-
-export type ListApiKeysResponses = {
-    /**
-     * Successful Response
-     */
-    200: PageApiKeyOut;
-};
-
-export type ListApiKeysResponse = ListApiKeysResponses[keyof ListApiKeysResponses];
-
-export type CreateApiKeyData = {
-    body: ApiKeyIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/api-keys';
-};
-
-export type CreateApiKeyErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type CreateApiKeyError = CreateApiKeyErrors[keyof CreateApiKeyErrors];
-
-export type CreateApiKeyResponses = {
-    /**
-     * Successful Response
-     */
-    201: ApiKeyCreatedOut;
-};
-
-export type CreateApiKeyResponse = CreateApiKeyResponses[keyof CreateApiKeyResponses];
-
-export type RevokeApiKeyData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Key Id
-         */
-        key_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/api-keys/{key_id}';
-};
-
-export type RevokeApiKeyErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type RevokeApiKeyError = RevokeApiKeyErrors[keyof RevokeApiKeyErrors];
-
-export type RevokeApiKeyResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type RevokeApiKeyResponse = RevokeApiKeyResponses[keyof RevokeApiKeyResponses];
-
-export type ChannelStatusData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/approval-channels';
-};
-
-export type ChannelStatusErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ChannelStatusError = ChannelStatusErrors[keyof ChannelStatusErrors];
-
-export type ChannelStatusResponses = {
-    /**
-     * Successful Response
-     */
-    200: ChannelStatus;
-};
-
-export type ChannelStatusResponse = ChannelStatusResponses[keyof ChannelStatusResponses];
-
-export type SetTelegramData = {
-    body: ChannelIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/approval-channels/telegram';
-};
-
-export type SetTelegramErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type SetTelegramError = SetTelegramErrors[keyof SetTelegramErrors];
-
-export type SetTelegramResponses = {
-    /**
-     * Successful Response
-     */
-    200: ChannelStatus;
-};
-
-export type SetTelegramResponse = SetTelegramResponses[keyof SetTelegramResponses];
-
-export type SaveTelegramBotData = {
-    body: TelegramBotIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/approval-channels/telegram/bot';
-};
-
-export type SaveTelegramBotErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type SaveTelegramBotError = SaveTelegramBotErrors[keyof SaveTelegramBotErrors];
-
-export type SaveTelegramBotResponses = {
-    /**
-     * Successful Response
-     */
-    200: ChannelStatus;
-};
-
-export type SaveTelegramBotResponse = SaveTelegramBotResponses[keyof SaveTelegramBotResponses];
-
-export type TestTelegramData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/approval-channels/telegram/test';
-};
-
-export type TestTelegramErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type TestTelegramError = TestTelegramErrors[keyof TestTelegramErrors];
-
-export type TestTelegramResponses = {
-    /**
-     * Successful Response
-     */
-    200: TestOut;
-};
-
-export type TestTelegramResponse = TestTelegramResponses[keyof TestTelegramResponses];
-
-export type SetWhatsappData = {
-    body: ChannelIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/approval-channels/whatsapp';
-};
-
-export type SetWhatsappErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type SetWhatsappError = SetWhatsappErrors[keyof SetWhatsappErrors];
-
-export type SetWhatsappResponses = {
-    /**
-     * Successful Response
-     */
-    200: ChannelStatus;
-};
-
-export type SetWhatsappResponse = SetWhatsappResponses[keyof SetWhatsappResponses];
-
-export type TestWhatsappData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/approval-channels/whatsapp/test';
-};
-
-export type TestWhatsappErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type TestWhatsappError = TestWhatsappErrors[keyof TestWhatsappErrors];
-
-export type TestWhatsappResponses = {
-    /**
-     * Successful Response
-     */
-    200: TestOut;
-};
-
-export type TestWhatsappResponse = TestWhatsappResponses[keyof TestWhatsappResponses];
-
-export type ListPoliciesData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/approval-policies';
-};
-
-export type ListPoliciesErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListPoliciesError = ListPoliciesErrors[keyof ListPoliciesErrors];
-
-export type ListPoliciesResponses = {
-    /**
-     * Successful Response
-     */
-    200: PolicyList;
-};
-
-export type ListPoliciesResponse = ListPoliciesResponses[keyof ListPoliciesResponses];
-
-export type PutPolicyData = {
-    body: PolicyIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/approval-policies';
-};
-
-export type PutPolicyErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type PutPolicyError = PutPolicyErrors[keyof PutPolicyErrors];
-
-export type PutPolicyResponses = {
-    /**
-     * Successful Response
-     */
-    200: PolicyOut;
-};
-
-export type PutPolicyResponse = PutPolicyResponses[keyof PutPolicyResponses];
-
-export type DeletePolicyData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Policy Id
-         */
-        policy_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/approval-policies/{policy_id}';
-};
-
-export type DeletePolicyErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type DeletePolicyError = DeletePolicyErrors[keyof DeletePolicyErrors];
-
-export type DeletePolicyResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type DeletePolicyResponse = DeletePolicyResponses[keyof DeletePolicyResponses];
-
-export type ListApprovalRequestsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * State
-         *
-         * open, or one state
-         */
-        state?: string | null;
-        /**
-         * Limit
-         */
-        limit?: number;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/approval-requests';
-};
-
-export type ListApprovalRequestsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListApprovalRequestsError = ListApprovalRequestsErrors[keyof ListApprovalRequestsErrors];
-
-export type ListApprovalRequestsResponses = {
-    /**
-     * Successful Response
-     */
-    200: ApprovalRequestList;
-};
-
-export type ListApprovalRequestsResponse = ListApprovalRequestsResponses[keyof ListApprovalRequestsResponses];
-
-export type GetApprovalRequestData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Request Id
-         */
-        request_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/approval-requests/{request_id}';
-};
-
-export type GetApprovalRequestErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type GetApprovalRequestError = GetApprovalRequestErrors[keyof GetApprovalRequestErrors];
-
-export type GetApprovalRequestResponses = {
-    /**
-     * Successful Response
-     */
-    200: ApprovalRequestOut;
-};
-
-export type GetApprovalRequestResponse = GetApprovalRequestResponses[keyof GetApprovalRequestResponses];
-
-export type CancelApprovalRequestData = {
-    /**
-     * Body
-     */
-    body?: CancelIn | null;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Request Id
-         */
-        request_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/approval-requests/{request_id}/cancel';
-};
-
-export type CancelApprovalRequestErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type CancelApprovalRequestError = CancelApprovalRequestErrors[keyof CancelApprovalRequestErrors];
-
-export type CancelApprovalRequestResponses = {
-    /**
-     * Successful Response
-     */
-    200: ApprovalRequestOut;
-};
-
-export type CancelApprovalRequestResponse = CancelApprovalRequestResponses[keyof CancelApprovalRequestResponses];
-
-export type DecideData = {
-    body: DecisionIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Request Id
-         */
-        request_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/approval-requests/{request_id}/decisions';
-};
-
-export type DecideErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type DecideError = DecideErrors[keyof DecideErrors];
-
-export type DecideResponses = {
-    /**
-     * Successful Response
-     */
-    200: ApprovalRequestOut;
-};
-
-export type DecideResponse = DecideResponses[keyof DecideResponses];
-
-export type RequestEditData = {
-    body: SparlbyApiV1RoutersApprovalsEditIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Request Id
-         */
-        request_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/approval-requests/{request_id}/edit';
-};
-
-export type RequestEditErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type RequestEditError = RequestEditErrors[keyof RequestEditErrors];
-
-export type RequestEditResponses = {
-    /**
-     * Successful Response
-     */
-    200: ApprovalRequestOut;
-};
-
-export type RequestEditResponse = RequestEditResponses[keyof RequestEditResponses];
-
-export type ApprovalPreviewData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Request Id
-         */
-        request_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/approval-requests/{request_id}/preview';
-};
-
-export type ApprovalPreviewErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ApprovalPreviewError = ApprovalPreviewErrors[keyof ApprovalPreviewErrors];
-
-export type ApprovalPreviewResponses = {
-    /**
-     * Response Approval Preview Api V1 Workspaces  Workspace Id  Approval Requests  Request Id  Preview Get
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type ApprovalPreviewResponse = ApprovalPreviewResponses[keyof ApprovalPreviewResponses];
-
-export type ApprovalVariantsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Request Id
-         */
-        request_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/approval-requests/{request_id}/variants';
-};
-
-export type ApprovalVariantsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ApprovalVariantsError = ApprovalVariantsErrors[keyof ApprovalVariantsErrors];
-
-export type ApprovalVariantsResponses = {
-    /**
-     * Successful Response
-     */
-    200: VariantList;
-};
-
-export type ApprovalVariantsResponse = ApprovalVariantsResponses[keyof ApprovalVariantsResponses];
-
-export type ListBindingsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/approver-bindings';
-};
-
-export type ListBindingsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListBindingsError = ListBindingsErrors[keyof ListBindingsErrors];
-
-export type ListBindingsResponses = {
-    /**
-     * Successful Response
-     */
-    200: BindingList;
-};
-
-export type ListBindingsResponse = ListBindingsResponses[keyof ListBindingsResponses];
-
-export type MintPairingCodeData = {
-    /**
-     * Body
-     */
-    body?: PairingCodeIn | null;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/approver-bindings/pairing-codes';
-};
-
-export type MintPairingCodeErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type MintPairingCodeError = MintPairingCodeErrors[keyof MintPairingCodeErrors];
-
-export type MintPairingCodeResponses = {
-    /**
-     * Successful Response
-     */
-    201: PairingCodeOut;
-};
-
-export type MintPairingCodeResponse = MintPairingCodeResponses[keyof MintPairingCodeResponses];
-
-export type RevokeBindingData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Binding Id
-         */
-        binding_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/approver-bindings/{binding_id}/revoke';
-};
-
-export type RevokeBindingErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type RevokeBindingError = RevokeBindingErrors[keyof RevokeBindingErrors];
-
-export type RevokeBindingResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type RevokeBindingResponse = RevokeBindingResponses[keyof RevokeBindingResponses];
-
-export type ArchiveWorkspaceData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/archive';
-};
-
-export type ArchiveWorkspaceErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ArchiveWorkspaceError = ArchiveWorkspaceErrors[keyof ArchiveWorkspaceErrors];
-
-export type ArchiveWorkspaceResponses = {
-    /**
-     * Successful Response
-     */
-    200: WorkspaceOut;
-};
-
-export type ArchiveWorkspaceResponse = ArchiveWorkspaceResponses[keyof ArchiveWorkspaceResponses];
-
-export type AuditLogData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * Limit
-         */
-        limit?: number;
-        /**
-         * Before Id
-         */
-        before_id?: number | null;
-        /**
-         * Action
-         *
-         * Action prefix, e.g. approval.
-         */
-        action?: string | null;
-        /**
-         * Actor Id
-         */
-        actor_id?: string | null;
-        /**
-         * Account Id
-         */
-        account_id?: string | null;
-        /**
-         * Surface
-         */
-        surface?: string | null;
-        /**
-         * Since
-         */
-        since?: string | null;
-        /**
-         * Until
-         */
-        until?: string | null;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/audit-log';
-};
-
-export type AuditLogErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type AuditLogError = AuditLogErrors[keyof AuditLogErrors];
-
-export type AuditLogResponses = {
-    /**
-     * Successful Response
-     */
-    200: PageAuditEntryOut;
-};
-
-export type AuditLogResponse = AuditLogResponses[keyof AuditLogResponses];
-
-export type ListAutomationData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/automation';
-};
-
-export type ListAutomationErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListAutomationError = ListAutomationErrors[keyof ListAutomationErrors];
-
-export type ListAutomationResponses = {
-    /**
-     * Successful Response
-     */
-    200: AutomationList;
-};
-
-export type ListAutomationResponse = ListAutomationResponses[keyof ListAutomationResponses];
-
-export type KillSwitchData = {
-    body: KillSwitchIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/automation/kill-switch';
-};
-
-export type KillSwitchErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type KillSwitchError = KillSwitchErrors[keyof KillSwitchErrors];
-
-export type KillSwitchResponses = {
-    /**
-     * Successful Response
-     */
-    200: AutomationOut;
-};
-
-export type KillSwitchResponse = KillSwitchResponses[keyof KillSwitchResponses];
-
-export type ListVoicesData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * Scope Type
-         */
-        scope_type?: VoiceScope | null;
-        /**
-         * Scope Id
-         */
-        scope_id?: string | null;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/brand-voices';
-};
-
-export type ListVoicesErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListVoicesError = ListVoicesErrors[keyof ListVoicesErrors];
-
-export type ListVoicesResponses = {
-    /**
-     * Successful Response
-     */
-    200: VoiceList;
-};
-
-export type ListVoicesResponse = ListVoicesResponses[keyof ListVoicesResponses];
-
-export type CreateVoiceData = {
-    body: VoiceIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/brand-voices';
-};
-
-export type CreateVoiceErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type CreateVoiceError = CreateVoiceErrors[keyof CreateVoiceErrors];
-
-export type CreateVoiceResponses = {
-    /**
-     * Successful Response
-     */
-    201: VoiceOut;
-};
-
-export type CreateVoiceResponse = CreateVoiceResponses[keyof CreateVoiceResponses];
-
-export type DeleteVoiceData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Voice Id
-         */
-        voice_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/brand-voices/{voice_id}';
-};
-
-export type DeleteVoiceErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type DeleteVoiceError = DeleteVoiceErrors[keyof DeleteVoiceErrors];
-
-export type DeleteVoiceResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type DeleteVoiceResponse = DeleteVoiceResponses[keyof DeleteVoiceResponses];
-
-export type UpdateVoiceData = {
-    body: VoicePatch;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Voice Id
-         */
-        voice_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/brand-voices/{voice_id}';
-};
-
-export type UpdateVoiceErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type UpdateVoiceError = UpdateVoiceErrors[keyof UpdateVoiceErrors];
-
-export type UpdateVoiceResponses = {
-    /**
-     * Successful Response
-     */
-    200: VoiceOut;
-};
-
-export type UpdateVoiceResponse = UpdateVoiceResponses[keyof UpdateVoiceResponses];
-
-export type SampleVoiceData = {
-    body: VoiceSampleIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Voice Id
-         */
-        voice_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/brand-voices/{voice_id}/sample';
-};
-
-export type SampleVoiceErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type SampleVoiceError = SampleVoiceErrors[keyof SampleVoiceErrors];
-
-export type SampleVoiceResponses = {
-    /**
-     * Successful Response
-     */
-    200: VoiceSampleOut;
-};
-
-export type SampleVoiceResponse = SampleVoiceResponses[keyof SampleVoiceResponses];
-
-export type CalendarData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * From
-         */
-        from?: string | null;
-        /**
-         * To
-         */
-        to?: string | null;
-        /**
-         * Group Id
-         */
-        group_id?: string | null;
-        /**
-         * Account Id
-         */
-        account_id?: string | null;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/calendar';
-};
-
-export type CalendarErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type CalendarError = CalendarErrors[keyof CalendarErrors];
-
-export type CalendarResponses = {
-    /**
-     * Successful Response
-     */
-    200: ScheduledPostList;
-};
-
-export type CalendarResponse = CalendarResponses[keyof CalendarResponses];
-
-export type CalendarMoveData = {
-    body: RescheduleIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Sp Id
-         */
-        sp_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/calendar/{sp_id}/move';
-};
-
-export type CalendarMoveErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type CalendarMoveError = CalendarMoveErrors[keyof CalendarMoveErrors];
-
-export type CalendarMoveResponses = {
-    /**
-     * Successful Response
-     */
-    200: ScheduledPostOut;
-};
-
-export type CalendarMoveResponse = CalendarMoveResponses[keyof CalendarMoveResponses];
-
-export type CloneWorkspaceData = {
-    body: CloneIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/clone';
-};
-
-export type CloneWorkspaceErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type CloneWorkspaceError = CloneWorkspaceErrors[keyof CloneWorkspaceErrors];
-
-export type CloneWorkspaceResponses = {
-    /**
-     * Response Clone Workspace Api V1 Workspaces  Workspace Id  Clone Post
-     *
-     * Successful Response
-     */
-    201: {
-        [key: string]: unknown;
-    };
-};
-
-export type CloneWorkspaceResponse = CloneWorkspaceResponses[keyof CloneWorkspaceResponses];
-
-export type ListContentItemsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * Group Id
-         */
-        group_id?: string | null;
-        /**
-         * Source Id
-         */
-        source_id?: string | null;
-        /**
-         * Topic
-         */
-        topic?: string | null;
-        /**
-         * State
-         */
-        state?: Array<ItemState> | null;
-        /**
-         * Min Relevance
-         */
-        min_relevance?: number | null;
-        /**
-         * Since
-         */
-        since?: string | null;
-        /**
-         * Include Dismissed
-         */
-        include_dismissed?: boolean;
-        /**
-         * Limit
-         */
-        limit?: number;
-        /**
-         * Cursor
-         */
-        cursor?: string | null;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/content-items';
-};
-
-export type ListContentItemsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListContentItemsError = ListContentItemsErrors[keyof ListContentItemsErrors];
-
-export type ListContentItemsResponses = {
-    /**
-     * Successful Response
-     */
-    200: ContentItemPage;
-};
-
-export type ListContentItemsResponse = ListContentItemsResponses[keyof ListContentItemsResponses];
-
-export type ContentStatsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * Group Id
-         */
-        group_id?: string | null;
-        /**
-         * Days
-         */
-        days?: number;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/content-items/stats';
-};
-
-export type ContentStatsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ContentStatsError = ContentStatsErrors[keyof ContentStatsErrors];
-
-export type ContentStatsResponses = {
-    /**
-     * Successful Response
-     */
-    200: ContentStatsOut;
-};
-
-export type ContentStatsResponse = ContentStatsResponses[keyof ContentStatsResponses];
-
-export type TrendingData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * Group Id
-         */
-        group_id?: string | null;
-        /**
-         * Hours
-         */
-        hours?: number;
-        /**
-         * Min Relevance
-         */
-        min_relevance?: number;
-        /**
-         * Limit
-         */
-        limit?: number;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/content-items/trending';
-};
-
-export type TrendingErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type TrendingError = TrendingErrors[keyof TrendingErrors];
-
-export type TrendingResponses = {
-    /**
-     * Successful Response
-     */
-    200: ContentItemList;
-};
-
-export type TrendingResponse = TrendingResponses[keyof TrendingResponses];
-
-export type GetContentItemData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Item Id
-         */
-        item_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/content-items/{item_id}';
-};
-
-export type GetContentItemErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type GetContentItemError = GetContentItemErrors[keyof GetContentItemErrors];
-
-export type GetContentItemResponses = {
-    /**
-     * Successful Response
-     */
-    200: ContentItemOut;
-};
-
-export type GetContentItemResponse = GetContentItemResponses[keyof GetContentItemResponses];
-
-export type DismissContentItemData = {
-    /**
-     * Body
-     */
-    body?: DismissIn | null;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Item Id
-         */
-        item_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/content-items/{item_id}/dismiss';
-};
-
-export type DismissContentItemErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type DismissContentItemError = DismissContentItemErrors[keyof DismissContentItemErrors];
-
-export type DismissContentItemResponses = {
-    /**
-     * Successful Response
-     */
-    200: ContentItemOut;
-};
-
-export type DismissContentItemResponse = DismissContentItemResponses[keyof DismissContentItemResponses];
-
-export type ListPillarsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * Group Id
-         */
-        group_id?: string | null;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/content-pillars';
-};
-
-export type ListPillarsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListPillarsError = ListPillarsErrors[keyof ListPillarsErrors];
-
-export type ListPillarsResponses = {
-    /**
-     * Successful Response
-     */
-    200: PillarList;
-};
-
-export type ListPillarsResponse = ListPillarsResponses[keyof ListPillarsResponses];
-
-export type CreatePillarData = {
-    body: PillarIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/content-pillars';
-};
-
-export type CreatePillarErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type CreatePillarError = CreatePillarErrors[keyof CreatePillarErrors];
-
-export type CreatePillarResponses = {
-    /**
-     * Successful Response
-     */
-    201: PillarOut;
-};
-
-export type CreatePillarResponse = CreatePillarResponses[keyof CreatePillarResponses];
-
-export type DeletePillarData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Pillar Id
-         */
-        pillar_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/content-pillars/{pillar_id}';
-};
-
-export type DeletePillarErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type DeletePillarError = DeletePillarErrors[keyof DeletePillarErrors];
-
-export type DeletePillarResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type DeletePillarResponse = DeletePillarResponses[keyof DeletePillarResponses];
-
-export type UpdatePillarData = {
-    body: PillarPatch;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Pillar Id
-         */
-        pillar_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/content-pillars/{pillar_id}';
-};
-
-export type UpdatePillarErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type UpdatePillarError = UpdatePillarErrors[keyof UpdatePillarErrors];
-
-export type UpdatePillarResponses = {
-    /**
-     * Successful Response
-     */
-    200: PillarOut;
-};
-
-export type UpdatePillarResponse = UpdatePillarResponses[keyof UpdatePillarResponses];
-
-export type ListDeadLettersData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * Account Id
-         */
-        account_id?: string | null;
-        /**
-         * Include Resolved
-         */
-        include_resolved?: boolean;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/dead-letters';
-};
-
-export type ListDeadLettersErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListDeadLettersError = ListDeadLettersErrors[keyof ListDeadLettersErrors];
-
-export type ListDeadLettersResponses = {
-    /**
-     * Successful Response
-     */
-    200: DeadLetterList;
-};
-
-export type ListDeadLettersResponse = ListDeadLettersResponses[keyof ListDeadLettersResponses];
-
-export type ResolveDeadLetterData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Dl Id
-         */
-        dl_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/dead-letters/{dl_id}/resolve';
-};
-
-export type ResolveDeadLetterErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ResolveDeadLetterError = ResolveDeadLetterErrors[keyof ResolveDeadLetterErrors];
-
-export type ResolveDeadLetterResponses = {
-    /**
-     * Successful Response
-     */
-    200: DeadLetterOut;
-};
-
-export type ResolveDeadLetterResponse = ResolveDeadLetterResponses[keyof ResolveDeadLetterResponses];
-
-export type ListRulesData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/engagement-rules';
-};
-
-export type ListRulesErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListRulesError = ListRulesErrors[keyof ListRulesErrors];
-
-export type ListRulesResponses = {
-    /**
-     * Successful Response
-     */
-    200: RuleList;
-};
-
-export type ListRulesResponse = ListRulesResponses[keyof ListRulesResponses];
-
-export type CreateRuleData = {
-    body: RuleIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/engagement-rules';
-};
-
-export type CreateRuleErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type CreateRuleError = CreateRuleErrors[keyof CreateRuleErrors];
-
-export type CreateRuleResponses = {
-    /**
-     * Successful Response
-     */
-    201: RuleOut;
-};
-
-export type CreateRuleResponse = CreateRuleResponses[keyof CreateRuleResponses];
-
-export type DeleteRuleData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Rule Id
-         */
-        rule_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/engagement-rules/{rule_id}';
-};
-
-export type DeleteRuleErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type DeleteRuleError = DeleteRuleErrors[keyof DeleteRuleErrors];
-
-export type DeleteRuleResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type DeleteRuleResponse = DeleteRuleResponses[keyof DeleteRuleResponses];
-
-export type UpdateRuleData = {
-    body: RuleIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Rule Id
-         */
-        rule_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/engagement-rules/{rule_id}';
-};
-
-export type UpdateRuleErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type UpdateRuleError = UpdateRuleErrors[keyof UpdateRuleErrors];
-
-export type UpdateRuleResponses = {
-    /**
-     * Successful Response
-     */
-    200: RuleOut;
-};
-
-export type UpdateRuleResponse = UpdateRuleResponses[keyof UpdateRuleResponses];
-
-export type EventsData = {
-    body?: never;
-    headers?: {
-        /**
-         * Last-Event-Id
-         */
-        'Last-Event-ID'?: string | null;
-    };
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * Types
-         *
-         * Comma-separated globs, e.g. approval.*,post.*
-         */
-        types?: string | null;
-        /**
-         * Once
-         */
-        once?: boolean;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/events';
-};
-
-export type EventsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type EventsError = EventsErrors[keyof EventsErrors];
-
-export type EventsResponses = {
-    /**
-     * Successful Response
-     */
-    200: unknown;
-};
-
-export type ListExportsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/exports';
-};
-
-export type ListExportsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListExportsError = ListExportsErrors[keyof ListExportsErrors];
-
-export type ListExportsResponses = {
-    /**
-     * Response List Exports Api V1 Workspaces  Workspace Id  Exports Get
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: Array<ExportOut>;
-    };
-};
-
-export type ListExportsResponse = ListExportsResponses[keyof ListExportsResponses];
-
-export type RequestExportData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/exports';
-};
-
-export type RequestExportErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type RequestExportError = RequestExportErrors[keyof RequestExportErrors];
-
-export type RequestExportResponses = {
-    /**
-     * Successful Response
-     */
-    202: ExportOut;
-};
-
-export type RequestExportResponse = RequestExportResponses[keyof RequestExportResponses];
-
-export type ExportLinkData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Export Id
-         */
-        export_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/exports/{export_id}/link';
-};
-
-export type ExportLinkErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ExportLinkError = ExportLinkErrors[keyof ExportLinkErrors];
-
-export type ExportLinkResponses = {
-    /**
-     * Response Export Link Api V1 Workspaces  Workspace Id  Exports  Export Id  Link Get
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: string;
-    };
-};
-
-export type ExportLinkResponse = ExportLinkResponses[keyof ExportLinkResponses];
-
-export type ListHashtagsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * Status
-         */
-        status?: 'allowed' | 'preferred' | 'banned' | null;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/hashtags';
-};
-
-export type ListHashtagsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListHashtagsError = ListHashtagsErrors[keyof ListHashtagsErrors];
-
-export type ListHashtagsResponses = {
-    /**
-     * Successful Response
-     */
-    200: HashtagList;
-};
-
-export type ListHashtagsResponse = ListHashtagsResponses[keyof ListHashtagsResponses];
-
-export type PutHashtagData = {
-    body: HashtagIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/hashtags';
-};
-
-export type PutHashtagErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type PutHashtagError = PutHashtagErrors[keyof PutHashtagErrors];
-
-export type PutHashtagResponses = {
-    /**
-     * Successful Response
-     */
-    200: HashtagOut;
-};
-
-export type PutHashtagResponse = PutHashtagResponses[keyof PutHashtagResponses];
-
-export type HashtagStatsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * Social Account Id
-         */
-        social_account_id?: string | null;
-        /**
-         * Tag
-         */
-        tag?: string | null;
-        /**
-         * Limit
-         */
-        limit?: number;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/hashtags/stats';
-};
-
-export type HashtagStatsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type HashtagStatsError = HashtagStatsErrors[keyof HashtagStatsErrors];
-
-export type HashtagStatsResponses = {
-    /**
-     * Successful Response
-     */
-    200: HashtagStatList;
-};
-
-export type HashtagStatsResponse = HashtagStatsResponses[keyof HashtagStatsResponses];
-
-export type DeleteHashtagData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Hashtag Id
-         */
-        hashtag_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/hashtags/{hashtag_id}';
-};
-
-export type DeleteHashtagErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type DeleteHashtagError = DeleteHashtagErrors[keyof DeleteHashtagErrors];
-
-export type DeleteHashtagResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type DeleteHashtagResponse = DeleteHashtagResponses[keyof DeleteHashtagResponses];
-
-export type ListCommentsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * State
-         */
-        state?: string | null;
-        /**
-         * Platform
-         */
-        platform?: string | null;
-        /**
-         * Social Account Id
-         */
-        social_account_id?: string | null;
-        /**
-         * Account Group Id
-         */
-        account_group_id?: string | null;
-        /**
-         * Sentiment
-         */
-        sentiment?: string | null;
-        /**
-         * Intent
-         */
-        intent?: string | null;
-        /**
-         * Before
-         */
-        before?: string | null;
-        /**
-         * Limit
-         */
-        limit?: number;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/inbox/comments';
-};
-
-export type ListCommentsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListCommentsError = ListCommentsErrors[keyof ListCommentsErrors];
-
-export type ListCommentsResponses = {
-    /**
-     * Successful Response
-     */
-    200: CommentList;
-};
-
-export type ListCommentsResponse = ListCommentsResponses[keyof ListCommentsResponses];
-
-export type TriageCommentsData = {
-    body: TriageIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/inbox/comments/triage';
-};
-
-export type TriageCommentsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type TriageCommentsError = TriageCommentsErrors[keyof TriageCommentsErrors];
-
-export type TriageCommentsResponses = {
-    /**
-     * Successful Response
-     */
-    200: TriageOut;
-};
-
-export type TriageCommentsResponse = TriageCommentsResponses[keyof TriageCommentsResponses];
-
-export type DeleteCommentData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Comment Id
-         */
-        comment_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/inbox/comments/{comment_id}';
-};
-
-export type DeleteCommentErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type DeleteCommentError = DeleteCommentErrors[keyof DeleteCommentErrors];
-
-export type DeleteCommentResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type DeleteCommentResponse = DeleteCommentResponses[keyof DeleteCommentResponses];
-
-export type GetCommentData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Comment Id
-         */
-        comment_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/inbox/comments/{comment_id}';
-};
-
-export type GetCommentErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type GetCommentError = GetCommentErrors[keyof GetCommentErrors];
-
-export type GetCommentResponses = {
-    /**
-     * Successful Response
-     */
-    200: CommentOut;
-};
-
-export type GetCommentResponse = GetCommentResponses[keyof GetCommentResponses];
-
-export type EraseCommentAuthorData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Comment Id
-         */
-        comment_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/inbox/comments/{comment_id}/author-data';
-};
-
-export type EraseCommentAuthorErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type EraseCommentAuthorError = EraseCommentAuthorErrors[keyof EraseCommentAuthorErrors];
-
-export type EraseCommentAuthorResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type EraseCommentAuthorResponse = EraseCommentAuthorResponses[keyof EraseCommentAuthorResponses];
-
-export type HideCommentData = {
-    body: HideIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Comment Id
-         */
-        comment_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/inbox/comments/{comment_id}/hide';
-};
-
-export type HideCommentErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type HideCommentError = HideCommentErrors[keyof HideCommentErrors];
-
-export type HideCommentResponses = {
-    /**
-     * Successful Response
-     */
-    200: CommentOut;
-};
-
-export type HideCommentResponse = HideCommentResponses[keyof HideCommentResponses];
-
-export type DraftReplyData = {
-    body: DraftIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Comment Id
-         */
-        comment_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/inbox/comments/{comment_id}/replies';
-};
-
-export type DraftReplyErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type DraftReplyError = DraftReplyErrors[keyof DraftReplyErrors];
-
-export type DraftReplyResponses = {
-    /**
-     * Successful Response
-     */
-    201: ReplyOut;
-};
-
-export type DraftReplyResponse = DraftReplyResponses[keyof DraftReplyResponses];
-
-export type EditReplyData = {
-    body: SparlbyApiV1RoutersInboxEditIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Reply Id
-         */
-        reply_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/inbox/replies/{reply_id}';
-};
-
-export type EditReplyErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type EditReplyError = EditReplyErrors[keyof EditReplyErrors];
-
-export type EditReplyResponses = {
-    /**
-     * Successful Response
-     */
-    200: ReplyOut;
-};
-
-export type EditReplyResponse = EditReplyResponses[keyof EditReplyResponses];
-
-export type ApproveReplyData = {
-    body: ApproveIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Reply Id
-         */
-        reply_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/inbox/replies/{reply_id}/approve';
-};
-
-export type ApproveReplyErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ApproveReplyError = ApproveReplyErrors[keyof ApproveReplyErrors];
-
-export type ApproveReplyResponses = {
-    /**
-     * Successful Response
-     */
-    200: ReplyOut;
-};
-
-export type ApproveReplyResponse = ApproveReplyResponses[keyof ApproveReplyResponses];
-
-export type RejectReplyData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Reply Id
-         */
-        reply_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/inbox/replies/{reply_id}/reject';
-};
-
-export type RejectReplyErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type RejectReplyError = RejectReplyErrors[keyof RejectReplyErrors];
-
-export type RejectReplyResponses = {
-    /**
-     * Successful Response
-     */
-    200: ReplyOut;
-};
-
-export type RejectReplyResponse = RejectReplyResponses[keyof RejectReplyResponses];
-
-export type SubmitReplyData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Reply Id
-         */
-        reply_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/inbox/replies/{reply_id}/submit';
-};
-
-export type SubmitReplyErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type SubmitReplyError = SubmitReplyErrors[keyof SubmitReplyErrors];
-
-export type SubmitReplyResponses = {
-    /**
-     * Successful Response
-     */
-    200: ReplyOut;
-};
-
-export type SubmitReplyResponse = SubmitReplyResponses[keyof SubmitReplyResponses];
-
-export type InboxSummaryData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/inbox/summary';
-};
-
-export type InboxSummaryErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type InboxSummaryError = InboxSummaryErrors[keyof InboxSummaryErrors];
-
-export type InboxSummaryResponses = {
-    /**
-     * Successful Response
-     */
-    200: SummaryOut;
-};
-
-export type InboxSummaryResponse = InboxSummaryResponses[keyof InboxSummaryResponses];
-
-export type GetLlmSettingsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/llm-settings';
-};
-
-export type GetLlmSettingsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type GetLlmSettingsError = GetLlmSettingsErrors[keyof GetLlmSettingsErrors];
-
-export type GetLlmSettingsResponses = {
-    /**
-     * Successful Response
-     */
-    200: LlmSettingsOut;
-};
-
-export type GetLlmSettingsResponse = GetLlmSettingsResponses[keyof GetLlmSettingsResponses];
-
-export type PatchLlmSettingsData = {
-    body: LlmSettingsPatch;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/llm-settings';
-};
-
-export type PatchLlmSettingsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type PatchLlmSettingsError = PatchLlmSettingsErrors[keyof PatchLlmSettingsErrors];
-
-export type PatchLlmSettingsResponses = {
-    /**
-     * Successful Response
-     */
-    200: LlmSettingsOut;
-};
-
-export type PatchLlmSettingsResponse = PatchLlmSettingsResponses[keyof PatchLlmSettingsResponses];
-
-export type McpCatalogData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * Q
-         */
-        q?: string | null;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/mcp-catalog';
-};
-
-export type McpCatalogErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type McpCatalogError = McpCatalogErrors[keyof McpCatalogErrors];
-
-export type McpCatalogResponses = {
-    /**
-     * Response Mcp Catalog Api V1 Workspaces  Workspace Id  Mcp Catalog Get
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type McpCatalogResponse = McpCatalogResponses[keyof McpCatalogResponses];
-
-export type InstallFromCatalogData = {
-    body: InstallIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Name
-         */
-        name: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/mcp-catalog/{name}/install';
-};
-
-export type InstallFromCatalogErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type InstallFromCatalogError = InstallFromCatalogErrors[keyof InstallFromCatalogErrors];
-
-export type InstallFromCatalogResponses = {
-    /**
-     * Response Install From Catalog Api V1 Workspaces  Workspace Id  Mcp Catalog  Name  Install Post
-     *
-     * Successful Response
-     */
-    201: {
-        [key: string]: unknown;
-    };
-};
-
-export type InstallFromCatalogResponse = InstallFromCatalogResponses[keyof InstallFromCatalogResponses];
-
-export type ListServersData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/mcp-servers';
-};
-
-export type ListServersErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListServersError = ListServersErrors[keyof ListServersErrors];
-
-export type ListServersResponses = {
-    /**
-     * Response List Servers Api V1 Workspaces  Workspace Id  Mcp Servers Get
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type ListServersResponse = ListServersResponses[keyof ListServersResponses];
-
-export type RegisterServerData = {
-    body: ServerIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/mcp-servers';
-};
-
-export type RegisterServerErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type RegisterServerError = RegisterServerErrors[keyof RegisterServerErrors];
-
-export type RegisterServerResponses = {
-    /**
-     * Response Register Server Api V1 Workspaces  Workspace Id  Mcp Servers Post
-     *
-     * Successful Response
-     */
-    201: {
-        [key: string]: unknown;
-    };
-};
-
-export type RegisterServerResponse = RegisterServerResponses[keyof RegisterServerResponses];
-
-export type ImportServersData = {
-    body: ImportIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/mcp-servers/import';
-};
-
-export type ImportServersErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ImportServersError = ImportServersErrors[keyof ImportServersErrors];
-
-export type ImportServersResponses = {
-    /**
-     * Response Import Servers Api V1 Workspaces  Workspace Id  Mcp Servers Import Post
-     *
-     * Successful Response
-     */
-    201: {
-        [key: string]: unknown;
-    };
-};
-
-export type ImportServersResponse = ImportServersResponses[keyof ImportServersResponses];
-
-export type ProposeServerData = {
-    body: ProposeIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/mcp-servers/propose';
-};
-
-export type ProposeServerErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ProposeServerError = ProposeServerErrors[keyof ProposeServerErrors];
-
-export type ProposeServerResponses = {
-    /**
-     * Response Propose Server Api V1 Workspaces  Workspace Id  Mcp Servers Propose Post
-     *
-     * Successful Response
-     */
-    201: {
-        [key: string]: unknown;
-    };
-};
-
-export type ProposeServerResponse = ProposeServerResponses[keyof ProposeServerResponses];
-
-export type ApproveServerData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Server Id
-         */
-        server_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/mcp-servers/{server_id}/approve';
-};
-
-export type ApproveServerErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ApproveServerError = ApproveServerErrors[keyof ApproveServerErrors];
-
-export type ApproveServerResponses = {
-    /**
-     * Response Approve Server Api V1 Workspaces  Workspace Id  Mcp Servers  Server Id  Approve Post
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type ApproveServerResponse = ApproveServerResponses[keyof ApproveServerResponses];
-
-export type DisableServerData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Server Id
-         */
-        server_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/mcp-servers/{server_id}/disable';
-};
-
-export type DisableServerErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type DisableServerError = DisableServerErrors[keyof DisableServerErrors];
-
-export type DisableServerResponses = {
-    /**
-     * Response Disable Server Api V1 Workspaces  Workspace Id  Mcp Servers  Server Id  Disable Post
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type DisableServerResponse = DisableServerResponses[keyof DisableServerResponses];
-
-export type DiscoverServerData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Server Id
-         */
-        server_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/mcp-servers/{server_id}/discover';
-};
-
-export type DiscoverServerErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type DiscoverServerError = DiscoverServerErrors[keyof DiscoverServerErrors];
-
-export type DiscoverServerResponses = {
-    /**
-     * Response Discover Server Api V1 Workspaces  Workspace Id  Mcp Servers  Server Id  Discover Post
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type DiscoverServerResponse = DiscoverServerResponses[keyof DiscoverServerResponses];
-
-export type StartServerOauthData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Server Id
-         */
-        server_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/mcp-servers/{server_id}/oauth/start';
-};
-
-export type StartServerOauthErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type StartServerOauthError = StartServerOauthErrors[keyof StartServerOauthErrors];
-
-export type StartServerOauthResponses = {
-    /**
-     * Successful Response
-     */
-    200: OAuthStartOut;
-};
-
-export type StartServerOauthResponse = StartServerOauthResponses[keyof StartServerOauthResponses];
-
-export type RejectServerData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Server Id
-         */
-        server_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/mcp-servers/{server_id}/reject';
-};
-
-export type RejectServerErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type RejectServerError = RejectServerErrors[keyof RejectServerErrors];
-
-export type RejectServerResponses = {
-    /**
-     * Response Reject Server Api V1 Workspaces  Workspace Id  Mcp Servers  Server Id  Reject Post
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type RejectServerResponse = RejectServerResponses[keyof RejectServerResponses];
-
-export type ListCallsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * State
-         */
-        state?: string | null;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/mcp-tool-calls';
-};
-
-export type ListCallsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListCallsError = ListCallsErrors[keyof ListCallsErrors];
-
-export type ListCallsResponses = {
-    /**
-     * Response List Calls Api V1 Workspaces  Workspace Id  Mcp Tool Calls Get
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type ListCallsResponse = ListCallsResponses[keyof ListCallsResponses];
-
-export type DecideCallData = {
-    body: DecideIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Call Id
-         */
-        call_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/mcp-tool-calls/{call_id}/decide';
-};
-
-export type DecideCallErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type DecideCallError = DecideCallErrors[keyof DecideCallErrors];
-
-export type DecideCallResponses = {
-    /**
-     * Successful Response
-     */
-    200: CallOut;
-};
-
-export type DecideCallResponse = DecideCallResponses[keyof DecideCallResponses];
-
-export type UpdateToolData = {
-    body: ToolPatch;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Tool Id
-         */
-        tool_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/mcp-tools/{tool_id}';
-};
-
-export type UpdateToolErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type UpdateToolError = UpdateToolErrors[keyof UpdateToolErrors];
-
-export type UpdateToolResponses = {
-    /**
-     * Response Update Tool Api V1 Workspaces  Workspace Id  Mcp Tools  Tool Id  Patch
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type UpdateToolResponse = UpdateToolResponses[keyof UpdateToolResponses];
-
-export type SetBindingsData = {
-    body: BindingsIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Tool Id
-         */
-        tool_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/mcp-tools/{tool_id}/bindings';
-};
-
-export type SetBindingsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type SetBindingsError = SetBindingsErrors[keyof SetBindingsErrors];
-
-export type SetBindingsResponses = {
-    /**
-     * Response Set Bindings Api V1 Workspaces  Workspace Id  Mcp Tools  Tool Id  Bindings Put
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type SetBindingsResponse = SetBindingsResponses[keyof SetBindingsResponses];
-
-export type ListClientsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/mcp/clients';
-};
-
-export type ListClientsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListClientsError = ListClientsErrors[keyof ListClientsErrors];
-
-export type ListClientsResponses = {
-    /**
-     * Successful Response
-     */
-    200: GrantList;
-};
-
-export type ListClientsResponse = ListClientsResponses[keyof ListClientsResponses];
-
-export type RevokeClientData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Grant Id
-         */
-        grant_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/mcp/clients/{grant_id}';
-};
-
-export type RevokeClientErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type RevokeClientError = RevokeClientErrors[keyof RevokeClientErrors];
-
-export type RevokeClientResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type RevokeClientResponse = RevokeClientResponses[keyof RevokeClientResponses];
-
-export type CreatePendingData = {
-    body: PendingIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/mcp/pending-actions';
-};
-
-export type CreatePendingErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type CreatePendingError = CreatePendingErrors[keyof CreatePendingErrors];
-
-export type CreatePendingResponses = {
-    /**
-     * Successful Response
-     */
-    201: PendingOut;
-};
-
-export type CreatePendingResponse = CreatePendingResponses[keyof CreatePendingResponses];
-
-export type GetPendingData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Pending Id
-         */
-        pending_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/mcp/pending-actions/{pending_id}';
-};
-
-export type GetPendingErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type GetPendingError = GetPendingErrors[keyof GetPendingErrors];
-
-export type GetPendingResponses = {
-    /**
-     * Successful Response
-     */
-    200: PendingOut;
-};
-
-export type GetPendingResponse = GetPendingResponses[keyof GetPendingResponses];
-
-export type ConfirmPendingData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Pending Id
-         */
-        pending_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/mcp/pending-actions/{pending_id}/confirm';
-};
-
-export type ConfirmPendingErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ConfirmPendingError = ConfirmPendingErrors[keyof ConfirmPendingErrors];
-
-export type ConfirmPendingResponses = {
-    /**
-     * Successful Response
-     */
-    200: PendingOut;
-};
-
-export type ConfirmPendingResponse = ConfirmPendingResponses[keyof ConfirmPendingResponses];
-
-export type DeclinePendingData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Pending Id
-         */
-        pending_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/mcp/pending-actions/{pending_id}/decline';
-};
-
-export type DeclinePendingErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type DeclinePendingError = DeclinePendingErrors[keyof DeclinePendingErrors];
-
-export type DeclinePendingResponses = {
-    /**
-     * Successful Response
-     */
-    200: PendingOut;
-};
-
-export type DeclinePendingResponse = DeclinePendingResponses[keyof DeclinePendingResponses];
-
-export type ListMediaData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * Limit
-         */
-        limit?: number;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/media';
-};
-
-export type ListMediaErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListMediaError = ListMediaErrors[keyof ListMediaErrors];
-
-export type ListMediaResponses = {
-    /**
-     * Successful Response
-     */
-    200: MediaList;
-};
-
-export type ListMediaResponse = ListMediaResponses[keyof ListMediaResponses];
-
-export type UploadMediaData = {
-    body: BodyUploadMediaApiV1WorkspacesWorkspaceIdMediaPost;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/media';
-};
-
-export type UploadMediaErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type UploadMediaError = UploadMediaErrors[keyof UploadMediaErrors];
-
-export type UploadMediaResponses = {
-    /**
-     * Successful Response
-     */
-    201: MediaOut;
-};
-
-export type UploadMediaResponse = UploadMediaResponses[keyof UploadMediaResponses];
-
-export type MediaFromContentItemData = {
-    body: FromContentItemIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/media/from-content-item';
-};
-
-export type MediaFromContentItemErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type MediaFromContentItemError = MediaFromContentItemErrors[keyof MediaFromContentItemErrors];
-
-export type MediaFromContentItemResponses = {
-    /**
-     * Successful Response
-     */
-    201: MediaOut;
-};
-
-export type MediaFromContentItemResponse = MediaFromContentItemResponses[keyof MediaFromContentItemResponses];
-
-export type GenerateMediaData = {
-    body: SparlbyApiV1RoutersMediaGenerationGenerateIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/media/generate';
-};
-
-export type GenerateMediaErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type GenerateMediaError = GenerateMediaErrors[keyof GenerateMediaErrors];
-
-export type GenerateMediaResponses = {
-    /**
-     * Successful Response
-     */
-    202: JobList;
-};
-
-export type GenerateMediaResponse = GenerateMediaResponses[keyof GenerateMediaResponses];
-
-export type EstimateGenerationData = {
-    body: EstimateIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/media/generate/estimate';
-};
-
-export type EstimateGenerationErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type EstimateGenerationError = EstimateGenerationErrors[keyof EstimateGenerationErrors];
-
-export type EstimateGenerationResponses = {
-    /**
-     * Successful Response
-     */
-    200: EstimateOut;
-};
-
-export type EstimateGenerationResponse = EstimateGenerationResponses[keyof EstimateGenerationResponses];
-
-export type IngestMediaData = {
-    body: MediaIngestIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/media/ingest';
-};
-
-export type IngestMediaErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type IngestMediaError = IngestMediaErrors[keyof IngestMediaErrors];
-
-export type IngestMediaResponses = {
-    /**
-     * Successful Response
-     */
-    201: MediaOut;
-};
-
-export type IngestMediaResponse = IngestMediaResponses[keyof IngestMediaResponses];
-
-export type ListMediaJobsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * State
-         */
-        state?: string | null;
-        /**
-         * Post Set Id
-         */
-        post_set_id?: string | null;
-        /**
-         * Limit
-         */
-        limit?: number;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/media/jobs';
-};
-
-export type ListMediaJobsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListMediaJobsError = ListMediaJobsErrors[keyof ListMediaJobsErrors];
-
-export type ListMediaJobsResponses = {
-    /**
-     * Successful Response
-     */
-    200: JobList;
-};
-
-export type ListMediaJobsResponse = ListMediaJobsResponses[keyof ListMediaJobsResponses];
-
-export type GetMediaJobData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Job Id
-         */
-        job_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/media/jobs/{job_id}';
-};
-
-export type GetMediaJobErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type GetMediaJobError = GetMediaJobErrors[keyof GetMediaJobErrors];
-
-export type GetMediaJobResponses = {
-    /**
-     * Successful Response
-     */
-    200: JobOut;
-};
-
-export type GetMediaJobResponse = GetMediaJobResponses[keyof GetMediaJobResponses];
-
-export type CancelMediaJobData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Job Id
-         */
-        job_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/media/jobs/{job_id}/cancel';
-};
-
-export type CancelMediaJobErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type CancelMediaJobError = CancelMediaJobErrors[keyof CancelMediaJobErrors];
-
-export type CancelMediaJobResponses = {
-    /**
-     * Successful Response
-     */
-    200: JobOut;
-};
-
-export type CancelMediaJobResponse = CancelMediaJobResponses[keyof CancelMediaJobResponses];
-
-export type SetMediaLimitsData = {
-    body: LimitsIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/media/limits';
-};
-
-export type SetMediaLimitsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type SetMediaLimitsError = SetMediaLimitsErrors[keyof SetMediaLimitsErrors];
-
-export type SetMediaLimitsResponses = {
-    /**
-     * Successful Response
-     */
-    200: SpendOut;
-};
-
-export type SetMediaLimitsResponse = SetMediaLimitsResponses[keyof SetMediaLimitsResponses];
-
-export type MediaSpendData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/media/spend';
-};
-
-export type MediaSpendErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type MediaSpendError = MediaSpendErrors[keyof MediaSpendErrors];
-
-export type MediaSpendResponses = {
-    /**
-     * Successful Response
-     */
-    200: SpendOut;
-};
-
-export type MediaSpendResponse = MediaSpendResponses[keyof MediaSpendResponses];
-
-export type DeleteMediaData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Asset Id
-         */
-        asset_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/media/{asset_id}';
-};
-
-export type DeleteMediaErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type DeleteMediaError = DeleteMediaErrors[keyof DeleteMediaErrors];
-
-export type DeleteMediaResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type DeleteMediaResponse = DeleteMediaResponses[keyof DeleteMediaResponses];
-
-export type GetMediaData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Asset Id
-         */
-        asset_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/media/{asset_id}';
-};
-
-export type GetMediaErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type GetMediaError = GetMediaErrors[keyof GetMediaErrors];
-
-export type GetMediaResponses = {
-    /**
-     * Successful Response
-     */
-    200: MediaOut;
-};
-
-export type GetMediaResponse = GetMediaResponses[keyof GetMediaResponses];
-
-export type UpdateMediaAltTextData = {
-    body: AltTextIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Asset Id
-         */
-        asset_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/media/{asset_id}/alt-text';
-};
-
-export type UpdateMediaAltTextErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type UpdateMediaAltTextError = UpdateMediaAltTextErrors[keyof UpdateMediaAltTextErrors];
-
-export type UpdateMediaAltTextResponses = {
-    /**
-     * Successful Response
-     */
-    200: MediaOut;
-};
-
-export type UpdateMediaAltTextResponse = UpdateMediaAltTextResponses[keyof UpdateMediaAltTextResponses];
-
-export type SuggestMediaAltTextData = {
-    /**
-     * Body
-     */
-    body?: AltSuggestIn | null;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Asset Id
-         */
-        asset_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/media/{asset_id}/alt-text/suggest';
-};
-
-export type SuggestMediaAltTextErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type SuggestMediaAltTextError = SuggestMediaAltTextErrors[keyof SuggestMediaAltTextErrors];
-
-export type SuggestMediaAltTextResponses = {
-    /**
-     * Successful Response
-     */
-    200: AltSuggestOut;
-};
-
-export type SuggestMediaAltTextResponse = SuggestMediaAltTextResponses[keyof SuggestMediaAltTextResponses];
-
-export type MediaContentData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Asset Id
-         */
-        asset_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/media/{asset_id}/content';
-};
-
-export type MediaContentErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type MediaContentError = MediaContentErrors[keyof MediaContentErrors];
-
-export type MediaContentResponses = {
-    /**
-     * Successful Response
-     */
-    200: Blob | File;
-};
-
-export type MediaContentResponse = MediaContentResponses[keyof MediaContentResponses];
-
-export type ListMembersData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/members';
-};
-
-export type ListMembersErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListMembersError = ListMembersErrors[keyof ListMembersErrors];
-
-export type ListMembersResponses = {
-    /**
-     * Successful Response
-     */
-    200: PageMemberOut;
-};
-
-export type ListMembersResponse = ListMembersResponses[keyof ListMembersResponses];
-
-export type ListInvitationsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/members/invitations';
-};
-
-export type ListInvitationsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListInvitationsError = ListInvitationsErrors[keyof ListInvitationsErrors];
-
-export type ListInvitationsResponses = {
-    /**
-     * Successful Response
-     */
-    200: PageInvitationOut;
-};
-
-export type ListInvitationsResponse = ListInvitationsResponses[keyof ListInvitationsResponses];
-
-export type CreateInvitationData = {
-    body: InvitationIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/members/invitations';
-};
-
-export type CreateInvitationErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type CreateInvitationError = CreateInvitationErrors[keyof CreateInvitationErrors];
-
-export type CreateInvitationResponses = {
-    /**
-     * Successful Response
-     */
-    201: InvitationCreatedOut;
-};
-
-export type CreateInvitationResponse = CreateInvitationResponses[keyof CreateInvitationResponses];
-
-export type RevokeInvitationData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Invitation Id
-         */
-        invitation_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/members/invitations/{invitation_id}';
-};
-
-export type RevokeInvitationErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type RevokeInvitationError = RevokeInvitationErrors[keyof RevokeInvitationErrors];
-
-export type RevokeInvitationResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type RevokeInvitationResponse = RevokeInvitationResponses[keyof RevokeInvitationResponses];
-
-export type SetDigestData = {
-    body: DigestIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/members/me/digest';
-};
-
-export type SetDigestErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type SetDigestError = SetDigestErrors[keyof SetDigestErrors];
-
-export type SetDigestResponses = {
-    /**
-     * Response Set Digest Api V1 Workspaces  Workspace Id  Members Me Digest Put
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: string;
-    };
-};
-
-export type SetDigestResponse = SetDigestResponses[keyof SetDigestResponses];
-
-export type RemoveMemberData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * User Id
-         */
-        user_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/members/{user_id}';
-};
-
-export type RemoveMemberErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type RemoveMemberError = RemoveMemberErrors[keyof RemoveMemberErrors];
-
-export type RemoveMemberResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type RemoveMemberResponse = RemoveMemberResponses[keyof RemoveMemberResponses];
-
-export type ChangeMemberRoleData = {
-    body: RoleIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * User Id
-         */
-        user_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/members/{user_id}';
-};
-
-export type ChangeMemberRoleErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ChangeMemberRoleError = ChangeMemberRoleErrors[keyof ChangeMemberRoleErrors];
-
-export type ChangeMemberRoleResponses = {
-    /**
-     * Successful Response
-     */
-    200: MemberOut;
-};
-
-export type ChangeMemberRoleResponse = ChangeMemberRoleResponses[keyof ChangeMemberRoleResponses];
-
-export type SetMemberAwayData = {
-    body: AwayIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * User Id
-         */
-        user_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/members/{user_id}/away';
-};
-
-export type SetMemberAwayErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type SetMemberAwayError = SetMemberAwayErrors[keyof SetMemberAwayErrors];
-
-export type SetMemberAwayResponses = {
-    /**
-     * Successful Response
-     */
-    200: MemberOut;
-};
-
-export type SetMemberAwayResponse = SetMemberAwayResponses[keyof SetMemberAwayResponses];
-
-export type GetMemberScopesData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * User Id
-         */
-        user_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/members/{user_id}/scopes';
-};
-
-export type GetMemberScopesErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type GetMemberScopesError = GetMemberScopesErrors[keyof GetMemberScopesErrors];
-
-export type GetMemberScopesResponses = {
-    /**
-     * Successful Response
-     */
-    200: ScopesOut;
-};
-
-export type GetMemberScopesResponse = GetMemberScopesResponses[keyof GetMemberScopesResponses];
-
-export type SetMemberScopesData = {
-    body: ScopesIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * User Id
-         */
-        user_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/members/{user_id}/scopes';
-};
-
-export type SetMemberScopesErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type SetMemberScopesError = SetMemberScopesErrors[keyof SetMemberScopesErrors];
-
-export type SetMemberScopesResponses = {
-    /**
-     * Successful Response
-     */
-    200: ScopesOut;
-};
-
-export type SetMemberScopesResponse = SetMemberScopesResponses[keyof SetMemberScopesResponses];
-
-export type ListNotificationsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * Unread Only
-         */
-        unread_only?: boolean;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/notifications';
-};
-
-export type ListNotificationsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListNotificationsError = ListNotificationsErrors[keyof ListNotificationsErrors];
-
-export type ListNotificationsResponses = {
-    /**
-     * Successful Response
-     */
-    200: PageNotificationOut;
-};
-
-export type ListNotificationsResponse = ListNotificationsResponses[keyof ListNotificationsResponses];
-
-export type ReadNotificationData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Notification Id
-         */
-        notification_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/notifications/{notification_id}/read';
-};
-
-export type ReadNotificationErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ReadNotificationError = ReadNotificationErrors[keyof ReadNotificationErrors];
-
-export type ReadNotificationResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type ReadNotificationResponse = ReadNotificationResponses[keyof ReadNotificationResponses];
-
-export type ListPostSetsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * State
-         */
-        state?: string | null;
-        /**
-         * Account Id
-         */
-        account_id?: string | null;
-        /**
-         * Group Id
-         */
-        group_id?: string | null;
-        /**
-         * Include Archived
-         */
-        include_archived?: boolean;
-        /**
-         * Limit
-         */
-        limit?: number;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/post-sets';
-};
-
-export type ListPostSetsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListPostSetsError = ListPostSetsErrors[keyof ListPostSetsErrors];
-
-export type ListPostSetsResponses = {
-    /**
-     * Successful Response
-     */
-    200: PostSetList;
-};
-
-export type ListPostSetsResponse = ListPostSetsResponses[keyof ListPostSetsResponses];
-
-export type CreatePostSetData = {
-    body: PostSetIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-sets';
-};
-
-export type CreatePostSetErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type CreatePostSetError = CreatePostSetErrors[keyof CreatePostSetErrors];
-
-export type CreatePostSetResponses = {
-    /**
-     * Successful Response
-     */
-    201: PostSetOut;
-};
-
-export type CreatePostSetResponse = CreatePostSetResponses[keyof CreatePostSetResponses];
-
-export type ArchivePostSetData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Set Id
-         */
-        set_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}';
-};
-
-export type ArchivePostSetErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ArchivePostSetError = ArchivePostSetErrors[keyof ArchivePostSetErrors];
-
-export type ArchivePostSetResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type ArchivePostSetResponse = ArchivePostSetResponses[keyof ArchivePostSetResponses];
-
-export type GetPostSetData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Set Id
-         */
-        set_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}';
-};
-
-export type GetPostSetErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type GetPostSetError = GetPostSetErrors[keyof GetPostSetErrors];
-
-export type GetPostSetResponses = {
-    /**
-     * Successful Response
-     */
-    200: PostSetOut;
-};
-
-export type GetPostSetResponse = GetPostSetResponses[keyof GetPostSetResponses];
-
-export type UpdatePostSetData = {
-    body: PostSetPatch;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Set Id
-         */
-        set_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}';
-};
-
-export type UpdatePostSetErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type UpdatePostSetError = UpdatePostSetErrors[keyof UpdatePostSetErrors];
-
-export type UpdatePostSetResponses = {
-    /**
-     * Successful Response
-     */
-    200: PostSetOut;
-};
-
-export type UpdatePostSetResponse = UpdatePostSetResponses[keyof UpdatePostSetResponses];
-
-export type AbResultsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Set Id
-         */
-        set_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/ab';
-};
-
-export type AbResultsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type AbResultsError = AbResultsErrors[keyof AbResultsErrors];
-
-export type AbResultsResponses = {
-    /**
-     * Response Ab Results Api V1 Workspaces  Workspace Id  Post Sets  Set Id  Ab Get
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type AbResultsResponse = AbResultsResponses[keyof AbResultsResponses];
-
-export type SetEvergreenData = {
-    body: EvergreenIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Set Id
-         */
-        set_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/evergreen';
-};
-
-export type SetEvergreenErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type SetEvergreenError = SetEvergreenErrors[keyof SetEvergreenErrors];
-
-export type SetEvergreenResponses = {
-    /**
-     * Response Set Evergreen Api V1 Workspaces  Workspace Id  Post Sets  Set Id  Evergreen Put
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type SetEvergreenResponse = SetEvergreenResponses[keyof SetEvergreenResponses];
-
-export type GeneratePostSetData = {
-    /**
-     * Body
-     */
-    body?: SparlbyApiV1RoutersPostsGenerateIn | null;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Set Id
-         */
-        set_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/generate';
-};
-
-export type GeneratePostSetErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type GeneratePostSetError = GeneratePostSetErrors[keyof GeneratePostSetErrors];
-
-export type GeneratePostSetResponses = {
-    /**
-     * Successful Response
-     */
-    202: PostSetOut;
-};
-
-export type GeneratePostSetResponse = GeneratePostSetResponses[keyof GeneratePostSetResponses];
-
-export type OrchestratePostSetData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Set Id
-         */
-        set_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/orchestrate';
-};
-
-export type OrchestratePostSetErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type OrchestratePostSetError = OrchestratePostSetErrors[keyof OrchestratePostSetErrors];
-
-export type OrchestratePostSetResponses = {
-    /**
-     * Successful Response
-     */
-    202: RunStarted;
-};
-
-export type OrchestratePostSetResponse = OrchestratePostSetResponses[keyof OrchestratePostSetResponses];
-
-export type PublishSetNowData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Set Id
-         */
-        set_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/publish-now';
-};
-
-export type PublishSetNowErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type PublishSetNowError = PublishSetNowErrors[keyof PublishSetNowErrors];
-
-export type PublishSetNowResponses = {
-    /**
-     * Successful Response
-     */
-    200: ScheduleResult;
-};
-
-export type PublishSetNowResponse = PublishSetNowResponses[keyof PublishSetNowResponses];
-
-export type RequestApprovalData = {
-    /**
-     * Body
-     */
-    body?: SubmitIn | null;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Set Id
-         */
-        set_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/request-approval';
-};
-
-export type RequestApprovalErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type RequestApprovalError = RequestApprovalErrors[keyof RequestApprovalErrors];
-
-export type RequestApprovalResponses = {
-    /**
-     * Successful Response
-     */
-    201: ApprovalRequestOut;
-};
-
-export type RequestApprovalResponse = RequestApprovalResponses[keyof RequestApprovalResponses];
-
-export type PostSetResultsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Set Id
-         */
-        set_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/results';
-};
-
-export type PostSetResultsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type PostSetResultsError = PostSetResultsErrors[keyof PostSetResultsErrors];
-
-export type PostSetResultsResponses = {
-    /**
-     * Response Post Set Results Api V1 Workspaces  Workspace Id  Post Sets  Set Id  Results Get
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type PostSetResultsResponse = PostSetResultsResponses[keyof PostSetResultsResponses];
-
-export type RewritePostSetData = {
-    body: RewriteIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Set Id
-         */
-        set_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/rewrite';
-};
-
-export type RewritePostSetErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type RewritePostSetError = RewritePostSetErrors[keyof RewritePostSetErrors];
-
-export type RewritePostSetResponses = {
-    /**
-     * Successful Response
-     */
-    202: PostSetOut;
-};
-
-export type RewritePostSetResponse = RewritePostSetResponses[keyof RewritePostSetResponses];
-
-export type ScheduleSetData = {
-    /**
-     * Body
-     */
-    body?: ScheduleSetIn | null;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Set Id
-         */
-        set_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/schedule';
-};
-
-export type ScheduleSetErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ScheduleSetError = ScheduleSetErrors[keyof ScheduleSetErrors];
-
-export type ScheduleSetResponses = {
-    /**
-     * Successful Response
-     */
-    200: ScheduleResult;
-};
-
-export type ScheduleSetResponse = ScheduleSetResponses[keyof ScheduleSetResponses];
-
-export type SetStatusData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Set Id
-         */
-        set_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/status';
-};
-
-export type SetStatusErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type SetStatusError = SetStatusErrors[keyof SetStatusErrors];
-
-export type SetStatusResponses = {
-    /**
-     * Successful Response
-     */
-    200: SetStatusOut;
-};
-
-export type SetStatusResponse = SetStatusResponses[keyof SetStatusResponses];
-
-export type ValidatePostSetData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Set Id
-         */
-        set_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/validate';
-};
-
-export type ValidatePostSetErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ValidatePostSetError = ValidatePostSetErrors[keyof ValidatePostSetErrors];
-
-export type ValidatePostSetResponses = {
-    /**
-     * Successful Response
-     */
-    200: ValidationList;
-};
-
-export type ValidatePostSetResponse = ValidatePostSetResponses[keyof ValidatePostSetResponses];
-
-export type AddVariantData = {
-    body: VariantIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Set Id
-         */
-        set_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/variants';
-};
-
-export type AddVariantErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type AddVariantError = AddVariantErrors[keyof AddVariantErrors];
-
-export type AddVariantResponses = {
-    /**
-     * Successful Response
-     */
-    201: PostSetOut;
-};
-
-export type AddVariantResponse = AddVariantResponses[keyof AddVariantResponses];
-
-export type UpdateVariantData = {
-    body: VariantPatch;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Set Id
-         */
-        set_id: string;
-        /**
-         * Variant Id
-         */
-        variant_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/variants/{variant_id}';
-};
-
-export type UpdateVariantErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type UpdateVariantError = UpdateVariantErrors[keyof UpdateVariantErrors];
-
-export type UpdateVariantResponses = {
-    /**
-     * Successful Response
-     */
-    200: PostSetOut;
-};
-
-export type UpdateVariantResponse = UpdateVariantResponses[keyof UpdateVariantResponses];
-
-export type CreateAbData = {
-    body: AbIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Set Id
-         */
-        set_id: string;
-        /**
-         * Variant Id
-         */
-        variant_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/variants/{variant_id}/ab';
-};
-
-export type CreateAbErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type CreateAbError = CreateAbErrors[keyof CreateAbErrors];
-
-export type CreateAbResponses = {
-    /**
-     * Successful Response
-     */
-    201: PostSetOut;
-};
-
-export type CreateAbResponse = CreateAbResponses[keyof CreateAbResponses];
-
-export type SuggestHashtagsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Set Id
-         */
-        set_id: string;
-        /**
-         * Variant Id
-         */
-        variant_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/variants/{variant_id}/hashtags/suggest';
-};
-
-export type SuggestHashtagsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type SuggestHashtagsError = SuggestHashtagsErrors[keyof SuggestHashtagsErrors];
-
-export type SuggestHashtagsResponses = {
-    /**
-     * Successful Response
-     */
-    200: TagList;
-};
-
-export type SuggestHashtagsResponse = SuggestHashtagsResponses[keyof SuggestHashtagsResponses];
-
-export type SetVariantMediaData = {
-    body: VariantMediaIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Set Id
-         */
-        set_id: string;
-        /**
-         * Variant Id
-         */
-        variant_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/variants/{variant_id}/media';
-};
-
-export type SetVariantMediaErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type SetVariantMediaError = SetVariantMediaErrors[keyof SetVariantMediaErrors];
-
-export type SetVariantMediaResponses = {
-    /**
-     * Successful Response
-     */
-    200: PostSetOut;
-};
-
-export type SetVariantMediaResponse = SetVariantMediaResponses[keyof SetVariantMediaResponses];
-
-export type RegenerateVariantMediaData = {
-    body: RegenerateIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Set Id
-         */
-        set_id: string;
-        /**
-         * Variant Id
-         */
-        variant_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/variants/{variant_id}/media/regenerate';
-};
-
-export type RegenerateVariantMediaErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type RegenerateVariantMediaError = RegenerateVariantMediaErrors[keyof RegenerateVariantMediaErrors];
-
-export type RegenerateVariantMediaResponses = {
-    /**
-     * Successful Response
-     */
-    202: JobList;
-};
-
-export type RegenerateVariantMediaResponse = RegenerateVariantMediaResponses[keyof RegenerateVariantMediaResponses];
-
-export type RegenerateVariantData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Set Id
-         */
-        set_id: string;
-        /**
-         * Variant Id
-         */
-        variant_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/variants/{variant_id}/regenerate';
-};
-
-export type RegenerateVariantErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type RegenerateVariantError = RegenerateVariantErrors[keyof RegenerateVariantErrors];
-
-export type RegenerateVariantResponses = {
-    /**
-     * Successful Response
-     */
-    202: PostSetOut;
-};
-
-export type RegenerateVariantResponse = RegenerateVariantResponses[keyof RegenerateVariantResponses];
-
-export type RewriteVariantData = {
-    body: RewriteIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Set Id
-         */
-        set_id: string;
-        /**
-         * Variant Id
-         */
-        variant_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/variants/{variant_id}/rewrite';
-};
-
-export type RewriteVariantErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type RewriteVariantError = RewriteVariantErrors[keyof RewriteVariantErrors];
-
-export type RewriteVariantResponses = {
-    /**
-     * Successful Response
-     */
-    202: PostSetOut;
-};
-
-export type RewriteVariantResponse = RewriteVariantResponses[keyof RewriteVariantResponses];
-
-export type ListVersionsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Set Id
-         */
-        set_id: string;
-        /**
-         * Variant Id
-         */
-        variant_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/variants/{variant_id}/versions';
-};
-
-export type ListVersionsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListVersionsError = ListVersionsErrors[keyof ListVersionsErrors];
-
-export type ListVersionsResponses = {
-    /**
-     * Successful Response
-     */
-    200: VersionList;
-};
-
-export type ListVersionsResponse = ListVersionsResponses[keyof ListVersionsResponses];
-
-export type CreateVersionData = {
-    body: VersionIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Set Id
-         */
-        set_id: string;
-        /**
-         * Variant Id
-         */
-        variant_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/variants/{variant_id}/versions';
-};
-
-export type CreateVersionErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type CreateVersionError = CreateVersionErrors[keyof CreateVersionErrors];
-
-export type CreateVersionResponses = {
-    /**
-     * Successful Response
-     */
-    201: PostSetOut;
-};
-
-export type CreateVersionResponse = CreateVersionResponses[keyof CreateVersionResponses];
-
-export type DiffVersionsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Set Id
-         */
-        set_id: string;
-        /**
-         * Variant Id
-         */
-        variant_id: string;
-        /**
-         * A
-         */
-        a: string;
-        /**
-         * B
-         */
-        b: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/variants/{variant_id}/versions/{a}/diff/{b}';
-};
-
-export type DiffVersionsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type DiffVersionsError = DiffVersionsErrors[keyof DiffVersionsErrors];
-
-export type DiffVersionsResponses = {
-    /**
-     * Successful Response
-     */
-    200: VersionDiffOut;
-};
-
-export type DiffVersionsResponse = DiffVersionsResponses[keyof DiffVersionsResponses];
-
-export type ListTemplatesData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-templates';
-};
-
-export type ListTemplatesErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListTemplatesError = ListTemplatesErrors[keyof ListTemplatesErrors];
-
-export type ListTemplatesResponses = {
-    /**
-     * Successful Response
-     */
-    200: TemplateList;
-};
-
-export type ListTemplatesResponse = ListTemplatesResponses[keyof ListTemplatesResponses];
-
-export type CreateTemplateData = {
-    body: TemplateIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-templates';
-};
-
-export type CreateTemplateErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type CreateTemplateError = CreateTemplateErrors[keyof CreateTemplateErrors];
-
-export type CreateTemplateResponses = {
-    /**
-     * Successful Response
-     */
-    201: TemplateOut;
-};
-
-export type CreateTemplateResponse = CreateTemplateResponses[keyof CreateTemplateResponses];
-
-export type DeleteTemplateData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Template Id
-         */
-        template_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-templates/{template_id}';
-};
-
-export type DeleteTemplateErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type DeleteTemplateError = DeleteTemplateErrors[keyof DeleteTemplateErrors];
-
-export type DeleteTemplateResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type DeleteTemplateResponse = DeleteTemplateResponses[keyof DeleteTemplateResponses];
-
-export type UpdateTemplateData = {
-    body: TemplatePatch;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Template Id
-         */
-        template_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/post-templates/{template_id}';
-};
-
-export type UpdateTemplateErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type UpdateTemplateError = UpdateTemplateErrors[keyof UpdateTemplateErrors];
-
-export type UpdateTemplateResponses = {
-    /**
-     * Successful Response
-     */
-    200: TemplateOut;
-};
-
-export type UpdateTemplateResponse = UpdateTemplateResponses[keyof UpdateTemplateResponses];
-
-export type PostingSlotsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * Account Id
-         */
-        account_id?: string | null;
-        /**
-         * Group Id
-         */
-        group_id?: string | null;
-        /**
-         * Days
-         */
-        days?: number;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/posting-slots';
-};
-
-export type PostingSlotsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type PostingSlotsError = PostingSlotsErrors[keyof PostingSlotsErrors];
-
-export type PostingSlotsResponses = {
-    /**
-     * Successful Response
-     */
-    200: PostingSlotList;
-};
-
-export type PostingSlotsResponse = PostingSlotsResponses[keyof PostingSlotsResponses];
-
-export type ListPublishedPostsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * Account Id
-         */
-        account_id?: string | null;
-        /**
-         * Group Id
-         */
-        group_id?: string | null;
-        /**
-         * Post Set Id
-         */
-        post_set_id?: string | null;
-        /**
-         * Since
-         */
-        since?: string | null;
-        /**
-         * Limit
-         */
-        limit?: number;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/published-posts';
-};
-
-export type ListPublishedPostsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListPublishedPostsError = ListPublishedPostsErrors[keyof ListPublishedPostsErrors];
-
-export type ListPublishedPostsResponses = {
-    /**
-     * Successful Response
-     */
-    200: PublishedPostList;
-};
-
-export type ListPublishedPostsResponse = ListPublishedPostsResponses[keyof ListPublishedPostsResponses];
-
-export type SandboxCapturesData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * After Id
-         */
-        after_id?: number;
-        /**
-         * Kind
-         */
-        kind?: string | null;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/sandbox/captures';
-};
-
-export type SandboxCapturesErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type SandboxCapturesError = SandboxCapturesErrors[keyof SandboxCapturesErrors];
-
-export type SandboxCapturesResponses = {
-    /**
-     * Successful Response
-     */
-    200: CaptureList;
-};
-
-export type SandboxCapturesResponse = SandboxCapturesResponses[keyof SandboxCapturesResponses];
-
-export type SandboxPollCommentsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/sandbox/poll-comments';
-};
-
-export type SandboxPollCommentsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type SandboxPollCommentsError = SandboxPollCommentsErrors[keyof SandboxPollCommentsErrors];
-
-export type SandboxPollCommentsResponses = {
-    /**
-     * Successful Response
-     */
-    200: PollOut;
-};
-
-export type SandboxPollCommentsResponse = SandboxPollCommentsResponses[keyof SandboxPollCommentsResponses];
-
-export type SandboxSendData = {
-    body: SandboxSendIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/sandbox/telegram/send';
-};
-
-export type SandboxSendErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type SandboxSendError = SandboxSendErrors[keyof SandboxSendErrors];
-
-export type SandboxSendResponses = {
-    /**
-     * Successful Response
-     */
-    200: SandboxResult;
-};
-
-export type SandboxSendResponse = SandboxSendResponses[keyof SandboxSendResponses];
-
-export type SandboxTapData = {
-    body: SandboxTapIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/sandbox/telegram/tap';
-};
-
-export type SandboxTapErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type SandboxTapError = SandboxTapErrors[keyof SandboxTapErrors];
-
-export type SandboxTapResponses = {
-    /**
-     * Successful Response
-     */
-    200: SandboxResult;
-};
-
-export type SandboxTapResponse = SandboxTapResponses[keyof SandboxTapResponses];
-
-export type ListScheduledPostsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * State
-         *
-         * open, or one state
-         */
-        state?: string | null;
-        /**
-         * Account Id
-         */
-        account_id?: string | null;
-        /**
-         * Group Id
-         */
-        group_id?: string | null;
-        /**
-         * Post Set Id
-         */
-        post_set_id?: string | null;
-        /**
-         * From
-         */
-        from?: string | null;
-        /**
-         * To
-         */
-        to?: string | null;
-        /**
-         * Limit
-         */
-        limit?: number;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/scheduled-posts';
-};
-
-export type ListScheduledPostsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListScheduledPostsError = ListScheduledPostsErrors[keyof ListScheduledPostsErrors];
-
-export type ListScheduledPostsResponses = {
-    /**
-     * Successful Response
-     */
-    200: ScheduledPostList;
-};
-
-export type ListScheduledPostsResponse = ListScheduledPostsResponses[keyof ListScheduledPostsResponses];
-
-export type CancelScheduledData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Sp Id
-         */
-        sp_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/scheduled-posts/{sp_id}';
-};
-
-export type CancelScheduledErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type CancelScheduledError = CancelScheduledErrors[keyof CancelScheduledErrors];
-
-export type CancelScheduledResponses = {
-    /**
-     * Successful Response
-     */
-    200: ScheduledPostOut;
-};
-
-export type CancelScheduledResponse = CancelScheduledResponses[keyof CancelScheduledResponses];
-
-export type RescheduleData = {
-    body: RescheduleIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Sp Id
-         */
-        sp_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/scheduled-posts/{sp_id}';
-};
-
-export type RescheduleErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type RescheduleError = RescheduleErrors[keyof RescheduleErrors];
-
-export type RescheduleResponses = {
-    /**
-     * Successful Response
-     */
-    200: ScheduledPostOut;
-};
-
-export type RescheduleResponse = RescheduleResponses[keyof RescheduleResponses];
-
-export type PublishNowData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Sp Id
-         */
-        sp_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/scheduled-posts/{sp_id}/publish-now';
-};
-
-export type PublishNowErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type PublishNowError = PublishNowErrors[keyof PublishNowErrors];
-
-export type PublishNowResponses = {
-    /**
-     * Successful Response
-     */
-    200: ScheduledPostOut;
-};
-
-export type PublishNowResponse = PublishNowResponses[keyof PublishNowResponses];
-
-export type RetryData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Sp Id
-         */
-        sp_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/scheduled-posts/{sp_id}/retry';
-};
-
-export type RetryErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type RetryError = RetryErrors[keyof RetryErrors];
-
-export type RetryResponses = {
-    /**
-     * Successful Response
-     */
-    200: ScheduledPostOut;
-};
-
-export type RetryResponse = RetryResponses[keyof RetryResponses];
-
-export type SecondFactorData = {
-    body: SecondFactorIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/second-factor';
-};
-
-export type SecondFactorErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type SecondFactorError = SecondFactorErrors[keyof SecondFactorErrors];
-
-export type SecondFactorResponses = {
-    /**
-     * Successful Response
-     */
-    200: SecondFactorOut;
-};
-
-export type SecondFactorResponse = SecondFactorResponses[keyof SecondFactorResponses];
-
-export type GetSecondFactorPolicyData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/second-factor-policy';
-};
-
-export type GetSecondFactorPolicyErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type GetSecondFactorPolicyError = GetSecondFactorPolicyErrors[keyof GetSecondFactorPolicyErrors];
-
-export type GetSecondFactorPolicyResponses = {
-    /**
-     * Successful Response
-     */
-    200: SecondFactorPolicy;
-};
-
-export type GetSecondFactorPolicyResponse = GetSecondFactorPolicyResponses[keyof GetSecondFactorPolicyResponses];
-
-export type PutSecondFactorPolicyData = {
-    body: SecondFactorPolicyIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/second-factor-policy';
-};
-
-export type PutSecondFactorPolicyErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type PutSecondFactorPolicyError = PutSecondFactorPolicyErrors[keyof PutSecondFactorPolicyErrors];
-
-export type PutSecondFactorPolicyResponses = {
-    /**
-     * Successful Response
-     */
-    200: SecondFactorPolicy;
-};
-
-export type PutSecondFactorPolicyResponse = PutSecondFactorPolicyResponses[keyof PutSecondFactorPolicyResponses];
-
-export type SecurityAlertsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/security-alerts';
-};
-
-export type SecurityAlertsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type SecurityAlertsError = SecurityAlertsErrors[keyof SecurityAlertsErrors];
-
-export type SecurityAlertsResponses = {
-    /**
-     * Response Security Alerts Api V1 Workspaces  Workspace Id  Security Alerts Get
-     *
-     * Successful Response
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type SecurityAlertsResponse = SecurityAlertsResponses[keyof SecurityAlertsResponses];
-
-export type ListAccountsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
-    query?: {
-        /**
-         * Platform
-         */
-        platform?: Platform | null;
-        /**
-         * Status
-         */
-        status?: AccountStatus | null;
-        /**
-         * Group Id
-         */
-        group_id?: string | null;
-    };
-    url: '/api/v1/workspaces/{workspace_id}/social-accounts';
-};
-
-export type ListAccountsErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ListAccountsError = ListAccountsErrors[keyof ListAccountsErrors];
-
-export type ListAccountsResponses = {
-    /**
-     * Successful Response
-     */
-    200: PageAccountOut;
-};
-
-export type ListAccountsResponse = ListAccountsResponses[keyof ListAccountsResponses];
-
-export type ConnectAccountData = {
-    body: ConnectIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
         platform: Platform;
     };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/social-accounts/connect/{platform}';
-};
-
-export type ConnectAccountErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ConnectAccountError = ConnectAccountErrors[keyof ConnectAccountErrors];
-
-export type ConnectAccountResponses = {
-    /**
-     * Successful Response
-     */
-    200: ConnectOut;
-};
-
-export type ConnectAccountResponse = ConnectAccountResponses[keyof ConnectAccountResponses];
-
-export type SignInAccountData = {
-    body: SignInIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        platform: Platform;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/social-accounts/connect/{platform}/sign-in';
-};
-
-export type SignInAccountErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type SignInAccountError = SignInAccountErrors[keyof SignInAccountErrors];
-
-export type SignInAccountResponses = {
-    /**
-     * Successful Response
-     */
-    200: SignInOut;
-};
-
-export type SignInAccountResponse = SignInAccountResponses[keyof SignInAccountResponses];
-
-export type DisconnectAccountData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Account Id
-         */
-        account_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/social-accounts/{account_id}';
-};
-
-export type DisconnectAccountErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type DisconnectAccountError = DisconnectAccountErrors[keyof DisconnectAccountErrors];
-
-export type DisconnectAccountResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type DisconnectAccountResponse = DisconnectAccountResponses[keyof DisconnectAccountResponses];
-
-export type GetAccountData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Account Id
-         */
-        account_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/social-accounts/{account_id}';
-};
-
-export type GetAccountErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type GetAccountError = GetAccountErrors[keyof GetAccountErrors];
-
-export type GetAccountResponses = {
-    /**
-     * Successful Response
-     */
-    200: AccountOut;
-};
-
-export type GetAccountResponse = GetAccountResponses[keyof GetAccountResponses];
-
-export type UpdateAccountData = {
-    body: AccountPatch;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Account Id
-         */
-        account_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/social-accounts/{account_id}';
-};
-
-export type UpdateAccountErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type UpdateAccountError = UpdateAccountErrors[keyof UpdateAccountErrors];
-
-export type UpdateAccountResponses = {
-    /**
-     * Successful Response
-     */
-    200: AccountOut;
-};
-
-export type UpdateAccountResponse = UpdateAccountResponses[keyof UpdateAccountResponses];
-
-export type AccountCapabilitiesData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Account Id
-         */
-        account_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/social-accounts/{account_id}/capabilities';
-};
-
-export type AccountCapabilitiesErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type AccountCapabilitiesError = AccountCapabilitiesErrors[keyof AccountCapabilitiesErrors];
-
-export type AccountCapabilitiesResponses = {
-    /**
-     * Successful Response
-     */
-    200: PlatformCapabilities;
-};
-
-export type AccountCapabilitiesResponse = AccountCapabilitiesResponses[keyof AccountCapabilitiesResponses];
-
-export type CheckAccountHealthData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Account Id
-         */
-        account_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/social-accounts/{account_id}/health/check';
-};
-
-export type CheckAccountHealthErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type CheckAccountHealthError = CheckAccountHealthErrors[keyof CheckAccountHealthErrors];
-
-export type CheckAccountHealthResponses = {
-    /**
-     * Successful Response
-     */
-    200: AccountOut;
-};
-
-export type CheckAccountHealthResponse = CheckAccountHealthResponses[keyof CheckAccountHealthResponses];
-
-export type ReauthorizeAccountData = {
-    body: ConnectIn;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Account Id
-         */
-        account_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/social-accounts/{account_id}/reauthorize';
-};
-
-export type ReauthorizeAccountErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ReauthorizeAccountError = ReauthorizeAccountErrors[keyof ReauthorizeAccountErrors];
-
-export type ReauthorizeAccountResponses = {
-    /**
-     * Successful Response
-     */
-    200: ConnectOut;
-};
-
-export type ReauthorizeAccountResponse = ReauthorizeAccountResponses[keyof ReauthorizeAccountResponses];
-
-export type AccountSettingsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Account Id
-         */
-        account_id: string;
-    };
     query?: {
         /**
-         * Via Group Id
+         * Code
          */
-        via_group_id?: string | null;
+        code?: string | null;
+        /**
+         * State
+         */
+        state?: string | null;
+        /**
+         * Error
+         */
+        error?: string | null;
     };
-    url: '/api/v1/workspaces/{workspace_id}/social-accounts/{account_id}/settings';
+    url: '/api/v1/social-accounts/oauth/{platform}/callback';
 };
 
-export type AccountSettingsErrors = {
+export type ConnectCallbackErrors = {
     /**
      * Error envelope
      */
     default: ErrorEnvelope;
 };
 
-export type AccountSettingsError = AccountSettingsErrors[keyof AccountSettingsErrors];
+export type ConnectCallbackError = ConnectCallbackErrors[keyof ConnectCallbackErrors];
 
-export type AccountSettingsResponses = {
+export type ConnectCallbackResponses = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ConnectCallbackResponse = ConnectCallbackResponses[keyof ConnectCallbackResponses];
+
+export type CompleteConnectData = {
+    body: CompleteIn;
+    path?: never;
+    query?: never;
+    url: '/api/v1/social-accounts/connect/complete';
+};
+
+export type CompleteConnectErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type CompleteConnectError = CompleteConnectErrors[keyof CompleteConnectErrors];
+
+export type CompleteConnectResponses = {
     /**
      * Successful Response
      */
-    200: PageResolvedOut;
+    200: CompleteOut;
 };
 
-export type AccountSettingsResponse = AccountSettingsResponses[keyof AccountSettingsResponses];
+export type CompleteConnectResponse = CompleteConnectResponses[keyof CompleteConnectResponses];
 
-export type SlotProposalsData = {
+export type ConnectChoicesData = {
     body?: never;
-    path: {
+    path?: never;
+    query: {
         /**
-         * Workspace Id
+         * Connect Code
          */
-        workspace_id: string;
-        /**
-         * Account Id
-         */
-        account_id: string;
+        connect_code: string;
     };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/social-accounts/{account_id}/slot-proposals';
+    url: '/api/v1/social-accounts/connect/choices';
 };
 
-export type SlotProposalsErrors = {
+export type ConnectChoicesErrors = {
     /**
      * Error envelope
      */
     default: ErrorEnvelope;
 };
 
-export type SlotProposalsError = SlotProposalsErrors[keyof SlotProposalsErrors];
+export type ConnectChoicesError = ConnectChoicesErrors[keyof ConnectChoicesErrors];
 
-export type SlotProposalsResponses = {
+export type ConnectChoicesResponses = {
     /**
      * Successful Response
      */
-    200: SlotProposalsOut;
+    200: ConnectChoiceList;
 };
 
-export type SlotProposalsResponse = SlotProposalsResponses[keyof SlotProposalsResponses];
+export type ConnectChoicesResponse = ConnectChoicesResponses[keyof ConnectChoicesResponses];
 
-export type ListOauthAppsData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-    };
+export type ConnectChooseManyData = {
+    body: ChooseManyIn;
+    path?: never;
     query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/social-oauth-apps';
+    url: '/api/v1/social-accounts/connect/choose-many';
 };
 
-export type ListOauthAppsErrors = {
+export type ConnectChooseManyErrors = {
     /**
      * Error envelope
      */
     default: ErrorEnvelope;
 };
 
-export type ListOauthAppsError = ListOauthAppsErrors[keyof ListOauthAppsErrors];
+export type ConnectChooseManyError = ConnectChooseManyErrors[keyof ConnectChooseManyErrors];
 
-export type ListOauthAppsResponses = {
+export type ConnectChooseManyResponses = {
     /**
      * Successful Response
      */
-    200: PageOAuthAppOut;
+    200: ChooseManyOut;
 };
 
-export type ListOauthAppsResponse = ListOauthAppsResponses[keyof ListOauthAppsResponses];
-
-export type SaveOauthAppData = {
-    body: OAuthAppInWritable;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        provider: OAuthProvider;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/social-oauth-apps/{provider}';
-};
-
-export type SaveOauthAppErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type SaveOauthAppError = SaveOauthAppErrors[keyof SaveOauthAppErrors];
-
-export type SaveOauthAppResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type SaveOauthAppResponse = SaveOauthAppResponses[keyof SaveOauthAppResponses];
+export type ConnectChooseManyResponse = ConnectChooseManyResponses[keyof ConnectChooseManyResponses];
 
 export type ListSourcesData = {
     body?: never;
@@ -15750,40 +10247,6 @@ export type UpdateSourceResponses = {
 
 export type UpdateSourceResponse = UpdateSourceResponses[keyof UpdateSourceResponses];
 
-export type FetchSourceData = {
-    body?: never;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Source Id
-         */
-        source_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/sources/{source_id}/fetch';
-};
-
-export type FetchSourceErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type FetchSourceError = FetchSourceErrors[keyof FetchSourceErrors];
-
-export type FetchSourceResponses = {
-    /**
-     * Successful Response
-     */
-    202: FetchQueuedOut;
-};
-
-export type FetchSourceResponse = FetchSourceResponses[keyof FetchSourceResponses];
-
 export type SetSourceGroupsData = {
     body: SourceGroupsIn;
     path: {
@@ -15817,6 +10280,40 @@ export type SetSourceGroupsResponses = {
 };
 
 export type SetSourceGroupsResponse = SetSourceGroupsResponses[keyof SetSourceGroupsResponses];
+
+export type FetchSourceData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Source Id
+         */
+        source_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/sources/{source_id}/fetch';
+};
+
+export type FetchSourceErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type FetchSourceError = FetchSourceErrors[keyof FetchSourceErrors];
+
+export type FetchSourceResponses = {
+    /**
+     * Successful Response
+     */
+    202: FetchQueuedOut;
+};
+
+export type FetchSourceResponse = FetchSourceResponses[keyof FetchSourceResponses];
 
 export type SourceHealthData = {
     body?: never;
@@ -15852,7 +10349,7 @@ export type SourceHealthResponses = {
 
 export type SourceHealthResponse = SourceHealthResponses[keyof SourceHealthResponses];
 
-export type UnarchiveWorkspaceData = {
+export type TrendingData = {
     body?: never;
     path: {
         /**
@@ -15860,29 +10357,1157 @@ export type UnarchiveWorkspaceData = {
          */
         workspace_id: string;
     };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/unarchive';
+    query?: {
+        /**
+         * Group Id
+         */
+        group_id?: string | null;
+        /**
+         * Hours
+         */
+        hours?: number;
+        /**
+         * Min Relevance
+         */
+        min_relevance?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/content-items/trending';
 };
 
-export type UnarchiveWorkspaceErrors = {
+export type TrendingErrors = {
     /**
      * Error envelope
      */
     default: ErrorEnvelope;
 };
 
-export type UnarchiveWorkspaceError = UnarchiveWorkspaceErrors[keyof UnarchiveWorkspaceErrors];
+export type TrendingError = TrendingErrors[keyof TrendingErrors];
 
-export type UnarchiveWorkspaceResponses = {
+export type TrendingResponses = {
     /**
      * Successful Response
      */
-    200: WorkspaceOut;
+    200: ContentItemList;
 };
 
-export type UnarchiveWorkspaceResponse = UnarchiveWorkspaceResponses[keyof UnarchiveWorkspaceResponses];
+export type TrendingResponse = TrendingResponses[keyof TrendingResponses];
 
-export type ListWebhooksData = {
+export type ContentStatsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Group Id
+         */
+        group_id?: string | null;
+        /**
+         * Days
+         */
+        days?: number;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/content-items/stats';
+};
+
+export type ContentStatsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ContentStatsError = ContentStatsErrors[keyof ContentStatsErrors];
+
+export type ContentStatsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ContentStatsOut;
+};
+
+export type ContentStatsResponse = ContentStatsResponses[keyof ContentStatsResponses];
+
+export type ListContentItemsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Group Id
+         */
+        group_id?: string | null;
+        /**
+         * Source Id
+         */
+        source_id?: string | null;
+        /**
+         * Topic
+         */
+        topic?: string | null;
+        /**
+         * State
+         */
+        state?: Array<ItemState> | null;
+        /**
+         * Min Relevance
+         */
+        min_relevance?: number | null;
+        /**
+         * Since
+         */
+        since?: string | null;
+        /**
+         * Include Dismissed
+         */
+        include_dismissed?: boolean;
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Cursor
+         */
+        cursor?: string | null;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/content-items';
+};
+
+export type ListContentItemsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListContentItemsError = ListContentItemsErrors[keyof ListContentItemsErrors];
+
+export type ListContentItemsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ContentItemPage;
+};
+
+export type ListContentItemsResponse = ListContentItemsResponses[keyof ListContentItemsResponses];
+
+export type GetContentItemData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Item Id
+         */
+        item_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/content-items/{item_id}';
+};
+
+export type GetContentItemErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type GetContentItemError = GetContentItemErrors[keyof GetContentItemErrors];
+
+export type GetContentItemResponses = {
+    /**
+     * Successful Response
+     */
+    200: ContentItemOut;
+};
+
+export type GetContentItemResponse = GetContentItemResponses[keyof GetContentItemResponses];
+
+export type DismissContentItemData = {
+    /**
+     * Body
+     */
+    body?: DismissIn | null;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Item Id
+         */
+        item_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/content-items/{item_id}/dismiss';
+};
+
+export type DismissContentItemErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type DismissContentItemError = DismissContentItemErrors[keyof DismissContentItemErrors];
+
+export type DismissContentItemResponses = {
+    /**
+     * Successful Response
+     */
+    200: ContentItemOut;
+};
+
+export type DismissContentItemResponse = DismissContentItemResponses[keyof DismissContentItemResponses];
+
+export type ListPillarsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Group Id
+         */
+        group_id?: string | null;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/content-pillars';
+};
+
+export type ListPillarsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListPillarsError = ListPillarsErrors[keyof ListPillarsErrors];
+
+export type ListPillarsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PillarList;
+};
+
+export type ListPillarsResponse = ListPillarsResponses[keyof ListPillarsResponses];
+
+export type CreatePillarData = {
+    body: PillarIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/content-pillars';
+};
+
+export type CreatePillarErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type CreatePillarError = CreatePillarErrors[keyof CreatePillarErrors];
+
+export type CreatePillarResponses = {
+    /**
+     * Successful Response
+     */
+    201: PillarOut;
+};
+
+export type CreatePillarResponse = CreatePillarResponses[keyof CreatePillarResponses];
+
+export type DeletePillarData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Pillar Id
+         */
+        pillar_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/content-pillars/{pillar_id}';
+};
+
+export type DeletePillarErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type DeletePillarError = DeletePillarErrors[keyof DeletePillarErrors];
+
+export type DeletePillarResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeletePillarResponse = DeletePillarResponses[keyof DeletePillarResponses];
+
+export type UpdatePillarData = {
+    body: PillarPatch;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Pillar Id
+         */
+        pillar_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/content-pillars/{pillar_id}';
+};
+
+export type UpdatePillarErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type UpdatePillarError = UpdatePillarErrors[keyof UpdatePillarErrors];
+
+export type UpdatePillarResponses = {
+    /**
+     * Successful Response
+     */
+    200: PillarOut;
+};
+
+export type UpdatePillarResponse = UpdatePillarResponses[keyof UpdatePillarResponses];
+
+export type ListPostSetsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * State
+         */
+        state?: string | null;
+        /**
+         * Account Id
+         */
+        account_id?: string | null;
+        /**
+         * Group Id
+         */
+        group_id?: string | null;
+        /**
+         * Include Archived
+         */
+        include_archived?: boolean;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/post-sets';
+};
+
+export type ListPostSetsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListPostSetsError = ListPostSetsErrors[keyof ListPostSetsErrors];
+
+export type ListPostSetsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PostSetList;
+};
+
+export type ListPostSetsResponse = ListPostSetsResponses[keyof ListPostSetsResponses];
+
+export type CreatePostSetData = {
+    body: PostSetIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-sets';
+};
+
+export type CreatePostSetErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type CreatePostSetError = CreatePostSetErrors[keyof CreatePostSetErrors];
+
+export type CreatePostSetResponses = {
+    /**
+     * Successful Response
+     */
+    201: PostSetOut;
+};
+
+export type CreatePostSetResponse = CreatePostSetResponses[keyof CreatePostSetResponses];
+
+export type ArchivePostSetData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Set Id
+         */
+        set_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}';
+};
+
+export type ArchivePostSetErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ArchivePostSetError = ArchivePostSetErrors[keyof ArchivePostSetErrors];
+
+export type ArchivePostSetResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type ArchivePostSetResponse = ArchivePostSetResponses[keyof ArchivePostSetResponses];
+
+export type GetPostSetData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Set Id
+         */
+        set_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}';
+};
+
+export type GetPostSetErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type GetPostSetError = GetPostSetErrors[keyof GetPostSetErrors];
+
+export type GetPostSetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PostSetOut;
+};
+
+export type GetPostSetResponse = GetPostSetResponses[keyof GetPostSetResponses];
+
+export type UpdatePostSetData = {
+    body: PostSetPatch;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Set Id
+         */
+        set_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}';
+};
+
+export type UpdatePostSetErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type UpdatePostSetError = UpdatePostSetErrors[keyof UpdatePostSetErrors];
+
+export type UpdatePostSetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PostSetOut;
+};
+
+export type UpdatePostSetResponse = UpdatePostSetResponses[keyof UpdatePostSetResponses];
+
+export type GeneratePostSetData = {
+    /**
+     * Body
+     */
+    body?: SparlbyApiV1RoutersPostsGenerateIn | null;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Set Id
+         */
+        set_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/generate';
+};
+
+export type GeneratePostSetErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type GeneratePostSetError = GeneratePostSetErrors[keyof GeneratePostSetErrors];
+
+export type GeneratePostSetResponses = {
+    /**
+     * Successful Response
+     */
+    202: PostSetOut;
+};
+
+export type GeneratePostSetResponse = GeneratePostSetResponses[keyof GeneratePostSetResponses];
+
+export type RewritePostSetData = {
+    body: RewriteIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Set Id
+         */
+        set_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/rewrite';
+};
+
+export type RewritePostSetErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type RewritePostSetError = RewritePostSetErrors[keyof RewritePostSetErrors];
+
+export type RewritePostSetResponses = {
+    /**
+     * Successful Response
+     */
+    202: PostSetOut;
+};
+
+export type RewritePostSetResponse = RewritePostSetResponses[keyof RewritePostSetResponses];
+
+export type ValidatePostSetData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Set Id
+         */
+        set_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/validate';
+};
+
+export type ValidatePostSetErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ValidatePostSetError = ValidatePostSetErrors[keyof ValidatePostSetErrors];
+
+export type ValidatePostSetResponses = {
+    /**
+     * Successful Response
+     */
+    200: ValidationList;
+};
+
+export type ValidatePostSetResponse = ValidatePostSetResponses[keyof ValidatePostSetResponses];
+
+export type AddVariantData = {
+    body: VariantIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Set Id
+         */
+        set_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/variants';
+};
+
+export type AddVariantErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type AddVariantError = AddVariantErrors[keyof AddVariantErrors];
+
+export type AddVariantResponses = {
+    /**
+     * Successful Response
+     */
+    201: PostSetOut;
+};
+
+export type AddVariantResponse = AddVariantResponses[keyof AddVariantResponses];
+
+export type UpdateVariantData = {
+    body: VariantPatch;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Set Id
+         */
+        set_id: string;
+        /**
+         * Variant Id
+         */
+        variant_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/variants/{variant_id}';
+};
+
+export type UpdateVariantErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type UpdateVariantError = UpdateVariantErrors[keyof UpdateVariantErrors];
+
+export type UpdateVariantResponses = {
+    /**
+     * Successful Response
+     */
+    200: PostSetOut;
+};
+
+export type UpdateVariantResponse = UpdateVariantResponses[keyof UpdateVariantResponses];
+
+export type ListVersionsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Set Id
+         */
+        set_id: string;
+        /**
+         * Variant Id
+         */
+        variant_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/variants/{variant_id}/versions';
+};
+
+export type ListVersionsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListVersionsError = ListVersionsErrors[keyof ListVersionsErrors];
+
+export type ListVersionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: VersionList;
+};
+
+export type ListVersionsResponse = ListVersionsResponses[keyof ListVersionsResponses];
+
+export type CreateVersionData = {
+    body: VersionIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Set Id
+         */
+        set_id: string;
+        /**
+         * Variant Id
+         */
+        variant_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/variants/{variant_id}/versions';
+};
+
+export type CreateVersionErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type CreateVersionError = CreateVersionErrors[keyof CreateVersionErrors];
+
+export type CreateVersionResponses = {
+    /**
+     * Successful Response
+     */
+    201: PostSetOut;
+};
+
+export type CreateVersionResponse = CreateVersionResponses[keyof CreateVersionResponses];
+
+export type DiffVersionsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Set Id
+         */
+        set_id: string;
+        /**
+         * Variant Id
+         */
+        variant_id: string;
+        /**
+         * A
+         */
+        a: string;
+        /**
+         * B
+         */
+        b: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/variants/{variant_id}/versions/{a}/diff/{b}';
+};
+
+export type DiffVersionsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type DiffVersionsError = DiffVersionsErrors[keyof DiffVersionsErrors];
+
+export type DiffVersionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: VersionDiffOut;
+};
+
+export type DiffVersionsResponse = DiffVersionsResponses[keyof DiffVersionsResponses];
+
+export type RewriteVariantData = {
+    body: RewriteIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Set Id
+         */
+        set_id: string;
+        /**
+         * Variant Id
+         */
+        variant_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/variants/{variant_id}/rewrite';
+};
+
+export type RewriteVariantErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type RewriteVariantError = RewriteVariantErrors[keyof RewriteVariantErrors];
+
+export type RewriteVariantResponses = {
+    /**
+     * Successful Response
+     */
+    202: PostSetOut;
+};
+
+export type RewriteVariantResponse = RewriteVariantResponses[keyof RewriteVariantResponses];
+
+export type RegenerateVariantData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Set Id
+         */
+        set_id: string;
+        /**
+         * Variant Id
+         */
+        variant_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/variants/{variant_id}/regenerate';
+};
+
+export type RegenerateVariantErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type RegenerateVariantError = RegenerateVariantErrors[keyof RegenerateVariantErrors];
+
+export type RegenerateVariantResponses = {
+    /**
+     * Successful Response
+     */
+    202: PostSetOut;
+};
+
+export type RegenerateVariantResponse = RegenerateVariantResponses[keyof RegenerateVariantResponses];
+
+export type SuggestHashtagsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Set Id
+         */
+        set_id: string;
+        /**
+         * Variant Id
+         */
+        variant_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/variants/{variant_id}/hashtags/suggest';
+};
+
+export type SuggestHashtagsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type SuggestHashtagsError = SuggestHashtagsErrors[keyof SuggestHashtagsErrors];
+
+export type SuggestHashtagsResponses = {
+    /**
+     * Successful Response
+     */
+    200: TagList;
+};
+
+export type SuggestHashtagsResponse = SuggestHashtagsResponses[keyof SuggestHashtagsResponses];
+
+export type ListVoicesData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Scope Type
+         */
+        scope_type?: VoiceScope | null;
+        /**
+         * Scope Id
+         */
+        scope_id?: string | null;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/brand-voices';
+};
+
+export type ListVoicesErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListVoicesError = ListVoicesErrors[keyof ListVoicesErrors];
+
+export type ListVoicesResponses = {
+    /**
+     * Successful Response
+     */
+    200: VoiceList;
+};
+
+export type ListVoicesResponse = ListVoicesResponses[keyof ListVoicesResponses];
+
+export type CreateVoiceData = {
+    body: VoiceIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/brand-voices';
+};
+
+export type CreateVoiceErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type CreateVoiceError = CreateVoiceErrors[keyof CreateVoiceErrors];
+
+export type CreateVoiceResponses = {
+    /**
+     * Successful Response
+     */
+    201: VoiceOut;
+};
+
+export type CreateVoiceResponse = CreateVoiceResponses[keyof CreateVoiceResponses];
+
+export type DeleteVoiceData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Voice Id
+         */
+        voice_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/brand-voices/{voice_id}';
+};
+
+export type DeleteVoiceErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type DeleteVoiceError = DeleteVoiceErrors[keyof DeleteVoiceErrors];
+
+export type DeleteVoiceResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteVoiceResponse = DeleteVoiceResponses[keyof DeleteVoiceResponses];
+
+export type UpdateVoiceData = {
+    body: VoicePatch;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Voice Id
+         */
+        voice_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/brand-voices/{voice_id}';
+};
+
+export type UpdateVoiceErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type UpdateVoiceError = UpdateVoiceErrors[keyof UpdateVoiceErrors];
+
+export type UpdateVoiceResponses = {
+    /**
+     * Successful Response
+     */
+    200: VoiceOut;
+};
+
+export type UpdateVoiceResponse = UpdateVoiceResponses[keyof UpdateVoiceResponses];
+
+export type SampleVoiceData = {
+    body: VoiceSampleIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Voice Id
+         */
+        voice_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/brand-voices/{voice_id}/sample';
+};
+
+export type SampleVoiceErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type SampleVoiceError = SampleVoiceErrors[keyof SampleVoiceErrors];
+
+export type SampleVoiceResponses = {
+    /**
+     * Successful Response
+     */
+    200: VoiceSampleOut;
+};
+
+export type SampleVoiceResponse = SampleVoiceResponses[keyof SampleVoiceResponses];
+
+export type SetAgentModelData = {
+    body: AgentModelIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Agent Key
+         */
+        agent_key: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/agents/{agent_key}';
+};
+
+export type SetAgentModelErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type SetAgentModelError = SetAgentModelErrors[keyof SetAgentModelErrors];
+
+export type SetAgentModelResponses = {
+    /**
+     * Successful Response
+     */
+    200: AgentOut;
+};
+
+export type SetAgentModelResponse = SetAgentModelResponses[keyof SetAgentModelResponses];
+
+export type ListAgentsData = {
     body?: never;
     path: {
         /**
@@ -15891,21 +11516,1744 @@ export type ListWebhooksData = {
         workspace_id: string;
     };
     query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/webhooks';
+    url: '/api/v1/workspaces/{workspace_id}/agents';
 };
 
-export type ListWebhooksErrors = {
+export type ListAgentsErrors = {
     /**
      * Error envelope
      */
     default: ErrorEnvelope;
 };
 
-export type ListWebhooksError = ListWebhooksErrors[keyof ListWebhooksErrors];
+export type ListAgentsError = ListAgentsErrors[keyof ListAgentsErrors];
 
-export type ListWebhooksResponses = {
+export type ListAgentsResponses = {
     /**
-     * Response List Webhooks Api V1 Workspaces  Workspace Id  Webhooks Get
+     * Successful Response
+     */
+    200: AgentList;
+};
+
+export type ListAgentsResponse = ListAgentsResponses[keyof ListAgentsResponses];
+
+export type ListAgentRunsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Workflow
+         */
+        workflow?: string | null;
+        /**
+         * State
+         */
+        state?: string | null;
+        /**
+         * Subject Id
+         */
+        subject_id?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/agent-runs';
+};
+
+export type ListAgentRunsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListAgentRunsError = ListAgentRunsErrors[keyof ListAgentRunsErrors];
+
+export type ListAgentRunsResponses = {
+    /**
+     * Successful Response
+     */
+    200: RunList;
+};
+
+export type ListAgentRunsResponse = ListAgentRunsResponses[keyof ListAgentRunsResponses];
+
+export type AgentCostsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * From
+         */
+        from?: string | null;
+        /**
+         * To
+         */
+        to?: string | null;
+        /**
+         * Account Id
+         */
+        account_id?: string | null;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/agent-runs/costs';
+};
+
+export type AgentCostsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type AgentCostsError = AgentCostsErrors[keyof AgentCostsErrors];
+
+export type AgentCostsResponses = {
+    /**
+     * Successful Response
+     */
+    200: CostReportOut;
+};
+
+export type AgentCostsResponse = AgentCostsResponses[keyof AgentCostsResponses];
+
+export type AbortAgentRunData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Run Id
+         */
+        run_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/agent-runs/{run_id}/abort';
+};
+
+export type AbortAgentRunErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type AbortAgentRunError = AbortAgentRunErrors[keyof AbortAgentRunErrors];
+
+export type AbortAgentRunResponses = {
+    /**
+     * Successful Response
+     */
+    200: RunOut;
+};
+
+export type AbortAgentRunResponse = AbortAgentRunResponses[keyof AbortAgentRunResponses];
+
+export type RetryAgentRunData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Run Id
+         */
+        run_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/agent-runs/{run_id}/retry';
+};
+
+export type RetryAgentRunErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type RetryAgentRunError = RetryAgentRunErrors[keyof RetryAgentRunErrors];
+
+export type RetryAgentRunResponses = {
+    /**
+     * Successful Response
+     */
+    202: PostSetOut;
+};
+
+export type RetryAgentRunResponse = RetryAgentRunResponses[keyof RetryAgentRunResponses];
+
+export type OrchestratePostSetData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Set Id
+         */
+        set_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/orchestrate';
+};
+
+export type OrchestratePostSetErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type OrchestratePostSetError = OrchestratePostSetErrors[keyof OrchestratePostSetErrors];
+
+export type OrchestratePostSetResponses = {
+    /**
+     * Successful Response
+     */
+    202: RunStarted;
+};
+
+export type OrchestratePostSetResponse = OrchestratePostSetResponses[keyof OrchestratePostSetResponses];
+
+export type ResumeOrchestrationData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Run Id
+         */
+        run_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/agent-runs/{run_id}/resume';
+};
+
+export type ResumeOrchestrationErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ResumeOrchestrationError = ResumeOrchestrationErrors[keyof ResumeOrchestrationErrors];
+
+export type ResumeOrchestrationResponses = {
+    /**
+     * Successful Response
+     */
+    202: RunStarted;
+};
+
+export type ResumeOrchestrationResponse = ResumeOrchestrationResponses[keyof ResumeOrchestrationResponses];
+
+export type SlotProposalsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Account Id
+         */
+        account_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/social-accounts/{account_id}/slot-proposals';
+};
+
+export type SlotProposalsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type SlotProposalsError = SlotProposalsErrors[keyof SlotProposalsErrors];
+
+export type SlotProposalsResponses = {
+    /**
+     * Successful Response
+     */
+    200: SlotProposalsOut;
+};
+
+export type SlotProposalsResponse = SlotProposalsResponses[keyof SlotProposalsResponses];
+
+export type GetAgentRunData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Run Id
+         */
+        run_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/agent-runs/{run_id}';
+};
+
+export type GetAgentRunErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type GetAgentRunError = GetAgentRunErrors[keyof GetAgentRunErrors];
+
+export type GetAgentRunResponses = {
+    /**
+     * Successful Response
+     */
+    200: RunOut;
+};
+
+export type GetAgentRunResponse = GetAgentRunResponses[keyof GetAgentRunResponses];
+
+export type ListPlatformsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/platforms';
+};
+
+export type ListPlatformsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListPlatformsError = ListPlatformsErrors[keyof ListPlatformsErrors];
+
+export type ListPlatformsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PlatformList;
+};
+
+export type ListPlatformsResponse = ListPlatformsResponses[keyof ListPlatformsResponses];
+
+export type PlatformSkillData = {
+    body?: never;
+    path: {
+        platform: Platform;
+        /**
+         * Role
+         */
+        role: string;
+    };
+    query?: never;
+    url: '/api/v1/platforms/{platform}/skills/{role}';
+};
+
+export type PlatformSkillErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type PlatformSkillError = PlatformSkillErrors[keyof PlatformSkillErrors];
+
+export type PlatformSkillResponses = {
+    /**
+     * Successful Response
+     */
+    200: SkillTextOut;
+};
+
+export type PlatformSkillResponse = PlatformSkillResponses[keyof PlatformSkillResponses];
+
+export type ListHashtagsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Status
+         */
+        status?: 'allowed' | 'preferred' | 'banned' | null;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/hashtags';
+};
+
+export type ListHashtagsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListHashtagsError = ListHashtagsErrors[keyof ListHashtagsErrors];
+
+export type ListHashtagsResponses = {
+    /**
+     * Successful Response
+     */
+    200: HashtagList;
+};
+
+export type ListHashtagsResponse = ListHashtagsResponses[keyof ListHashtagsResponses];
+
+export type PutHashtagData = {
+    body: HashtagIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/hashtags';
+};
+
+export type PutHashtagErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type PutHashtagError = PutHashtagErrors[keyof PutHashtagErrors];
+
+export type PutHashtagResponses = {
+    /**
+     * Successful Response
+     */
+    200: HashtagOut;
+};
+
+export type PutHashtagResponse = PutHashtagResponses[keyof PutHashtagResponses];
+
+export type HashtagStatsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Social Account Id
+         */
+        social_account_id?: string | null;
+        /**
+         * Tag
+         */
+        tag?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/hashtags/stats';
+};
+
+export type HashtagStatsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type HashtagStatsError = HashtagStatsErrors[keyof HashtagStatsErrors];
+
+export type HashtagStatsResponses = {
+    /**
+     * Successful Response
+     */
+    200: HashtagStatList;
+};
+
+export type HashtagStatsResponse = HashtagStatsResponses[keyof HashtagStatsResponses];
+
+export type DeleteHashtagData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Hashtag Id
+         */
+        hashtag_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/hashtags/{hashtag_id}';
+};
+
+export type DeleteHashtagErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type DeleteHashtagError = DeleteHashtagErrors[keyof DeleteHashtagErrors];
+
+export type DeleteHashtagResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteHashtagResponse = DeleteHashtagResponses[keyof DeleteHashtagResponses];
+
+export type ListTemplatesData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-templates';
+};
+
+export type ListTemplatesErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListTemplatesError = ListTemplatesErrors[keyof ListTemplatesErrors];
+
+export type ListTemplatesResponses = {
+    /**
+     * Successful Response
+     */
+    200: TemplateList;
+};
+
+export type ListTemplatesResponse = ListTemplatesResponses[keyof ListTemplatesResponses];
+
+export type CreateTemplateData = {
+    body: TemplateIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-templates';
+};
+
+export type CreateTemplateErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type CreateTemplateError = CreateTemplateErrors[keyof CreateTemplateErrors];
+
+export type CreateTemplateResponses = {
+    /**
+     * Successful Response
+     */
+    201: TemplateOut;
+};
+
+export type CreateTemplateResponse = CreateTemplateResponses[keyof CreateTemplateResponses];
+
+export type DeleteTemplateData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Template Id
+         */
+        template_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-templates/{template_id}';
+};
+
+export type DeleteTemplateErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type DeleteTemplateError = DeleteTemplateErrors[keyof DeleteTemplateErrors];
+
+export type DeleteTemplateResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteTemplateResponse = DeleteTemplateResponses[keyof DeleteTemplateResponses];
+
+export type UpdateTemplateData = {
+    body: TemplatePatch;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Template Id
+         */
+        template_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-templates/{template_id}';
+};
+
+export type UpdateTemplateErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type UpdateTemplateError = UpdateTemplateErrors[keyof UpdateTemplateErrors];
+
+export type UpdateTemplateResponses = {
+    /**
+     * Successful Response
+     */
+    200: TemplateOut;
+};
+
+export type UpdateTemplateResponse = UpdateTemplateResponses[keyof UpdateTemplateResponses];
+
+export type EstimateGenerationData = {
+    body: EstimateIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/media/generate/estimate';
+};
+
+export type EstimateGenerationErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type EstimateGenerationError = EstimateGenerationErrors[keyof EstimateGenerationErrors];
+
+export type EstimateGenerationResponses = {
+    /**
+     * Successful Response
+     */
+    200: EstimateOut;
+};
+
+export type EstimateGenerationResponse = EstimateGenerationResponses[keyof EstimateGenerationResponses];
+
+export type GenerateMediaData = {
+    body: SparlbyApiV1RoutersMediaGenerationGenerateIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/media/generate';
+};
+
+export type GenerateMediaErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type GenerateMediaError = GenerateMediaErrors[keyof GenerateMediaErrors];
+
+export type GenerateMediaResponses = {
+    /**
+     * Successful Response
+     */
+    202: JobList;
+};
+
+export type GenerateMediaResponse = GenerateMediaResponses[keyof GenerateMediaResponses];
+
+export type ListMediaJobsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * State
+         */
+        state?: string | null;
+        /**
+         * Post Set Id
+         */
+        post_set_id?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/media/jobs';
+};
+
+export type ListMediaJobsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListMediaJobsError = ListMediaJobsErrors[keyof ListMediaJobsErrors];
+
+export type ListMediaJobsResponses = {
+    /**
+     * Successful Response
+     */
+    200: JobList;
+};
+
+export type ListMediaJobsResponse = ListMediaJobsResponses[keyof ListMediaJobsResponses];
+
+export type GetMediaJobData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Job Id
+         */
+        job_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/media/jobs/{job_id}';
+};
+
+export type GetMediaJobErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type GetMediaJobError = GetMediaJobErrors[keyof GetMediaJobErrors];
+
+export type GetMediaJobResponses = {
+    /**
+     * Successful Response
+     */
+    200: JobOut;
+};
+
+export type GetMediaJobResponse = GetMediaJobResponses[keyof GetMediaJobResponses];
+
+export type CancelMediaJobData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Job Id
+         */
+        job_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/media/jobs/{job_id}/cancel';
+};
+
+export type CancelMediaJobErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type CancelMediaJobError = CancelMediaJobErrors[keyof CancelMediaJobErrors];
+
+export type CancelMediaJobResponses = {
+    /**
+     * Successful Response
+     */
+    200: JobOut;
+};
+
+export type CancelMediaJobResponse = CancelMediaJobResponses[keyof CancelMediaJobResponses];
+
+export type MediaSpendData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/media/spend';
+};
+
+export type MediaSpendErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type MediaSpendError = MediaSpendErrors[keyof MediaSpendErrors];
+
+export type MediaSpendResponses = {
+    /**
+     * Successful Response
+     */
+    200: SpendOut;
+};
+
+export type MediaSpendResponse = MediaSpendResponses[keyof MediaSpendResponses];
+
+export type SetMediaLimitsData = {
+    body: LimitsIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/media/limits';
+};
+
+export type SetMediaLimitsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type SetMediaLimitsError = SetMediaLimitsErrors[keyof SetMediaLimitsErrors];
+
+export type SetMediaLimitsResponses = {
+    /**
+     * Successful Response
+     */
+    200: SpendOut;
+};
+
+export type SetMediaLimitsResponse = SetMediaLimitsResponses[keyof SetMediaLimitsResponses];
+
+export type RegenerateVariantMediaData = {
+    body: RegenerateIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Set Id
+         */
+        set_id: string;
+        /**
+         * Variant Id
+         */
+        variant_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/variants/{variant_id}/media/regenerate';
+};
+
+export type RegenerateVariantMediaErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type RegenerateVariantMediaError = RegenerateVariantMediaErrors[keyof RegenerateVariantMediaErrors];
+
+export type RegenerateVariantMediaResponses = {
+    /**
+     * Successful Response
+     */
+    202: JobList;
+};
+
+export type RegenerateVariantMediaResponse = RegenerateVariantMediaResponses[keyof RegenerateVariantMediaResponses];
+
+export type InboxSummaryData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/inbox/summary';
+};
+
+export type InboxSummaryErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type InboxSummaryError = InboxSummaryErrors[keyof InboxSummaryErrors];
+
+export type InboxSummaryResponses = {
+    /**
+     * Successful Response
+     */
+    200: SummaryOut;
+};
+
+export type InboxSummaryResponse = InboxSummaryResponses[keyof InboxSummaryResponses];
+
+export type SandboxPollCommentsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/sandbox/poll-comments';
+};
+
+export type SandboxPollCommentsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type SandboxPollCommentsError = SandboxPollCommentsErrors[keyof SandboxPollCommentsErrors];
+
+export type SandboxPollCommentsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PollOut;
+};
+
+export type SandboxPollCommentsResponse = SandboxPollCommentsResponses[keyof SandboxPollCommentsResponses];
+
+export type ListCommentsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * State
+         */
+        state?: string | null;
+        /**
+         * Platform
+         */
+        platform?: string | null;
+        /**
+         * Social Account Id
+         */
+        social_account_id?: string | null;
+        /**
+         * Account Group Id
+         */
+        account_group_id?: string | null;
+        /**
+         * Sentiment
+         */
+        sentiment?: string | null;
+        /**
+         * Intent
+         */
+        intent?: string | null;
+        /**
+         * Before
+         */
+        before?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/inbox/comments';
+};
+
+export type ListCommentsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListCommentsError = ListCommentsErrors[keyof ListCommentsErrors];
+
+export type ListCommentsResponses = {
+    /**
+     * Successful Response
+     */
+    200: CommentList;
+};
+
+export type ListCommentsResponse = ListCommentsResponses[keyof ListCommentsResponses];
+
+export type DeleteCommentData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Comment Id
+         */
+        comment_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/inbox/comments/{comment_id}';
+};
+
+export type DeleteCommentErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type DeleteCommentError = DeleteCommentErrors[keyof DeleteCommentErrors];
+
+export type DeleteCommentResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteCommentResponse = DeleteCommentResponses[keyof DeleteCommentResponses];
+
+export type GetCommentData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Comment Id
+         */
+        comment_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/inbox/comments/{comment_id}';
+};
+
+export type GetCommentErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type GetCommentError = GetCommentErrors[keyof GetCommentErrors];
+
+export type GetCommentResponses = {
+    /**
+     * Successful Response
+     */
+    200: CommentOut;
+};
+
+export type GetCommentResponse = GetCommentResponses[keyof GetCommentResponses];
+
+export type TriageCommentsData = {
+    body: TriageIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/inbox/comments/triage';
+};
+
+export type TriageCommentsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type TriageCommentsError = TriageCommentsErrors[keyof TriageCommentsErrors];
+
+export type TriageCommentsResponses = {
+    /**
+     * Successful Response
+     */
+    200: TriageOut;
+};
+
+export type TriageCommentsResponse = TriageCommentsResponses[keyof TriageCommentsResponses];
+
+export type DraftReplyData = {
+    body: DraftIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Comment Id
+         */
+        comment_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/inbox/comments/{comment_id}/replies';
+};
+
+export type DraftReplyErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type DraftReplyError = DraftReplyErrors[keyof DraftReplyErrors];
+
+export type DraftReplyResponses = {
+    /**
+     * Successful Response
+     */
+    201: ReplyOut;
+};
+
+export type DraftReplyResponse = DraftReplyResponses[keyof DraftReplyResponses];
+
+export type HideCommentData = {
+    body: HideIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Comment Id
+         */
+        comment_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/inbox/comments/{comment_id}/hide';
+};
+
+export type HideCommentErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type HideCommentError = HideCommentErrors[keyof HideCommentErrors];
+
+export type HideCommentResponses = {
+    /**
+     * Successful Response
+     */
+    200: CommentOut;
+};
+
+export type HideCommentResponse = HideCommentResponses[keyof HideCommentResponses];
+
+export type EditReplyData = {
+    body: SparlbyApiV1RoutersInboxEditIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Reply Id
+         */
+        reply_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/inbox/replies/{reply_id}';
+};
+
+export type EditReplyErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type EditReplyError = EditReplyErrors[keyof EditReplyErrors];
+
+export type EditReplyResponses = {
+    /**
+     * Successful Response
+     */
+    200: ReplyOut;
+};
+
+export type EditReplyResponse = EditReplyResponses[keyof EditReplyResponses];
+
+export type SubmitReplyData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Reply Id
+         */
+        reply_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/inbox/replies/{reply_id}/submit';
+};
+
+export type SubmitReplyErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type SubmitReplyError = SubmitReplyErrors[keyof SubmitReplyErrors];
+
+export type SubmitReplyResponses = {
+    /**
+     * Successful Response
+     */
+    200: ReplyOut;
+};
+
+export type SubmitReplyResponse = SubmitReplyResponses[keyof SubmitReplyResponses];
+
+export type ApproveReplyData = {
+    body: ApproveIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Reply Id
+         */
+        reply_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/inbox/replies/{reply_id}/approve';
+};
+
+export type ApproveReplyErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ApproveReplyError = ApproveReplyErrors[keyof ApproveReplyErrors];
+
+export type ApproveReplyResponses = {
+    /**
+     * Successful Response
+     */
+    200: ReplyOut;
+};
+
+export type ApproveReplyResponse = ApproveReplyResponses[keyof ApproveReplyResponses];
+
+export type RejectReplyData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Reply Id
+         */
+        reply_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/inbox/replies/{reply_id}/reject';
+};
+
+export type RejectReplyErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type RejectReplyError = RejectReplyErrors[keyof RejectReplyErrors];
+
+export type RejectReplyResponses = {
+    /**
+     * Successful Response
+     */
+    200: ReplyOut;
+};
+
+export type RejectReplyResponse = RejectReplyResponses[keyof RejectReplyResponses];
+
+export type ListRulesData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/engagement-rules';
+};
+
+export type ListRulesErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListRulesError = ListRulesErrors[keyof ListRulesErrors];
+
+export type ListRulesResponses = {
+    /**
+     * Successful Response
+     */
+    200: RuleList;
+};
+
+export type ListRulesResponse = ListRulesResponses[keyof ListRulesResponses];
+
+export type CreateRuleData = {
+    body: RuleIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/engagement-rules';
+};
+
+export type CreateRuleErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type CreateRuleError = CreateRuleErrors[keyof CreateRuleErrors];
+
+export type CreateRuleResponses = {
+    /**
+     * Successful Response
+     */
+    201: RuleOut;
+};
+
+export type CreateRuleResponse = CreateRuleResponses[keyof CreateRuleResponses];
+
+export type DeleteRuleData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Rule Id
+         */
+        rule_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/engagement-rules/{rule_id}';
+};
+
+export type DeleteRuleErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type DeleteRuleError = DeleteRuleErrors[keyof DeleteRuleErrors];
+
+export type DeleteRuleResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteRuleResponse = DeleteRuleResponses[keyof DeleteRuleResponses];
+
+export type UpdateRuleData = {
+    body: RuleIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Rule Id
+         */
+        rule_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/engagement-rules/{rule_id}';
+};
+
+export type UpdateRuleErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type UpdateRuleError = UpdateRuleErrors[keyof UpdateRuleErrors];
+
+export type UpdateRuleResponses = {
+    /**
+     * Successful Response
+     */
+    200: RuleOut;
+};
+
+export type UpdateRuleResponse = UpdateRuleResponses[keyof UpdateRuleResponses];
+
+export type ClientInfoData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Client Id
+         */
+        client_id: string;
+    };
+    url: '/api/v1/oauth/client-info';
+};
+
+export type ClientInfoErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ClientInfoError = ClientInfoErrors[keyof ClientInfoErrors];
+
+export type ClientInfoResponses = {
+    /**
+     * Successful Response
+     */
+    200: ClientInfoOut;
+};
+
+export type ClientInfoResponse = ClientInfoResponses[keyof ClientInfoResponses];
+
+export type AuthorizeData = {
+    body: AuthorizeIn;
+    path?: never;
+    query?: never;
+    url: '/api/v1/oauth/authorize';
+};
+
+export type AuthorizeErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type AuthorizeError = AuthorizeErrors[keyof AuthorizeErrors];
+
+export type AuthorizeResponses = {
+    /**
+     * Successful Response
+     */
+    200: AuthorizeOut;
+};
+
+export type AuthorizeResponse = AuthorizeResponses[keyof AuthorizeResponses];
+
+export type ListClientsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/mcp/clients';
+};
+
+export type ListClientsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListClientsError = ListClientsErrors[keyof ListClientsErrors];
+
+export type ListClientsResponses = {
+    /**
+     * Successful Response
+     */
+    200: GrantList;
+};
+
+export type ListClientsResponse = ListClientsResponses[keyof ListClientsResponses];
+
+export type RevokeClientData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Grant Id
+         */
+        grant_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/mcp/clients/{grant_id}';
+};
+
+export type RevokeClientErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type RevokeClientError = RevokeClientErrors[keyof RevokeClientErrors];
+
+export type RevokeClientResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RevokeClientResponse = RevokeClientResponses[keyof RevokeClientResponses];
+
+export type CreatePendingData = {
+    body: PendingIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/mcp/pending-actions';
+};
+
+export type CreatePendingErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type CreatePendingError = CreatePendingErrors[keyof CreatePendingErrors];
+
+export type CreatePendingResponses = {
+    /**
+     * Successful Response
+     */
+    201: PendingOut;
+};
+
+export type CreatePendingResponse = CreatePendingResponses[keyof CreatePendingResponses];
+
+export type GetPendingData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Pending Id
+         */
+        pending_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/mcp/pending-actions/{pending_id}';
+};
+
+export type GetPendingErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type GetPendingError = GetPendingErrors[keyof GetPendingErrors];
+
+export type GetPendingResponses = {
+    /**
+     * Successful Response
+     */
+    200: PendingOut;
+};
+
+export type GetPendingResponse = GetPendingResponses[keyof GetPendingResponses];
+
+export type ConfirmPendingData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Pending Id
+         */
+        pending_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/mcp/pending-actions/{pending_id}/confirm';
+};
+
+export type ConfirmPendingErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ConfirmPendingError = ConfirmPendingErrors[keyof ConfirmPendingErrors];
+
+export type ConfirmPendingResponses = {
+    /**
+     * Successful Response
+     */
+    200: PendingOut;
+};
+
+export type ConfirmPendingResponse = ConfirmPendingResponses[keyof ConfirmPendingResponses];
+
+export type DeclinePendingData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Pending Id
+         */
+        pending_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/mcp/pending-actions/{pending_id}/decline';
+};
+
+export type DeclinePendingErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type DeclinePendingError = DeclinePendingErrors[keyof DeclinePendingErrors];
+
+export type DeclinePendingResponses = {
+    /**
+     * Successful Response
+     */
+    200: PendingOut;
+};
+
+export type DeclinePendingResponse = DeclinePendingResponses[keyof DeclinePendingResponses];
+
+export type ListServersData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/mcp-servers';
+};
+
+export type ListServersErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListServersError = ListServersErrors[keyof ListServersErrors];
+
+export type ListServersResponses = {
+    /**
+     * Response List Servers Api V1 Workspaces  Workspace Id  Mcp Servers Get
      *
      * Successful Response
      */
@@ -15914,10 +13262,10 @@ export type ListWebhooksResponses = {
     };
 };
 
-export type ListWebhooksResponse = ListWebhooksResponses[keyof ListWebhooksResponses];
+export type ListServersResponse = ListServersResponses[keyof ListServersResponses];
 
-export type CreateWebhookData = {
-    body: WebhookIn;
+export type RegisterServerData = {
+    body: ServerIn;
     path: {
         /**
          * Workspace Id
@@ -15925,28 +13273,100 @@ export type CreateWebhookData = {
         workspace_id: string;
     };
     query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/webhooks';
+    url: '/api/v1/workspaces/{workspace_id}/mcp-servers';
 };
 
-export type CreateWebhookErrors = {
+export type RegisterServerErrors = {
     /**
      * Error envelope
      */
     default: ErrorEnvelope;
 };
 
-export type CreateWebhookError = CreateWebhookErrors[keyof CreateWebhookErrors];
+export type RegisterServerError = RegisterServerErrors[keyof RegisterServerErrors];
 
-export type CreateWebhookResponses = {
+export type RegisterServerResponses = {
     /**
+     * Response Register Server Api V1 Workspaces  Workspace Id  Mcp Servers Post
+     *
      * Successful Response
      */
-    201: WebhookOut;
+    201: {
+        [key: string]: unknown;
+    };
 };
 
-export type CreateWebhookResponse = CreateWebhookResponses[keyof CreateWebhookResponses];
+export type RegisterServerResponse = RegisterServerResponses[keyof RegisterServerResponses];
 
-export type DeleteWebhookData = {
+export type ImportServersData = {
+    body: ImportIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/mcp-servers/import';
+};
+
+export type ImportServersErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ImportServersError = ImportServersErrors[keyof ImportServersErrors];
+
+export type ImportServersResponses = {
+    /**
+     * Response Import Servers Api V1 Workspaces  Workspace Id  Mcp Servers Import Post
+     *
+     * Successful Response
+     */
+    201: {
+        [key: string]: unknown;
+    };
+};
+
+export type ImportServersResponse = ImportServersResponses[keyof ImportServersResponses];
+
+export type ProposeServerData = {
+    body: ProposeIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/mcp-servers/propose';
+};
+
+export type ProposeServerErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ProposeServerError = ProposeServerErrors[keyof ProposeServerErrors];
+
+export type ProposeServerResponses = {
+    /**
+     * Response Propose Server Api V1 Workspaces  Workspace Id  Mcp Servers Propose Post
+     *
+     * Successful Response
+     */
+    201: {
+        [key: string]: unknown;
+    };
+};
+
+export type ProposeServerResponse = ProposeServerResponses[keyof ProposeServerResponses];
+
+export type DiscoverServerData = {
     body?: never;
     path: {
         /**
@@ -15954,67 +13374,570 @@ export type DeleteWebhookData = {
          */
         workspace_id: string;
         /**
-         * Webhook Id
+         * Server Id
          */
-        webhook_id: string;
+        server_id: string;
     };
     query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/webhooks/{webhook_id}';
+    url: '/api/v1/workspaces/{workspace_id}/mcp-servers/{server_id}/discover';
 };
 
-export type DeleteWebhookErrors = {
+export type DiscoverServerErrors = {
     /**
      * Error envelope
      */
     default: ErrorEnvelope;
 };
 
-export type DeleteWebhookError = DeleteWebhookErrors[keyof DeleteWebhookErrors];
+export type DiscoverServerError = DiscoverServerErrors[keyof DiscoverServerErrors];
 
-export type DeleteWebhookResponses = {
+export type DiscoverServerResponses = {
+    /**
+     * Response Discover Server Api V1 Workspaces  Workspace Id  Mcp Servers  Server Id  Discover Post
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type DiscoverServerResponse = DiscoverServerResponses[keyof DiscoverServerResponses];
+
+export type ApproveServerData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Server Id
+         */
+        server_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/mcp-servers/{server_id}/approve';
+};
+
+export type ApproveServerErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ApproveServerError = ApproveServerErrors[keyof ApproveServerErrors];
+
+export type ApproveServerResponses = {
+    /**
+     * Response Approve Server Api V1 Workspaces  Workspace Id  Mcp Servers  Server Id  Approve Post
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type ApproveServerResponse = ApproveServerResponses[keyof ApproveServerResponses];
+
+export type RejectServerData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Server Id
+         */
+        server_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/mcp-servers/{server_id}/reject';
+};
+
+export type RejectServerErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type RejectServerError = RejectServerErrors[keyof RejectServerErrors];
+
+export type RejectServerResponses = {
+    /**
+     * Response Reject Server Api V1 Workspaces  Workspace Id  Mcp Servers  Server Id  Reject Post
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type RejectServerResponse = RejectServerResponses[keyof RejectServerResponses];
+
+export type DisableServerData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Server Id
+         */
+        server_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/mcp-servers/{server_id}/disable';
+};
+
+export type DisableServerErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type DisableServerError = DisableServerErrors[keyof DisableServerErrors];
+
+export type DisableServerResponses = {
+    /**
+     * Response Disable Server Api V1 Workspaces  Workspace Id  Mcp Servers  Server Id  Disable Post
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type DisableServerResponse = DisableServerResponses[keyof DisableServerResponses];
+
+export type StartServerOauthData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Server Id
+         */
+        server_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/mcp-servers/{server_id}/oauth/start';
+};
+
+export type StartServerOauthErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type StartServerOauthError = StartServerOauthErrors[keyof StartServerOauthErrors];
+
+export type StartServerOauthResponses = {
+    /**
+     * Successful Response
+     */
+    200: OAuthStartOut;
+};
+
+export type StartServerOauthResponse = StartServerOauthResponses[keyof StartServerOauthResponses];
+
+export type UpdateToolData = {
+    body: ToolPatch;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Tool Id
+         */
+        tool_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/mcp-tools/{tool_id}';
+};
+
+export type UpdateToolErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type UpdateToolError = UpdateToolErrors[keyof UpdateToolErrors];
+
+export type UpdateToolResponses = {
+    /**
+     * Response Update Tool Api V1 Workspaces  Workspace Id  Mcp Tools  Tool Id  Patch
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type UpdateToolResponse = UpdateToolResponses[keyof UpdateToolResponses];
+
+export type SetBindingsData = {
+    body: BindingsIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Tool Id
+         */
+        tool_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/mcp-tools/{tool_id}/bindings';
+};
+
+export type SetBindingsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type SetBindingsError = SetBindingsErrors[keyof SetBindingsErrors];
+
+export type SetBindingsResponses = {
+    /**
+     * Response Set Bindings Api V1 Workspaces  Workspace Id  Mcp Tools  Tool Id  Bindings Put
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type SetBindingsResponse = SetBindingsResponses[keyof SetBindingsResponses];
+
+export type McpCatalogData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Q
+         */
+        q?: string | null;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/mcp-catalog';
+};
+
+export type McpCatalogErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type McpCatalogError = McpCatalogErrors[keyof McpCatalogErrors];
+
+export type McpCatalogResponses = {
+    /**
+     * Response Mcp Catalog Api V1 Workspaces  Workspace Id  Mcp Catalog Get
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type McpCatalogResponse = McpCatalogResponses[keyof McpCatalogResponses];
+
+export type InstallFromCatalogData = {
+    body: InstallIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Name
+         */
+        name: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/mcp-catalog/{name}/install';
+};
+
+export type InstallFromCatalogErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type InstallFromCatalogError = InstallFromCatalogErrors[keyof InstallFromCatalogErrors];
+
+export type InstallFromCatalogResponses = {
+    /**
+     * Response Install From Catalog Api V1 Workspaces  Workspace Id  Mcp Catalog  Name  Install Post
+     *
+     * Successful Response
+     */
+    201: {
+        [key: string]: unknown;
+    };
+};
+
+export type InstallFromCatalogResponse = InstallFromCatalogResponses[keyof InstallFromCatalogResponses];
+
+export type ListCallsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * State
+         */
+        state?: string | null;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/mcp-tool-calls';
+};
+
+export type ListCallsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListCallsError = ListCallsErrors[keyof ListCallsErrors];
+
+export type ListCallsResponses = {
+    /**
+     * Response List Calls Api V1 Workspaces  Workspace Id  Mcp Tool Calls Get
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type ListCallsResponse = ListCallsResponses[keyof ListCallsResponses];
+
+export type DecideCallData = {
+    body: DecideIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Call Id
+         */
+        call_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/mcp-tool-calls/{call_id}/decide';
+};
+
+export type DecideCallErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type DecideCallError = DecideCallErrors[keyof DecideCallErrors];
+
+export type DecideCallResponses = {
+    /**
+     * Successful Response
+     */
+    200: CallOut;
+};
+
+export type DecideCallResponse = DecideCallResponses[keyof DecideCallResponses];
+
+export type IngestMediaData = {
+    body: MediaIngestIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/media/ingest';
+};
+
+export type IngestMediaErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type IngestMediaError = IngestMediaErrors[keyof IngestMediaErrors];
+
+export type IngestMediaResponses = {
+    /**
+     * Successful Response
+     */
+    201: MediaOut;
+};
+
+export type IngestMediaResponse = IngestMediaResponses[keyof IngestMediaResponses];
+
+export type ListMediaData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/media';
+};
+
+export type ListMediaErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListMediaError = ListMediaErrors[keyof ListMediaErrors];
+
+export type ListMediaResponses = {
+    /**
+     * Successful Response
+     */
+    200: MediaList;
+};
+
+export type ListMediaResponse = ListMediaResponses[keyof ListMediaResponses];
+
+export type UploadMediaData = {
+    body: BodyUploadMediaApiV1WorkspacesWorkspaceIdMediaPost;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/media';
+};
+
+export type UploadMediaErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type UploadMediaError = UploadMediaErrors[keyof UploadMediaErrors];
+
+export type UploadMediaResponses = {
+    /**
+     * Successful Response
+     */
+    201: MediaOut;
+};
+
+export type UploadMediaResponse = UploadMediaResponses[keyof UploadMediaResponses];
+
+export type MediaFromContentItemData = {
+    body: FromContentItemIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/media/from-content-item';
+};
+
+export type MediaFromContentItemErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type MediaFromContentItemError = MediaFromContentItemErrors[keyof MediaFromContentItemErrors];
+
+export type MediaFromContentItemResponses = {
+    /**
+     * Successful Response
+     */
+    201: MediaOut;
+};
+
+export type MediaFromContentItemResponse = MediaFromContentItemResponses[keyof MediaFromContentItemResponses];
+
+export type DeleteMediaData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Asset Id
+         */
+        asset_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/media/{asset_id}';
+};
+
+export type DeleteMediaErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type DeleteMediaError = DeleteMediaErrors[keyof DeleteMediaErrors];
+
+export type DeleteMediaResponses = {
     /**
      * Successful Response
      */
     204: void;
 };
 
-export type DeleteWebhookResponse = DeleteWebhookResponses[keyof DeleteWebhookResponses];
+export type DeleteMediaResponse = DeleteMediaResponses[keyof DeleteMediaResponses];
 
-export type UpdateWebhookData = {
-    body: WebhookPatch;
-    path: {
-        /**
-         * Workspace Id
-         */
-        workspace_id: string;
-        /**
-         * Webhook Id
-         */
-        webhook_id: string;
-    };
-    query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/webhooks/{webhook_id}';
-};
-
-export type UpdateWebhookErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type UpdateWebhookError = UpdateWebhookErrors[keyof UpdateWebhookErrors];
-
-export type UpdateWebhookResponses = {
-    /**
-     * Successful Response
-     */
-    200: WebhookOut;
-};
-
-export type UpdateWebhookResponse = UpdateWebhookResponses[keyof UpdateWebhookResponses];
-
-export type ListDeliveriesData = {
+export type GetMediaData = {
     body?: never;
     path: {
         /**
@@ -16022,37 +13945,523 @@ export type ListDeliveriesData = {
          */
         workspace_id: string;
         /**
-         * Webhook Id
+         * Asset Id
          */
-        webhook_id: string;
+        asset_id: string;
     };
     query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/webhooks/{webhook_id}/deliveries';
+    url: '/api/v1/workspaces/{workspace_id}/media/{asset_id}';
 };
 
-export type ListDeliveriesErrors = {
+export type GetMediaErrors = {
     /**
      * Error envelope
      */
     default: ErrorEnvelope;
 };
 
-export type ListDeliveriesError = ListDeliveriesErrors[keyof ListDeliveriesErrors];
+export type GetMediaError = GetMediaErrors[keyof GetMediaErrors];
 
-export type ListDeliveriesResponses = {
+export type GetMediaResponses = {
     /**
-     * Response List Deliveries Api V1 Workspaces  Workspace Id  Webhooks  Webhook Id  Deliveries Get
+     * Successful Response
+     */
+    200: MediaOut;
+};
+
+export type GetMediaResponse = GetMediaResponses[keyof GetMediaResponses];
+
+export type MediaContentData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Asset Id
+         */
+        asset_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/media/{asset_id}/content';
+};
+
+export type MediaContentErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type MediaContentError = MediaContentErrors[keyof MediaContentErrors];
+
+export type MediaContentResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
+export type SuggestMediaAltTextData = {
+    /**
+     * Body
+     */
+    body?: AltSuggestIn | null;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Asset Id
+         */
+        asset_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/media/{asset_id}/alt-text/suggest';
+};
+
+export type SuggestMediaAltTextErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type SuggestMediaAltTextError = SuggestMediaAltTextErrors[keyof SuggestMediaAltTextErrors];
+
+export type SuggestMediaAltTextResponses = {
+    /**
+     * Successful Response
+     */
+    200: AltSuggestOut;
+};
+
+export type SuggestMediaAltTextResponse = SuggestMediaAltTextResponses[keyof SuggestMediaAltTextResponses];
+
+export type UpdateMediaAltTextData = {
+    body: AltTextIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Asset Id
+         */
+        asset_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/media/{asset_id}/alt-text';
+};
+
+export type UpdateMediaAltTextErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type UpdateMediaAltTextError = UpdateMediaAltTextErrors[keyof UpdateMediaAltTextErrors];
+
+export type UpdateMediaAltTextResponses = {
+    /**
+     * Successful Response
+     */
+    200: MediaOut;
+};
+
+export type UpdateMediaAltTextResponse = UpdateMediaAltTextResponses[keyof UpdateMediaAltTextResponses];
+
+export type SetVariantMediaData = {
+    body: VariantMediaIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Set Id
+         */
+        set_id: string;
+        /**
+         * Variant Id
+         */
+        variant_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/variants/{variant_id}/media';
+};
+
+export type SetVariantMediaErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type SetVariantMediaError = SetVariantMediaErrors[keyof SetVariantMediaErrors];
+
+export type SetVariantMediaResponses = {
+    /**
+     * Successful Response
+     */
+    200: PostSetOut;
+};
+
+export type SetVariantMediaResponse = SetVariantMediaResponses[keyof SetVariantMediaResponses];
+
+export type RequestApprovalData = {
+    /**
+     * Body
+     */
+    body?: SubmitIn | null;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Set Id
+         */
+        set_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/request-approval';
+};
+
+export type RequestApprovalErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type RequestApprovalError = RequestApprovalErrors[keyof RequestApprovalErrors];
+
+export type RequestApprovalResponses = {
+    /**
+     * Successful Response
+     */
+    201: ApprovalRequestOut;
+};
+
+export type RequestApprovalResponse = RequestApprovalResponses[keyof RequestApprovalResponses];
+
+export type ListApprovalRequestsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * State
+         *
+         * open, or one state
+         */
+        state?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/approval-requests';
+};
+
+export type ListApprovalRequestsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListApprovalRequestsError = ListApprovalRequestsErrors[keyof ListApprovalRequestsErrors];
+
+export type ListApprovalRequestsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ApprovalRequestList;
+};
+
+export type ListApprovalRequestsResponse = ListApprovalRequestsResponses[keyof ListApprovalRequestsResponses];
+
+export type GetApprovalRequestData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Request Id
+         */
+        request_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/approval-requests/{request_id}';
+};
+
+export type GetApprovalRequestErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type GetApprovalRequestError = GetApprovalRequestErrors[keyof GetApprovalRequestErrors];
+
+export type GetApprovalRequestResponses = {
+    /**
+     * Successful Response
+     */
+    200: ApprovalRequestOut;
+};
+
+export type GetApprovalRequestResponse = GetApprovalRequestResponses[keyof GetApprovalRequestResponses];
+
+export type DecideData = {
+    body: DecisionIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Request Id
+         */
+        request_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/approval-requests/{request_id}/decisions';
+};
+
+export type DecideErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type DecideError = DecideErrors[keyof DecideErrors];
+
+export type DecideResponses = {
+    /**
+     * Successful Response
+     */
+    200: ApprovalRequestOut;
+};
+
+export type DecideResponse = DecideResponses[keyof DecideResponses];
+
+export type ApprovalVariantsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Request Id
+         */
+        request_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/approval-requests/{request_id}/variants';
+};
+
+export type ApprovalVariantsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ApprovalVariantsError = ApprovalVariantsErrors[keyof ApprovalVariantsErrors];
+
+export type ApprovalVariantsResponses = {
+    /**
+     * Successful Response
+     */
+    200: VariantList;
+};
+
+export type ApprovalVariantsResponse = ApprovalVariantsResponses[keyof ApprovalVariantsResponses];
+
+export type ApprovalPreviewData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Request Id
+         */
+        request_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/approval-requests/{request_id}/preview';
+};
+
+export type ApprovalPreviewErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ApprovalPreviewError = ApprovalPreviewErrors[keyof ApprovalPreviewErrors];
+
+export type ApprovalPreviewResponses = {
+    /**
+     * Response Approval Preview Api V1 Workspaces  Workspace Id  Approval Requests  Request Id  Preview Get
      *
      * Successful Response
      */
     200: {
-        [key: string]: Array<DeliveryOut>;
+        [key: string]: unknown;
     };
 };
 
-export type ListDeliveriesResponse = ListDeliveriesResponses[keyof ListDeliveriesResponses];
+export type ApprovalPreviewResponse = ApprovalPreviewResponses[keyof ApprovalPreviewResponses];
 
-export type TestWebhookData = {
+export type RequestEditData = {
+    body: SparlbyApiV1RoutersApprovalsEditIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Request Id
+         */
+        request_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/approval-requests/{request_id}/edit';
+};
+
+export type RequestEditErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type RequestEditError = RequestEditErrors[keyof RequestEditErrors];
+
+export type RequestEditResponses = {
+    /**
+     * Successful Response
+     */
+    200: ApprovalRequestOut;
+};
+
+export type RequestEditResponse = RequestEditResponses[keyof RequestEditResponses];
+
+export type CancelApprovalRequestData = {
+    /**
+     * Body
+     */
+    body?: CancelIn | null;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Request Id
+         */
+        request_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/approval-requests/{request_id}/cancel';
+};
+
+export type CancelApprovalRequestErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type CancelApprovalRequestError = CancelApprovalRequestErrors[keyof CancelApprovalRequestErrors];
+
+export type CancelApprovalRequestResponses = {
+    /**
+     * Successful Response
+     */
+    200: ApprovalRequestOut;
+};
+
+export type CancelApprovalRequestResponse = CancelApprovalRequestResponses[keyof CancelApprovalRequestResponses];
+
+export type ListPoliciesData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/approval-policies';
+};
+
+export type ListPoliciesErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListPoliciesError = ListPoliciesErrors[keyof ListPoliciesErrors];
+
+export type ListPoliciesResponses = {
+    /**
+     * Successful Response
+     */
+    200: PolicyList;
+};
+
+export type ListPoliciesResponse = ListPoliciesResponses[keyof ListPoliciesResponses];
+
+export type PutPolicyData = {
+    body: PolicyIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/approval-policies';
+};
+
+export type PutPolicyErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type PutPolicyError = PutPolicyErrors[keyof PutPolicyErrors];
+
+export type PutPolicyResponses = {
+    /**
+     * Successful Response
+     */
+    200: PolicyOut;
+};
+
+export type PutPolicyResponse = PutPolicyResponses[keyof PutPolicyResponses];
+
+export type DeletePolicyData = {
     body?: never;
     path: {
         /**
@@ -16060,158 +14469,1885 @@ export type TestWebhookData = {
          */
         workspace_id: string;
         /**
-         * Webhook Id
+         * Policy Id
          */
-        webhook_id: string;
+        policy_id: string;
     };
     query?: never;
-    url: '/api/v1/workspaces/{workspace_id}/webhooks/{webhook_id}/test';
+    url: '/api/v1/workspaces/{workspace_id}/approval-policies/{policy_id}';
 };
 
-export type TestWebhookErrors = {
+export type DeletePolicyErrors = {
     /**
      * Error envelope
      */
     default: ErrorEnvelope;
 };
 
-export type TestWebhookError = TestWebhookErrors[keyof TestWebhookErrors];
+export type DeletePolicyError = DeletePolicyErrors[keyof DeletePolicyErrors];
 
-export type TestWebhookResponses = {
+export type DeletePolicyResponses = {
     /**
      * Successful Response
      */
-    200: DeliveryOut;
+    204: void;
 };
 
-export type TestWebhookResponse = TestWebhookResponses[keyof TestWebhookResponses];
+export type DeletePolicyResponse = DeletePolicyResponses[keyof DeletePolicyResponses];
 
-export type HealthzData = {
+export type ListAutomationData = {
     body?: never;
-    path?: never;
-    query?: never;
-    url: '/healthz';
-};
-
-export type HealthzErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type HealthzError = HealthzErrors[keyof HealthzErrors];
-
-export type HealthzResponses = {
-    /**
-     * Successful Response
-     */
-    200: Health;
-};
-
-export type HealthzResponse = HealthzResponses[keyof HealthzResponses];
-
-export type ReadyzData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/readyz';
-};
-
-export type ReadyzErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type ReadyzError = ReadyzErrors[keyof ReadyzErrors];
-
-export type ReadyzResponses = {
-    /**
-     * Successful Response
-     */
-    200: Readiness;
-};
-
-export type ReadyzResponse = ReadyzResponses[keyof ReadyzResponses];
-
-export type MetaDataDeletionData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/webhooks/meta/data-deletion';
-};
-
-export type MetaDataDeletionErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type MetaDataDeletionError = MetaDataDeletionErrors[keyof MetaDataDeletionErrors];
-
-export type MetaDataDeletionResponses = {
-    /**
-     * Successful Response
-     */
-    200: MetaDeletionOut;
-};
-
-export type MetaDataDeletionResponse = MetaDataDeletionResponses[keyof MetaDataDeletionResponses];
-
-export type MetaDataDeletionStatusData = {
-    body?: never;
-    path?: never;
-    query: {
+    path: {
         /**
-         * Code
+         * Workspace Id
          */
-        code: string;
+        workspace_id: string;
     };
-    url: '/webhooks/meta/data-deletion/status';
-};
-
-export type MetaDataDeletionStatusErrors = {
-    /**
-     * Error envelope
-     */
-    default: ErrorEnvelope;
-};
-
-export type MetaDataDeletionStatusError = MetaDataDeletionStatusErrors[keyof MetaDataDeletionStatusErrors];
-
-export type MetaDataDeletionStatusResponses = {
-    /**
-     * Successful Response
-     */
-    200: MetaDeletionStatusOut;
-};
-
-export type MetaDataDeletionStatusResponse = MetaDataDeletionStatusResponses[keyof MetaDataDeletionStatusResponses];
-
-export type MetaDeauthorizeData = {
-    body?: never;
-    path?: never;
     query?: never;
-    url: '/webhooks/meta/deauthorize';
+    url: '/api/v1/workspaces/{workspace_id}/automation';
 };
 
-export type MetaDeauthorizeErrors = {
+export type ListAutomationErrors = {
     /**
      * Error envelope
      */
     default: ErrorEnvelope;
 };
 
-export type MetaDeauthorizeError = MetaDeauthorizeErrors[keyof MetaDeauthorizeErrors];
+export type ListAutomationError = ListAutomationErrors[keyof ListAutomationErrors];
 
-export type MetaDeauthorizeResponses = {
+export type ListAutomationResponses = {
     /**
      * Successful Response
      */
-    200: MetaDeauthorizeOut;
+    200: AutomationList;
 };
 
-export type MetaDeauthorizeResponse = MetaDeauthorizeResponses[keyof MetaDeauthorizeResponses];
+export type ListAutomationResponse = ListAutomationResponses[keyof ListAutomationResponses];
+
+export type KillSwitchData = {
+    body: KillSwitchIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/automation/kill-switch';
+};
+
+export type KillSwitchErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type KillSwitchError = KillSwitchErrors[keyof KillSwitchErrors];
+
+export type KillSwitchResponses = {
+    /**
+     * Successful Response
+     */
+    200: AutomationOut;
+};
+
+export type KillSwitchResponse = KillSwitchResponses[keyof KillSwitchResponses];
+
+export type ListScheduledPostsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * State
+         *
+         * open, or one state
+         */
+        state?: string | null;
+        /**
+         * Account Id
+         */
+        account_id?: string | null;
+        /**
+         * Group Id
+         */
+        group_id?: string | null;
+        /**
+         * Post Set Id
+         */
+        post_set_id?: string | null;
+        /**
+         * From
+         */
+        from?: string | null;
+        /**
+         * To
+         */
+        to?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/scheduled-posts';
+};
+
+export type ListScheduledPostsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListScheduledPostsError = ListScheduledPostsErrors[keyof ListScheduledPostsErrors];
+
+export type ListScheduledPostsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ScheduledPostList;
+};
+
+export type ListScheduledPostsResponse = ListScheduledPostsResponses[keyof ListScheduledPostsResponses];
+
+export type CancelScheduledData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Sp Id
+         */
+        sp_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/scheduled-posts/{sp_id}';
+};
+
+export type CancelScheduledErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type CancelScheduledError = CancelScheduledErrors[keyof CancelScheduledErrors];
+
+export type CancelScheduledResponses = {
+    /**
+     * Successful Response
+     */
+    200: ScheduledPostOut;
+};
+
+export type CancelScheduledResponse = CancelScheduledResponses[keyof CancelScheduledResponses];
+
+export type RescheduleData = {
+    body: RescheduleIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Sp Id
+         */
+        sp_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/scheduled-posts/{sp_id}';
+};
+
+export type RescheduleErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type RescheduleError = RescheduleErrors[keyof RescheduleErrors];
+
+export type RescheduleResponses = {
+    /**
+     * Successful Response
+     */
+    200: ScheduledPostOut;
+};
+
+export type RescheduleResponse = RescheduleResponses[keyof RescheduleResponses];
+
+export type CalendarMoveData = {
+    body: RescheduleIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Sp Id
+         */
+        sp_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/calendar/{sp_id}/move';
+};
+
+export type CalendarMoveErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type CalendarMoveError = CalendarMoveErrors[keyof CalendarMoveErrors];
+
+export type CalendarMoveResponses = {
+    /**
+     * Successful Response
+     */
+    200: ScheduledPostOut;
+};
+
+export type CalendarMoveResponse = CalendarMoveResponses[keyof CalendarMoveResponses];
+
+export type PublishNowData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Sp Id
+         */
+        sp_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/scheduled-posts/{sp_id}/publish-now';
+};
+
+export type PublishNowErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type PublishNowError = PublishNowErrors[keyof PublishNowErrors];
+
+export type PublishNowResponses = {
+    /**
+     * Successful Response
+     */
+    200: ScheduledPostOut;
+};
+
+export type PublishNowResponse = PublishNowResponses[keyof PublishNowResponses];
+
+export type RetryData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Sp Id
+         */
+        sp_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/scheduled-posts/{sp_id}/retry';
+};
+
+export type RetryErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type RetryError = RetryErrors[keyof RetryErrors];
+
+export type RetryResponses = {
+    /**
+     * Successful Response
+     */
+    200: ScheduledPostOut;
+};
+
+export type RetryResponse = RetryResponses[keyof RetryResponses];
+
+export type ScheduleSetData = {
+    /**
+     * Body
+     */
+    body?: ScheduleSetIn | null;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Set Id
+         */
+        set_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/schedule';
+};
+
+export type ScheduleSetErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ScheduleSetError = ScheduleSetErrors[keyof ScheduleSetErrors];
+
+export type ScheduleSetResponses = {
+    /**
+     * Successful Response
+     */
+    200: ScheduleResult;
+};
+
+export type ScheduleSetResponse = ScheduleSetResponses[keyof ScheduleSetResponses];
+
+export type PublishSetNowData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Set Id
+         */
+        set_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/publish-now';
+};
+
+export type PublishSetNowErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type PublishSetNowError = PublishSetNowErrors[keyof PublishSetNowErrors];
+
+export type PublishSetNowResponses = {
+    /**
+     * Successful Response
+     */
+    200: ScheduleResult;
+};
+
+export type PublishSetNowResponse = PublishSetNowResponses[keyof PublishSetNowResponses];
+
+export type SetStatusData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Set Id
+         */
+        set_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/status';
+};
+
+export type SetStatusErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type SetStatusError = SetStatusErrors[keyof SetStatusErrors];
+
+export type SetStatusResponses = {
+    /**
+     * Successful Response
+     */
+    200: SetStatusOut;
+};
+
+export type SetStatusResponse = SetStatusResponses[keyof SetStatusResponses];
+
+export type ListPublishedPostsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Account Id
+         */
+        account_id?: string | null;
+        /**
+         * Group Id
+         */
+        group_id?: string | null;
+        /**
+         * Post Set Id
+         */
+        post_set_id?: string | null;
+        /**
+         * Since
+         */
+        since?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/published-posts';
+};
+
+export type ListPublishedPostsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListPublishedPostsError = ListPublishedPostsErrors[keyof ListPublishedPostsErrors];
+
+export type ListPublishedPostsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PublishedPostList;
+};
+
+export type ListPublishedPostsResponse = ListPublishedPostsResponses[keyof ListPublishedPostsResponses];
+
+export type CalendarData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * From
+         */
+        from?: string | null;
+        /**
+         * To
+         */
+        to?: string | null;
+        /**
+         * Group Id
+         */
+        group_id?: string | null;
+        /**
+         * Account Id
+         */
+        account_id?: string | null;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/calendar';
+};
+
+export type CalendarErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type CalendarError = CalendarErrors[keyof CalendarErrors];
+
+export type CalendarResponses = {
+    /**
+     * Successful Response
+     */
+    200: ScheduledPostList;
+};
+
+export type CalendarResponse = CalendarResponses[keyof CalendarResponses];
+
+export type PostingSlotsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Account Id
+         */
+        account_id?: string | null;
+        /**
+         * Group Id
+         */
+        group_id?: string | null;
+        /**
+         * Days
+         */
+        days?: number;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/posting-slots';
+};
+
+export type PostingSlotsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type PostingSlotsError = PostingSlotsErrors[keyof PostingSlotsErrors];
+
+export type PostingSlotsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PostingSlotList;
+};
+
+export type PostingSlotsResponse = PostingSlotsResponses[keyof PostingSlotsResponses];
+
+export type ListDeadLettersData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Account Id
+         */
+        account_id?: string | null;
+        /**
+         * Include Resolved
+         */
+        include_resolved?: boolean;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/dead-letters';
+};
+
+export type ListDeadLettersErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListDeadLettersError = ListDeadLettersErrors[keyof ListDeadLettersErrors];
+
+export type ListDeadLettersResponses = {
+    /**
+     * Successful Response
+     */
+    200: DeadLetterList;
+};
+
+export type ListDeadLettersResponse = ListDeadLettersResponses[keyof ListDeadLettersResponses];
+
+export type ResolveDeadLetterData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Dl Id
+         */
+        dl_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/dead-letters/{dl_id}/resolve';
+};
+
+export type ResolveDeadLetterErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ResolveDeadLetterError = ResolveDeadLetterErrors[keyof ResolveDeadLetterErrors];
+
+export type ResolveDeadLetterResponses = {
+    /**
+     * Successful Response
+     */
+    200: DeadLetterOut;
+};
+
+export type ResolveDeadLetterResponse = ResolveDeadLetterResponses[keyof ResolveDeadLetterResponses];
+
+export type ChannelStatusData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/approval-channels';
+};
+
+export type ChannelStatusErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ChannelStatusError = ChannelStatusErrors[keyof ChannelStatusErrors];
+
+export type ChannelStatusResponses = {
+    /**
+     * Successful Response
+     */
+    200: ChannelStatus;
+};
+
+export type ChannelStatusResponse = ChannelStatusResponses[keyof ChannelStatusResponses];
+
+export type SetTelegramData = {
+    body: ChannelIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/approval-channels/telegram';
+};
+
+export type SetTelegramErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type SetTelegramError = SetTelegramErrors[keyof SetTelegramErrors];
+
+export type SetTelegramResponses = {
+    /**
+     * Successful Response
+     */
+    200: ChannelStatus;
+};
+
+export type SetTelegramResponse = SetTelegramResponses[keyof SetTelegramResponses];
+
+export type SaveTelegramBotData = {
+    body: TelegramBotIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/approval-channels/telegram/bot';
+};
+
+export type SaveTelegramBotErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type SaveTelegramBotError = SaveTelegramBotErrors[keyof SaveTelegramBotErrors];
+
+export type SaveTelegramBotResponses = {
+    /**
+     * Successful Response
+     */
+    200: ChannelStatus;
+};
+
+export type SaveTelegramBotResponse = SaveTelegramBotResponses[keyof SaveTelegramBotResponses];
+
+export type TestTelegramData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/approval-channels/telegram/test';
+};
+
+export type TestTelegramErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type TestTelegramError = TestTelegramErrors[keyof TestTelegramErrors];
+
+export type TestTelegramResponses = {
+    /**
+     * Successful Response
+     */
+    200: TestOut;
+};
+
+export type TestTelegramResponse = TestTelegramResponses[keyof TestTelegramResponses];
+
+export type SetWhatsappData = {
+    body: ChannelIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/approval-channels/whatsapp';
+};
+
+export type SetWhatsappErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type SetWhatsappError = SetWhatsappErrors[keyof SetWhatsappErrors];
+
+export type SetWhatsappResponses = {
+    /**
+     * Successful Response
+     */
+    200: ChannelStatus;
+};
+
+export type SetWhatsappResponse = SetWhatsappResponses[keyof SetWhatsappResponses];
+
+export type TestWhatsappData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/approval-channels/whatsapp/test';
+};
+
+export type TestWhatsappErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type TestWhatsappError = TestWhatsappErrors[keyof TestWhatsappErrors];
+
+export type TestWhatsappResponses = {
+    /**
+     * Successful Response
+     */
+    200: TestOut;
+};
+
+export type TestWhatsappResponse = TestWhatsappResponses[keyof TestWhatsappResponses];
+
+export type ListBindingsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/approver-bindings';
+};
+
+export type ListBindingsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListBindingsError = ListBindingsErrors[keyof ListBindingsErrors];
+
+export type ListBindingsResponses = {
+    /**
+     * Successful Response
+     */
+    200: BindingList;
+};
+
+export type ListBindingsResponse = ListBindingsResponses[keyof ListBindingsResponses];
+
+export type MintPairingCodeData = {
+    /**
+     * Body
+     */
+    body?: PairingCodeIn | null;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/approver-bindings/pairing-codes';
+};
+
+export type MintPairingCodeErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type MintPairingCodeError = MintPairingCodeErrors[keyof MintPairingCodeErrors];
+
+export type MintPairingCodeResponses = {
+    /**
+     * Successful Response
+     */
+    201: PairingCodeOut;
+};
+
+export type MintPairingCodeResponse = MintPairingCodeResponses[keyof MintPairingCodeResponses];
+
+export type RevokeBindingData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Binding Id
+         */
+        binding_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/approver-bindings/{binding_id}/revoke';
+};
+
+export type RevokeBindingErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type RevokeBindingError = RevokeBindingErrors[keyof RevokeBindingErrors];
+
+export type RevokeBindingResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RevokeBindingResponse = RevokeBindingResponses[keyof RevokeBindingResponses];
+
+export type SandboxCapturesData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * After Id
+         */
+        after_id?: number;
+        /**
+         * Kind
+         */
+        kind?: string | null;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/sandbox/captures';
+};
+
+export type SandboxCapturesErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type SandboxCapturesError = SandboxCapturesErrors[keyof SandboxCapturesErrors];
+
+export type SandboxCapturesResponses = {
+    /**
+     * Successful Response
+     */
+    200: CaptureList;
+};
+
+export type SandboxCapturesResponse = SandboxCapturesResponses[keyof SandboxCapturesResponses];
+
+export type SandboxSendData = {
+    body: SandboxSendIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/sandbox/telegram/send';
+};
+
+export type SandboxSendErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type SandboxSendError = SandboxSendErrors[keyof SandboxSendErrors];
+
+export type SandboxSendResponses = {
+    /**
+     * Successful Response
+     */
+    200: SandboxResult;
+};
+
+export type SandboxSendResponse = SandboxSendResponses[keyof SandboxSendResponses];
+
+export type SandboxTapData = {
+    body: SandboxTapIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/sandbox/telegram/tap';
+};
+
+export type SandboxTapErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type SandboxTapError = SandboxTapErrors[keyof SandboxTapErrors];
+
+export type SandboxTapResponses = {
+    /**
+     * Successful Response
+     */
+    200: SandboxResult;
+};
+
+export type SandboxTapResponse = SandboxTapResponses[keyof SandboxTapResponses];
+
+export type ListInsightsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Kind
+         */
+        kind?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/analytics/insights';
+};
+
+export type ListInsightsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ListInsightsError = ListInsightsErrors[keyof ListInsightsErrors];
+
+export type ListInsightsResponses = {
+    /**
+     * Response List Insights Api V1 Workspaces  Workspace Id  Analytics Insights Get
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type ListInsightsResponse = ListInsightsResponses[keyof ListInsightsResponses];
+
+export type AcknowledgeInsightData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Insight Id
+         */
+        insight_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/analytics/insights/{insight_id}/acknowledge';
+};
+
+export type AcknowledgeInsightErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type AcknowledgeInsightError = AcknowledgeInsightErrors[keyof AcknowledgeInsightErrors];
+
+export type AcknowledgeInsightResponses = {
+    /**
+     * Response Acknowledge Insight Api V1 Workspaces  Workspace Id  Analytics Insights  Insight Id  Acknowledge Post
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type AcknowledgeInsightResponse = AcknowledgeInsightResponses[keyof AcknowledgeInsightResponses];
+
+export type WeightsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/analytics/weights';
+};
+
+export type WeightsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type WeightsError = WeightsErrors[keyof WeightsErrors];
+
+export type WeightsResponses = {
+    /**
+     * Response Weights Api V1 Workspaces  Workspace Id  Analytics Weights Get
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type WeightsResponse = WeightsResponses[keyof WeightsResponses];
+
+export type RevertWeightData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Change Id
+         */
+        change_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/analytics/weight-changes/{change_id}/revert';
+};
+
+export type RevertWeightErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type RevertWeightError = RevertWeightErrors[keyof RevertWeightErrors];
+
+export type RevertWeightResponses = {
+    /**
+     * Response Revert Weight Api V1 Workspaces  Workspace Id  Analytics Weight Changes  Change Id  Revert Post
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type RevertWeightResponse = RevertWeightResponses[keyof RevertWeightResponses];
+
+export type AnalyticsSettingsData = {
+    body: AutoTuneIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/analytics/settings';
+};
+
+export type AnalyticsSettingsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type AnalyticsSettingsError = AnalyticsSettingsErrors[keyof AnalyticsSettingsErrors];
+
+export type AnalyticsSettingsResponses = {
+    /**
+     * Response Analytics Settings Api V1 Workspaces  Workspace Id  Analytics Settings Put
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type AnalyticsSettingsResponse = AnalyticsSettingsResponses[keyof AnalyticsSettingsResponses];
+
+export type ComparisonData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Days
+         */
+        days?: number;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/analytics/comparison';
+};
+
+export type ComparisonErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ComparisonError = ComparisonErrors[keyof ComparisonErrors];
+
+export type ComparisonResponses = {
+    /**
+     * Response Comparison Api V1 Workspaces  Workspace Id  Analytics Comparison Get
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type ComparisonResponse = ComparisonResponses[keyof ComparisonResponses];
+
+export type ConfidenceCalibrationData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Account Id
+         */
+        account_id?: string | null;
+        /**
+         * Days
+         */
+        days?: number;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/analytics/confidence-calibration';
+};
+
+export type ConfidenceCalibrationErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ConfidenceCalibrationError = ConfidenceCalibrationErrors[keyof ConfidenceCalibrationErrors];
+
+export type ConfidenceCalibrationResponses = {
+    /**
+     * Response Confidence Calibration Api V1 Workspaces  Workspace Id  Analytics Confidence Calibration Get
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type ConfidenceCalibrationResponse = ConfidenceCalibrationResponses[keyof ConfidenceCalibrationResponses];
+
+export type OverviewData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * From
+         */
+        from?: string | null;
+        /**
+         * To
+         */
+        to?: string | null;
+        /**
+         * Group Id
+         */
+        group_id?: string | null;
+        /**
+         * Account Id
+         */
+        account_id?: string | null;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/analytics/overview';
+};
+
+export type OverviewErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type OverviewError = OverviewErrors[keyof OverviewErrors];
+
+export type OverviewResponses = {
+    /**
+     * Response Overview Api V1 Workspaces  Workspace Id  Analytics Overview Get
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type OverviewResponse = OverviewResponses[keyof OverviewResponses];
+
+export type TimeseriesData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Metric
+         */
+        metric?: string;
+        /**
+         * From
+         */
+        from?: string | null;
+        /**
+         * To
+         */
+        to?: string | null;
+        /**
+         * Group Id
+         */
+        group_id?: string | null;
+        /**
+         * Account Id
+         */
+        account_id?: string | null;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/analytics/timeseries';
+};
+
+export type TimeseriesErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type TimeseriesError = TimeseriesErrors[keyof TimeseriesErrors];
+
+export type TimeseriesResponses = {
+    /**
+     * Response Timeseries Api V1 Workspaces  Workspace Id  Analytics Timeseries Get
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type TimeseriesResponse = TimeseriesResponses[keyof TimeseriesResponses];
+
+export type PostAnalyticsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Post Id
+         */
+        post_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/analytics/posts/{post_id}';
+};
+
+export type PostAnalyticsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type PostAnalyticsError = PostAnalyticsErrors[keyof PostAnalyticsErrors];
+
+export type PostAnalyticsResponses = {
+    /**
+     * Response Post Analytics Api V1 Workspaces  Workspace Id  Analytics Posts  Post Id  Get
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type PostAnalyticsResponse = PostAnalyticsResponses[keyof PostAnalyticsResponses];
+
+export type PostSetAnalyticsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Set Id
+         */
+        set_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/analytics/post-sets/{set_id}';
+};
+
+export type PostSetAnalyticsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type PostSetAnalyticsError = PostSetAnalyticsErrors[keyof PostSetAnalyticsErrors];
+
+export type PostSetAnalyticsResponses = {
+    /**
+     * Response Post Set Analytics Api V1 Workspaces  Workspace Id  Analytics Post Sets  Set Id  Get
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type PostSetAnalyticsResponse = PostSetAnalyticsResponses[keyof PostSetAnalyticsResponses];
+
+export type PostSetResultsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Set Id
+         */
+        set_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/post-sets/{set_id}/results';
+};
+
+export type PostSetResultsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type PostSetResultsError = PostSetResultsErrors[keyof PostSetResultsErrors];
+
+export type PostSetResultsResponses = {
+    /**
+     * Response Post Set Results Api V1 Workspaces  Workspace Id  Post Sets  Set Id  Results Get
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type PostSetResultsResponse = PostSetResultsResponses[keyof PostSetResultsResponses];
+
+export type AccountComparisonData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * From
+         */
+        from?: string | null;
+        /**
+         * To
+         */
+        to?: string | null;
+        /**
+         * Group Id
+         */
+        group_id?: string | null;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/analytics/account-comparison';
+};
+
+export type AccountComparisonErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type AccountComparisonError = AccountComparisonErrors[keyof AccountComparisonErrors];
+
+export type AccountComparisonResponses = {
+    /**
+     * Response Account Comparison Api V1 Workspaces  Workspace Id  Analytics Account Comparison Get
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type AccountComparisonResponse = AccountComparisonResponses[keyof AccountComparisonResponses];
+
+export type GroupComparisonData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * From
+         */
+        from?: string | null;
+        /**
+         * To
+         */
+        to?: string | null;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/analytics/group-comparison';
+};
+
+export type GroupComparisonErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type GroupComparisonError = GroupComparisonErrors[keyof GroupComparisonErrors];
+
+export type GroupComparisonResponses = {
+    /**
+     * Response Group Comparison Api V1 Workspaces  Workspace Id  Analytics Group Comparison Get
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type GroupComparisonResponse = GroupComparisonResponses[keyof GroupComparisonResponses];
+
+export type PostsAnalyticsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * From
+         */
+        from?: string | null;
+        /**
+         * To
+         */
+        to?: string | null;
+        /**
+         * Group Id
+         */
+        group_id?: string | null;
+        /**
+         * Account Id
+         */
+        account_id?: string | null;
+        /**
+         * Sort
+         */
+        sort?: string;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/analytics/posts';
+};
+
+export type PostsAnalyticsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type PostsAnalyticsError = PostsAnalyticsErrors[keyof PostsAnalyticsErrors];
+
+export type PostsAnalyticsResponses = {
+    /**
+     * Response Posts Analytics Api V1 Workspaces  Workspace Id  Analytics Posts Get
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type PostsAnalyticsResponse = PostsAnalyticsResponses[keyof PostsAnalyticsResponses];
+
+export type SyncAnalyticsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Days
+         */
+        days?: number;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/analytics/sync';
+};
+
+export type SyncAnalyticsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type SyncAnalyticsError = SyncAnalyticsErrors[keyof SyncAnalyticsErrors];
+
+export type SyncAnalyticsResponses = {
+    /**
+     * Response Sync Analytics Api V1 Workspaces  Workspace Id  Analytics Sync Post
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type SyncAnalyticsResponse = SyncAnalyticsResponses[keyof SyncAnalyticsResponses];
+
+export type TopPostsData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * From
+         */
+        from?: string | null;
+        /**
+         * To
+         */
+        to?: string | null;
+        /**
+         * Group Id
+         */
+        group_id?: string | null;
+        /**
+         * Account Id
+         */
+        account_id?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/analytics/top-posts';
+};
+
+export type TopPostsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type TopPostsError = TopPostsErrors[keyof TopPostsErrors];
+
+export type TopPostsResponses = {
+    /**
+     * Response Top Posts Api V1 Workspaces  Workspace Id  Analytics Top Posts Get
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type TopPostsResponse = TopPostsResponses[keyof TopPostsResponses];
+
+export type ApprovalTurnaroundData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * From
+         */
+        from?: string | null;
+        /**
+         * To
+         */
+        to?: string | null;
+        /**
+         * Group Id
+         */
+        group_id?: string | null;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/analytics/approval-turnaround';
+};
+
+export type ApprovalTurnaroundErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ApprovalTurnaroundError = ApprovalTurnaroundErrors[keyof ApprovalTurnaroundErrors];
+
+export type ApprovalTurnaroundResponses = {
+    /**
+     * Response Approval Turnaround Api V1 Workspaces  Workspace Id  Analytics Approval Turnaround Get
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type ApprovalTurnaroundResponse = ApprovalTurnaroundResponses[keyof ApprovalTurnaroundResponses];
+
+export type ExportCsvData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * From
+         */
+        from?: string | null;
+        /**
+         * To
+         */
+        to?: string | null;
+        /**
+         * Group Id
+         */
+        group_id?: string | null;
+        /**
+         * Account Id
+         */
+        account_id?: string | null;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/analytics/export.csv';
+};
+
+export type ExportCsvErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ExportCsvError = ExportCsvErrors[keyof ExportCsvErrors];
+
+export type ExportCsvResponses = {
+    /**
+     * Successful Response
+     */
+    200: string;
+};
+
+export type ExportCsvResponse = ExportCsvResponses[keyof ExportCsvResponses];
+
+export type EventsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Last-Event-Id
+         */
+        'Last-Event-ID'?: string | null;
+    };
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+    };
+    query?: {
+        /**
+         * Types
+         *
+         * Comma-separated globs, e.g. approval.*,post.*
+         */
+        types?: string | null;
+        /**
+         * Once
+         */
+        once?: boolean;
+    };
+    url: '/api/v1/workspaces/{workspace_id}/events';
+};
+
+export type EventsErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type EventsError = EventsErrors[keyof EventsErrors];
+
+export type EventsResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};

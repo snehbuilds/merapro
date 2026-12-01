@@ -1,3 +1,5 @@
+import { PROXY_BASE } from "@/lib/session/constants";
+
 /*
  * Media in the Composer (M5.14). A version's `media` is a list of plain objects
  * the API writes (asset_id = the platform rendition, master_id = the upload,
@@ -52,7 +54,7 @@ export function readMedia(media: readonly Record<string, unknown>[] | null | und
 
 /** Same-origin, through the session proxy: the API checks the workspace and role. */
 export function mediaContentUrl(workspaceId: string, assetId: string): string {
-  return `/api/mera/workspaces/${encodeURIComponent(workspaceId)}/media/${encodeURIComponent(assetId)}/content`;
+  return `${PROXY_BASE}/workspaces/${encodeURIComponent(workspaceId)}/media/${encodeURIComponent(assetId)}/content`;
 }
 
 /** Product copy for media error codes (the API's own message is the fallback). */

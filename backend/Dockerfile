@@ -28,7 +28,7 @@ CMD ["alembic", "upgrade", "head"]
 
 FROM base AS api
 EXPOSE 8000
-CMD ["uvicorn", "sparlby.api.main:app_factory", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "sparlby.api.main:app_factory", "--factory", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
 
 FROM base AS worker
 CMD ["python", "-m", "sparlby.workers.main"]

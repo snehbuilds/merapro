@@ -72,7 +72,7 @@ export function toShellUser(user: MeOut): ShellUser {
     name: user.display_name,
     email: user.email,
     initials: initials(user.display_name),
-    avatarUrl: (user as { avatar_url?: string | null }).avatar_url ?? null,
+    avatarUrl: user.avatar_url ?? null,
     emailVerified: user.email_verified,
   };
 }

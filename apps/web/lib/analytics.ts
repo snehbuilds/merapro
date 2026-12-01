@@ -1,3 +1,5 @@
+import { PROXY_BASE } from "@/lib/session/constants";
+
 /*
  * Analytics formatting (M10). A metric the platform does not report is `null` from the
  * API and is rendered "Not reported", never 0 (docs/11 M10 acceptance). Pure.
@@ -67,5 +69,5 @@ export function exportHref(workspaceId: string, query: Record<string, string | n
   const q = new URLSearchParams();
   for (const [k, v] of Object.entries(query)) if (v) q.set(k, v);
   const s = q.toString();
-  return `/api/mera/workspaces/${workspaceId}/analytics/export.csv${s ? `?${s}` : ""}`;
+  return `${PROXY_BASE}/workspaces/${workspaceId}/analytics/export.csv${s ? `?${s}` : ""}`;
 }

@@ -309,6 +309,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             settings.mera_public_url.rstrip("/"),
             "https://www.sparlby.com",
             "https://sparlby.com",
+            "https://stage.sparlby.com",
             "http://localhost:3000",
         }
     )
