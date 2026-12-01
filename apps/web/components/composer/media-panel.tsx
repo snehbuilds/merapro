@@ -11,6 +11,7 @@ import {
   type EstimateOut,
   type JobOut,
   type MediaAspectOut,
+  type MediaOut,
   type PlatformOut,
 } from "@sparlby/sdk";
 import { useEffect, useId, useRef, useState } from "react";
@@ -20,7 +21,8 @@ import { Input, Label, Select, Textarea } from "@/components/ui/field";
 import { useSecondFactor } from "@/components/sparlby/second-factor";
 import { Notice } from "@/components/ui/notice";
 import { browserApi, idempotencyHeaders, settle } from "@/lib/api/browser";
-import { displayMessage } from "@/lib/api/errors";
+import { displayMessage, toApiError } from "@/lib/api/errors";
+import { BROWSER_CLIENT_HEADERS } from "@/lib/session/constants";
 import { MEDIA_ERROR_TEXT, mediaContentUrl, readMedia, type AttachedMedia, type MediaChoice } from "@/lib/media";
 import { cn } from "@/lib/utils";
 
@@ -233,15 +235,54 @@ export function MediaPanel({ workspaceId, platform, media, contentItemId, varian
     setBusy("upload");
     setError(null);
     for (const file of files) {
-      const r = await settle(
-        uploadMedia({ client: browserApi, path: { workspace_id: workspaceId }, body: { file } }),
-      );
-      if (!r.ok) {
-        setBusy(null);
-        setError(MEDIA_ERROR_TEXT[r.error.code] ?? displayMessage(r.error));
-        return;
+      let uploaded: MediaOut | null = null;
+      if (file.size > 4 * 1024 * 1024) {
+        // Bypass Vercel's 4.5 MB serverless body limit by uploading directly to the API.
+        try {
+          const tokRes = await fetch("/api/session/upload-token", {
+            method: "POST",
+            headers: BROWSER_CLIENT_HEADERS,
+          });
+          const tokBody = await tokRes.json().catch(() => null);
+          if (!tokRes.ok || !tokBody?.accessToken || !tokBody?.apiBaseUrl) {
+            const err = toApiError(tokBody, tokRes.status, tokRes.headers);
+            setBusy(null);
+            setError(MEDIA_ERROR_TEXT[err.code] ?? displayMessage(err));
+            return;
+          }
+          const form = new FormData();
+          form.append("file", file);
+          const upRes = await fetch(`${tokBody.apiBaseUrl}/api/v1/workspaces/${encodeURIComponent(workspaceId)}/media`, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${tokBody.accessToken}` },
+            body: form,
+          });
+          const upBody = await upRes.json().catch(() => null);
+          if (!upRes.ok) {
+            const err = toApiError(upBody, upRes.status, upRes.headers);
+            setBusy(null);
+            setError(MEDIA_ERROR_TEXT[err.code] ?? displayMessage(err));
+            return;
+          }
+          uploaded = upBody as MediaOut;
+        } catch (thrown) {
+          const err = toApiError(thrown, 0);
+          setBusy(null);
+          setError(MEDIA_ERROR_TEXT[err.code] ?? displayMessage(err));
+          return;
+        }
+      } else {
+        const r = await settle(
+          uploadMedia({ client: browserApi, path: { workspace_id: workspaceId }, body: { file } }),
+        );
+        if (!r.ok) {
+          setBusy(null);
+          setError(MEDIA_ERROR_TEXT[r.error.code] ?? displayMessage(r.error));
+          return;
+        }
+        uploaded = r.data;
       }
-      add(r.data);
+      add(uploaded);
     }
     setBusy(null);
   }

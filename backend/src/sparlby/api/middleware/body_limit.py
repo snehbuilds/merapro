@@ -14,10 +14,10 @@ import re
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from sparlby.api.errors import json_error_body
-from sparlby.infrastructure.media.images import MAX_UPLOAD_BYTES
+from sparlby.application.services.media_service import MAX_FILE_BYTES
 
 _UPLOAD = re.compile(r"^/api/v1/workspaces/[^/]+/media$")
-UPLOAD_LIMIT = MAX_UPLOAD_BYTES + 256 * 1024  # the image plus multipart framing
+UPLOAD_LIMIT = MAX_FILE_BYTES + 512 * 1024  # the media file plus multipart framing
 DEFAULT_LIMIT = 2 * 1024 * 1024
 
 
@@ -44,7 +44,7 @@ class BodyLimitMiddleware:
                     declared = -1
         request_id = (scope.get("state") or {}).get("request_id")
         if declared is not None and (declared < 0 or declared > limit):
-            text = "Images can be at most 20 MB." if upload else "The request body is too large."
+            text = "Files can be at most 200 MB." if upload else "The request body is too large."
             await _reply(send, 413, "file_too_large", text, request_id)
             return
 
@@ -75,7 +75,7 @@ class BodyLimitMiddleware:
                 started = True
             await send(message)
 
-        too_large = "Images can be at most 20 MB." if upload else "The request body is too large."
+        too_large = "Files can be at most 200 MB." if upload else "The request body is too large."
         try:
             await self.app(scope, counted, tracking_send)
         except BodyTooLarge:

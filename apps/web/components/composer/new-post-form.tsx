@@ -13,7 +13,7 @@ import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { Panel, PanelBody, PanelFoot, PanelHead } from "@/components/ui/panel";
 import { Tag } from "@/components/ui/tag";
-import { platformIcon, platformLabel } from "@/lib/accounts";
+import { platformIcon } from "@/lib/accounts";
 import { browserApi, idempotencyHeaders, settle } from "@/lib/api/browser";
 import { formErrors } from "@/lib/api/errors";
 import type { ContentItem } from "@/lib/api/models";
@@ -57,7 +57,6 @@ export function NewPostForm({ workspace, groups, accounts, item, canEdit, templa
   const [templateId, setTemplateId] = useState<string | null>(startTemplate?.id ?? null);
   const [groupIds, setGroupIds] = useState<string[]>(startTemplate ? startTemplate.target_group_ids.filter((g) => groups.some((x) => x.id === g)) : []);
   const [accountIds, setAccountIds] = useState<string[]>([]);
-  const [showAccounts, setShowAccounts] = useState(false);
   const [useItem, setUseItem] = useState(item !== null);
   const [topic, setTopic] = useState(startTemplate?.topic ?? "");
   const [title, setTitle] = useState(startTemplate?.name ?? "");
@@ -76,7 +75,6 @@ export function NewPostForm({ workspace, groups, accounts, item, canEdit, templa
   const id = useId();
   const targetsLabelId = `${id}-targets`;
   const targetsErrorId = `${id}-targets-error`;
-  const accountsId = `${id}-accounts`;
 
   const live = [...accounts].filter((a) => a.status !== "disconnected").sort((a, b) => a.nickname.localeCompare(b.nickname));
   const reached = predictTargets(groupIds, accountIds, groups, accounts);
@@ -172,88 +170,62 @@ export function NewPostForm({ workspace, groups, accounts, item, canEdit, templa
               {g.name}
             </Chip>
           ))}
-          {groups.length > 0 ? <span aria-hidden="true" className="h-5 w-px bg-border-strong" /> : null}
-          <Chip
-            variant="filter"
-            className="[&>[data-slot=icon]:first-child]:hidden"
-            aria-expanded={showAccounts}
-            aria-controls={accountsId}
-            disabled={disabled}
-            onClick={() => setShowAccounts((s) => !s)}
-          >
-            <Icon name="plus" size="sm" />
-            Add an account
-            {accountIds.length > 0 ? <span className="tabular font-mono text-2xs">{accountIds.length}</span> : null}
-          </Chip>
           <span className="flex-1" />
           {overlap ? <span className="text-caption text-fg-subtle">{overlap}</span> : null}
         </div>
 
-        {showAccounts ? (
-          <fieldset id={accountsId} className="grid gap-1.5 border-b border-border px-3.5 py-3">
-            <legend className="sr-only">Add individual accounts</legend>
-            {live.length === 0 ? (
-              <p className="text-sm text-fg-muted">No connected accounts yet. Connect one on Connected Accounts first.</p>
-            ) : (
-              <ul className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-x-3.5 gap-y-1.5">
-                {live.map((a) => {
-                  const inactive = a.status !== "active";
-                  const covered = inChosenGroup.has(a.id);
-                  return (
-                    <li key={a.id}>
-                      <label className="flex cursor-pointer items-center gap-2.5 rounded-md px-1.5 py-1 text-sm hover:bg-surface-muted/50">
-                        <input
-                          type="checkbox"
-                          className="size-4 shrink-0 accent-[var(--accent)]"
-                          checked={accountIds.includes(a.id)}
-                          disabled={disabled || inactive}
-                          onChange={() => setAccountIds((l) => toggle(l, a.id))}
-                        />
-                        <AccountMark platform={platformIcon(a.platform)} avatar_url={a.avatar_url} size="lg" />
-                        <span className="min-w-0">
-                          <span className="block truncate font-medium text-fg">{a.display_name?.trim() || a.nickname}</span>
-                          <span className="block truncate text-xs text-fg-subtle">
-                            {platformLabel(a.platform)}
-                            {inactive ? " · not active" : covered ? " · already via a group" : ""}
-                          </span>
-                        </span>
-                      </label>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </fieldset>
-        ) : null}
-
         <PanelFoot className="flex flex-col gap-2.5">
-          {reachedAccounts.length > 0 ? (
-            <>
-              <div className="flex flex-wrap items-center gap-3">
-                {reachedAccounts.map((a) => (
-                  <div
+          {live.length === 0 ? (
+            <p className="text-sm text-fg-muted">No connected accounts yet. Connect one on Connected Accounts first.</p>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2.5">
+              {live.map((a) => {
+                const inactive = a.status !== "active";
+                const covered = inChosenGroup.has(a.id);
+                const selected = accountIds.includes(a.id) || covered;
+                return (
+                  <button
                     key={a.id}
-                    className="flex flex-col items-center gap-1 rounded-lg border border-border-subtle bg-surface px-3 py-2 text-center"
+                    type="button"
+                    aria-pressed={selected}
+                    disabled={disabled || inactive}
+                    onClick={() => {
+                      if (!covered) setAccountIds((l) => toggle(l, a.id));
+                    }}
+                    className={[
+                      "flex flex-col items-center gap-1.5 rounded-lg border px-3 py-2 text-center transition-all",
+                      inactive
+                        ? "cursor-not-allowed border-border-subtle bg-surface opacity-45"
+                        : selected
+                          ? "cursor-pointer border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_10%,var(--bg))] ring-1 ring-[var(--accent)] text-fg"
+                          : "cursor-pointer border-border-subtle bg-surface opacity-70 text-fg-muted hover:opacity-100 hover:border-border-strong",
+                    ].join(" ")}
                   >
                     <AccountMark
                       platform={platformIcon(a.platform)}
                       avatar_url={a.avatar_url}
                       size="xl"
                     />
-                    <span className="flex max-w-[140px] items-center gap-1 text-xs font-medium text-fg">
-                      <PlatformMark platform={platformIcon(a.platform)} className="size-3.5 shrink-0 text-fg-subtle" decorative />
+                    <span className="flex max-w-[140px] items-center gap-1 text-xs font-medium">
+                      <PlatformMark
+                        platform={platformIcon(a.platform)}
+                        className={selected ? "size-3.5 shrink-0 text-[var(--accent)]" : "size-3.5 shrink-0 text-fg-subtle"}
+                        decorative
+                      />
                       <span className="truncate">{a.display_name?.trim() || a.nickname}</span>
                     </span>
-                  </div>
-                ))}
-              </div>
-              <span className="text-caption text-fg-subtle">
-                Drafts one post for each of {reachedAccounts.length} {reachedAccounts.length === 1 ? "account" : "accounts"}. An account
-                reached through two groups still gets one.
-              </span>
-            </>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          {reachedAccounts.length > 0 ? (
+            <span className="text-caption text-fg-subtle">
+              Drafts one post for each of {reachedAccounts.length} {reachedAccounts.length === 1 ? "account" : "accounts"}. An account
+              reached through two groups still gets one.
+            </span>
           ) : (
-            <span>Pick groups, accounts or both. Each account gets its own post, written for it.</span>
+            <span className="text-caption text-fg-subtle">Pick groups, accounts or both. Each account gets its own post, written for it.</span>
           )}
         </PanelFoot>
         {errors.targets ? (

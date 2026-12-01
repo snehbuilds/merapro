@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 
 import structlog
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from sparlby.api.errors import ErrorEnvelope, install_error_handlers
@@ -303,6 +304,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.add_middleware(
             TrustedClientIPMiddleware, proxy_secret=settings.web_proxy_secret.get_secret_value()
         )
+    cors_origins = sorted(
+        {
+            settings.mera_public_url.rstrip("/"),
+            "https://www.sparlby.com",
+            "https://sparlby.com",
+            "http://localhost:3000",
+        }
+    )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=cors_origins,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "X-Mera-Second-Factor"],
+        allow_credentials=False,
+    )
     install_error_handlers(app)
     app.include_router(health_router)
     app.include_router(mcp_well_known)
