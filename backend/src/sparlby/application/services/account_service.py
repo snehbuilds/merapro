@@ -405,8 +405,11 @@ class AccountService(WorkspaceScopedService):
             )
         except ConnectorError as exc:
             log.warning(
-                "account.connect_exchange_failed", platform=platform.value,
+                "account.connect_exchange_failed",
+                platform=platform.value,
                 error_type=type(exc).__name__,
+                reason=str(exc),
+                status=getattr(exc, "status", None),
             )
             return _with(back, error="platform_error")
         connect_code = secrets.token_urlsafe(32)
