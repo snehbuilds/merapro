@@ -12,6 +12,8 @@ from collections.abc import Sequence
 from alembic import op
 from sqlalchemy.engine import make_url
 
+from sparlby.infrastructure.db.roles import RESTRICTED_APP_GRANTS_SQL
+
 revision: str = "0030"
 down_revision: str | None = "0029"
 branch_labels: str | Sequence[str] | None = None
@@ -38,14 +40,19 @@ def upgrade() -> None:
         END $$;
         """
     )
+    op.execute("GRANT USAGE ON SCHEMA public TO mera_app")
+    op.execute("GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO mera_app")
+    op.execute("GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO mera_app")
+    op.execute("ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM mera_app")
     op.execute(
-        "DO $$ BEGIN EXECUTE format('GRANT ALL PRIVILEGES ON DATABASE %I TO mera_app', current_database()); END $$;"
+        "ALTER DEFAULT PRIVILEGES IN SCHEMA public "
+        "GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO mera_app"
     )
-    op.execute("GRANT ALL ON SCHEMA public TO mera_app")
-    op.execute("GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO mera_app")
-    op.execute("GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO mera_app")
-    op.execute("ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO mera_app")
-    op.execute("ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO mera_app")
+    op.execute("ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON SEQUENCES FROM mera_app")
+    op.execute(
+        "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO mera_app"
+    )
+    op.execute(RESTRICTED_APP_GRANTS_SQL)
 
 
 def downgrade() -> None:

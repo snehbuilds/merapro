@@ -381,6 +381,14 @@ async def test_actions_and_denials_are_audited(
 async def test_audit_log_is_append_only_even_for_the_owner(
     owner_engine: AsyncEngine, app_engine: AsyncEngine
 ) -> None:
+    # A row-level trigger does not fire when the database starts empty.
+    async with owner_engine.begin() as conn:
+        await conn.execute(
+            text(
+                "INSERT INTO audit_log (actor_type, surface, action) VALUES "
+                "('system', 'worker', 'test.immutable')"
+            )
+        )
     for engine in (owner_engine, app_engine):
         for stmt in ("UPDATE audit_log SET action = 'x'", "DELETE FROM audit_log"):
             with pytest.raises(DBAPIError):

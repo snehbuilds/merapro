@@ -6,13 +6,12 @@ import asyncio
 import os
 
 from alembic import context
-from sqlalchemy import text
 from sqlalchemy.engine import Connection, make_url
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from sparlby.infrastructure.db import models  # noqa: F401  (register metadata)
 from sparlby.infrastructure.db.base import Base
-from sparlby.infrastructure.db.roles import configure_role
+from sparlby.infrastructure.db.roles import RESTRICTED_APP_GRANTS_SQL, configure_role
 
 config = context.config
 target_metadata = Base.metadata
@@ -52,28 +51,9 @@ async def _run_async() -> None:
     if app_pw:
         async with engine.begin() as conn:
             await configure_role(conn, "mera_app", app_pw)
-            await conn.execute(
-                text(
-                    "DO $$ BEGIN EXECUTE format("
-                    "'GRANT ALL PRIVILEGES ON DATABASE %I TO mera_app', current_database()); "
-                    "END $$;"
-                )
-            )
-            await conn.execute(text("GRANT ALL ON SCHEMA public TO mera_app;"))
-            await conn.execute(
-                text("GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO mera_app;")
-            )
-            await conn.execute(
-                text("GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO mera_app;")
-            )
-            await conn.execute(
-                text("ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO mera_app;")
-            )
-            await conn.execute(
-                text(
-                    "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO mera_app;"
-                )
-            )
+            # Reapply restrictions to installations previously migrated by a
+            # version that granted ALL on every table.
+            await conn.exec_driver_sql(RESTRICTED_APP_GRANTS_SQL)
     async with engine.connect() as conn:
         await conn.run_sync(_run)
     await engine.dispose()

@@ -101,7 +101,7 @@ async def test_pairing_serves_every_workspace_and_locks_out(
     bot, ch = _bot(api)
     chat = f"c{uuid.uuid4().hex[:8]}"
     await _pair(api, bot, s, ws, chat)
-    assert "Paired with Mera" in ch.last(chat).text
+    assert "Paired with Sparlby" in ch.last(chat).text
     assert "Pairing" in ch.last(chat).text
     assert "Second" in ch.last(chat).text
     r = await api.get(f"/api/v1/workspaces/{ws2}/approver-bindings", headers=_h(s))

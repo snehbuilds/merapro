@@ -268,7 +268,7 @@ async def test_account_comparison_uses_each_accounts_baseline(
         assert r["posts"] == 1
         assert r["baseline_posts"] == 1
         assert r["index_vs_baseline"] == pytest.approx(
-            r["median_engagement"] / r["baseline_median_engagement"], rel=1e-3
+            r["median_engagement"] / r["baseline_median_engagement"], abs=0.0005
         )
     groups = (
         await api.get(f"/api/v1/workspaces/{ws}/analytics/group-comparison", headers=_h(s))
