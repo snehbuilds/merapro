@@ -16,6 +16,7 @@ from sparlby.domain.state_machines.approval import (
     VariantTally,
     derive,
     end,
+    is_open,
     strictest,
     vote,
 )
@@ -192,3 +193,16 @@ def test_vote_refuses_an_unknown_action() -> None:
 
     with pytest.raises(InvalidTransition, match="unknown action"):
         vote(VariantTally(VariantApproval.PENDING, 1, Quorum.ANY_OF), "maybe")
+
+
+@pytest.mark.parametrize(
+    ("state", "expected"),
+    [
+        (RequestState.PENDING.value, True),
+        (RequestState.APPROVED.value, False),
+        (RequestState.CANCELLED.value, False),
+        ("unknown", False),
+    ],
+)
+def test_only_active_requests_are_open(state: str, expected: bool) -> None:
+    assert is_open(state) is expected

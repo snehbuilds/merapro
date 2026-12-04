@@ -19,7 +19,11 @@ jobs:
       - name: Static checks (ruff's bandit rules, S)
         run: uv run ruff check --select S src
       - name: Known vulnerabilities in locked dependencies
-        run: uvx pip-audit --strict --progress-spinner off -r <(uv export --frozen --no-hashes --no-dev)
+        run: |
+          manifest="$(mktemp)"
+          trap 'rm -f "$manifest"' EXIT
+          uv export --frozen --no-hashes --no-dev --no-emit-project > "$manifest"
+          uvx pip-audit --strict --progress-spinner off --no-deps --disable-pip -r "$manifest"
 
   web:
     runs-on: ubuntu-latest
