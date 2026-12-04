@@ -15,7 +15,12 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from sparlby.application.analytics.sync import MetricsSync, next_sync
 from sparlby.domain.context import WorkspaceContext
 from sparlby.domain.ports.platform_adapter import AuthExpired, MetricReading, RateLimited
-from sparlby.infrastructure.db.models import MetricSnapshot, Notification, PublishedPost, SocialAccount
+from sparlby.infrastructure.db.models import (
+    MetricSnapshot,
+    Notification,
+    PublishedPost,
+    SocialAccount,
+)
 from sparlby.infrastructure.db.session import workspace_transaction
 from sparlby.infrastructure.platforms.adapters.fake import FakePlatformAdapter
 from tests.integration.test_accounts_m3 import _app, _setup
@@ -153,7 +158,9 @@ def test_cadence_tapers_with_age() -> None:
     assert next_sync(now - timedelta(hours=2), now) == now + timedelta(hours=1)
     assert next_sync(now - timedelta(days=3), now) == now + timedelta(hours=6)
     assert next_sync(now - timedelta(days=20), now) == now + timedelta(days=1)
-    assert next_sync(now - timedelta(days=40), now) is None
+    assert next_sync(now - timedelta(days=40), now) == now + timedelta(days=3)
+    assert next_sync(now - timedelta(days=89), now) == now + timedelta(days=3)
+    assert next_sync(now - timedelta(days=90), now) is None
 
 
 async def test_rate_limited_sync_reschedules_without_starving_others(
@@ -261,7 +268,7 @@ async def test_account_comparison_uses_each_accounts_baseline(
         assert r["posts"] == 1
         assert r["baseline_posts"] == 1
         assert r["index_vs_baseline"] == pytest.approx(
-            r["median_engagement"] / r["baseline_median_engagement"], rel=1e-3
+            r["median_engagement"] / r["baseline_median_engagement"], abs=0.0005
         )
     groups = (
         await api.get(f"/api/v1/workspaces/{ws}/analytics/group-comparison", headers=_h(s))

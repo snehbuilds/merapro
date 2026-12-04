@@ -80,9 +80,7 @@ class HashtagStats:
             except Exception as exc:  # one workspace must not stop the others
                 log.exception(
                     "hashtag_stats.workspace_failed",
-                    message=(
-                        "Hashtag statistics refresh failed; continuing the scheduled run."
-                    ),
+                    message=("Hashtag statistics refresh failed; continuing the scheduled run."),
                     workspace_id=str(ws),
                     error_type=type(exc).__name__,
                 )

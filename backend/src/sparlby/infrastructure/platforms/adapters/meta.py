@@ -304,24 +304,38 @@ class FacebookPageAdapter:
         return None
 
     async def publish_comment(
-        self, credentials: dict[str, Any], *, platform_account_id: str,
-        platform_post_id: str, body: str, idempotency_key: str,
+        self,
+        credentials: dict[str, Any],
+        *,
+        platform_account_id: str,
+        platform_post_id: str,
+        body: str,
+        idempotency_key: str,
     ) -> str:
         """Publish the queued first comment after the Page post is durable."""
         out = await self._http.json(
-            "POST", f"{GRAPH}/{platform_post_id}/comments",
+            "POST",
+            f"{GRAPH}/{platform_post_id}/comments",
             data={"message": body, "access_token": str(credentials.get("access_token", ""))},
         )
         return str(out.get("id") or "")
 
     async def find_comment(
-        self, credentials: dict[str, Any], *, platform_account_id: str,
-        platform_post_id: str, body: str,
+        self,
+        credentials: dict[str, Any],
+        *,
+        platform_account_id: str,
+        platform_post_id: str,
+        body: str,
     ) -> str | None:
         out = await self._http.json(
-            "GET", f"{GRAPH}/{platform_post_id}/comments",
-            params={"fields": "id,message,from{id}", "limit": 100,
-                    "access_token": str(credentials.get("access_token", ""))},
+            "GET",
+            f"{GRAPH}/{platform_post_id}/comments",
+            params={
+                "fields": "id,message,from{id}",
+                "limit": 100,
+                "access_token": str(credentials.get("access_token", "")),
+            },
         )
         for comment in out.get("data") or []:
             is_author = str((comment.get("from") or {}).get("id")) == platform_account_id
@@ -357,8 +371,7 @@ class FacebookPageAdapter:
             return {}
         token = str(credentials.get("access_token", ""))
         fields = (
-            "shares,reactions.summary(total_count).limit(0),"
-            "comments.summary(total_count).limit(0)"
+            "shares,reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0)"
         )
         metric_items = list(_FB_INSIGHT_METRICS.items())
         requests: list[dict[str, str]] = []
@@ -540,11 +553,17 @@ class InstagramAdapter:
         return None
 
     async def publish_comment(
-        self, credentials: dict[str, Any], *, platform_account_id: str,
-        platform_post_id: str, body: str, idempotency_key: str,
+        self,
+        credentials: dict[str, Any],
+        *,
+        platform_account_id: str,
+        platform_post_id: str,
+        body: str,
+        idempotency_key: str,
     ) -> str:
         out = await self._http.json(
-            "POST", f"{GRAPH}/{platform_post_id}/comments",
+            "POST",
+            f"{GRAPH}/{platform_post_id}/comments",
             data={"message": body, "access_token": str(credentials.get("access_token", ""))},
         )
         return str(out.get("id") or "")

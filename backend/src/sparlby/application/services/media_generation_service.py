@@ -232,7 +232,8 @@ class MediaGenerationService(WorkspaceScopedService):
             principal = await load_user_principal(s, user, workspace_id)
             rbac.require(principal, Permission.MANAGE_WORKSPACE, workspace_id)
             ws = await s.get(Workspace, workspace_id, with_for_update=True)
-            assert ws is not None
+            if ws is None:
+                raise AssertionError
             self._ensure_writable(ws)
             before = self.limits_for(ws)
             settings = dict(ws.settings or {})
@@ -387,7 +388,8 @@ class MediaGenerationService(WorkspaceScopedService):
             principal = await load_user_principal(s, user, workspace_id)
             rbac.require(principal, Permission.UPLOAD_MEDIA, workspace_id)
             ws = await s.get(Workspace, workspace_id)
-            assert ws is not None
+            if ws is None:
+                raise AssertionError
             self._ensure_writable(ws)
             if post_variant_id is not None:
                 target = await self._target(s, post_set_id, post_variant_id)
@@ -546,8 +548,10 @@ class MediaGenerationService(WorkspaceScopedService):
             )
         version = await s.get(PostVersion, v.current_version_id)
         account = await s.get(SocialAccount, v.social_account_id)
-        assert version is not None
-        assert account is not None
+        if version is None:
+            raise AssertionError
+        if account is None:
+            raise AssertionError
         aspect = aspect_for(v.platform)
         return {
             "post_set_id": v.post_set_id,
@@ -732,7 +736,8 @@ class MediaGenerationService(WorkspaceScopedService):
         if "ok" not in outcome:
             async with workspace_transaction(self._sm, ctx) as s:
                 job = await s.get(MediaJob, job_id, with_for_update=True)
-                assert job is not None
+                if job is None:
+                    raise AssertionError
                 prior = job.actual_cost_usd or Decimal(0)
                 job.actual_cost_usd = (prior + Decimal(outcome["cost"])).quantize(CENT)
                 job.error = outcome["error"]
@@ -755,7 +760,8 @@ class MediaGenerationService(WorkspaceScopedService):
         result = outcome["ok"]
         async with workspace_transaction(self._sm, ctx) as s:
             job = await s.get(MediaJob, job_id, with_for_update=True)
-            assert job is not None
+            if job is None:
+                raise AssertionError
             job.actual_cost_usd = ((job.actual_cost_usd or Decimal(0)) + result.cost_usd).quantize(
                 CENT
             )
@@ -779,7 +785,8 @@ class MediaGenerationService(WorkspaceScopedService):
 
     async def _generator_for(self, workspace_id: uuid.UUID) -> MediaGenerator:
         """The workspace's MCP image tool when it chose one (Settings), else the deployment's."""
-        assert self._gen is not None
+        if self._gen is None:
+            raise AssertionError
         if self._registry is None:
             return self._gen
         async with workspace_transaction(self._sm, WorkspaceContext(workspace_id)) as s:
@@ -822,7 +829,8 @@ class MediaGenerationService(WorkspaceScopedService):
         ctx = WorkspaceContext(workspace_id)
         async with workspace_transaction(self._sm, ctx) as s:
             job = await s.get(MediaJob, job_id)
-            assert job is not None
+            if job is None:
+                raise AssertionError
             if job.post_variant_id is None or job.post_set_id is None:
                 return
             batch = [job]

@@ -236,7 +236,7 @@ class LinkedInAdapter:
             params={"count": 100},
         )
         for item in found.get("elements") or []:
-            text = ((item.get("message") or {}).get("text"))
+            text = (item.get("message") or {}).get("text")
             if str(item.get("actor")) == author and text == body:
                 return str(item.get("id"))
         return None

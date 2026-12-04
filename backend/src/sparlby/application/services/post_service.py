@@ -298,7 +298,8 @@ class PostService(WorkspaceScopedService):
         self, s: AsyncSession, ps: PostSet, t: targets.Target, position: int
     ) -> PostVariant:
         account = await s.get(SocialAccount, t.social_account_id)
-        assert account is not None
+        if account is None:
+            raise AssertionError
         voice, _ = await core.resolve_voice(s, account, t.via_account_group_id)
         v = PostVariant(
             id=uuid7(),
@@ -932,7 +933,8 @@ class PostService(WorkspaceScopedService):
             voice = await core.voice_for_variant(s, v)
             banned, preferred = await registry_tags(s)
             account = await s.get(SocialAccount, v.social_account_id)
-            assert account is not None
+            if account is None:
+                raise AssertionError
             item = await s.get(ContentItem, ps.content_item_id) if ps.content_item_id else None
             req = HashtagRequest(
                 account=AccountSummary(

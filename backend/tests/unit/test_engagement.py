@@ -135,7 +135,9 @@ async def test_instagram_fetch_follows_graph_pagination() -> None:
             200,
             json={
                 "data": [{"id": "c2", "text": "newer"}],
-                "paging": {"next": "https://graph.facebook.com/v27.0/media/comments?after=cursor-1"},
+                "paging": {
+                    "next": "https://graph.facebook.com/v27.0/media/comments?after=cursor-1"
+                },
             },
         )
 

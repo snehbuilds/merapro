@@ -31,7 +31,13 @@ from sparlby.application.errors import AuthenticationFailed, InvalidInput, NotFo
 from sparlby.application.services.auth_service import AuthService, TokenPair
 from sparlby.domain.value_objects.ids import uuid7
 from sparlby.infrastructure.crypto.api_keys import hash_key
-from sparlby.infrastructure.db.models import OAuthFlow, OAuthIdentity, ReauthProof, RefreshToken, User
+from sparlby.infrastructure.db.models import (
+    OAuthFlow,
+    OAuthIdentity,
+    ReauthProof,
+    RefreshToken,
+    User,
+)
 from sparlby.infrastructure.db.repositories.audit import AuditEntry, record
 from sparlby.infrastructure.db.session import global_transaction
 from sparlby.infrastructure.oauth.base import OidcError, OidcIdentity, OidcProvider
@@ -67,13 +73,19 @@ class OAuthService:
         self._auth = auth
         self._providers = providers
         self._api_url = api_url.rstrip("/")
-        public = urlsplit(public_url)
+        self._public_url = public_url.rstrip("/")
+        public = urlsplit(self._public_url)
         self._client_origin = (public.scheme, public.netloc)
         self._allowed_origins: frozenset[tuple[str, str]] = frozenset(
             {self._client_origin}
             | (
-                {("https", "sparlby.com"), ("https", "www.sparlby.com"), ("https", "stage.sparlby.com")}
-                if public.scheme == "https" and (public.netloc == "sparlby.com" or public.netloc.endswith(".sparlby.com"))
+                {
+                    ("https", "sparlby.com"),
+                    ("https", "www.sparlby.com"),
+                    ("https", "stage.sparlby.com"),
+                }
+                if public.scheme == "https"
+                and (public.netloc == "sparlby.com" or public.netloc.endswith(".sparlby.com"))
                 else set()
             )
         )
@@ -86,6 +98,7 @@ class OAuthService:
 
     def callback_uri(self, provider: str) -> str:
         import os
+
         pub_api = os.environ.get("MERA_PUBLIC_API_URL")
         if pub_api:
             base = pub_api.rstrip("/").removesuffix("/api/v1")
@@ -100,7 +113,9 @@ class OAuthService:
     ) -> str:
         p = self.provider(provider)
         parts = urlsplit(redirect_uri)
-        if (parts.scheme, parts.netloc) not in self._allowed_origins or not parts.path.startswith("/"):
+        if (parts.scheme, parts.netloc) not in self._allowed_origins or not parts.path.startswith(
+            "/"
+        ):
             # Only Sparlby's own web origins may receive login codes (no open redirect).
             raise InvalidInput(
                 "redirect_uri must be on the Sparlby web origin.",
@@ -182,7 +197,8 @@ class OAuthService:
             if user_id is None:
                 return _redirect(target, error="account_exists")
             flow_row = await s.get(OAuthFlow, flow_id, with_for_update=True)
-            assert flow_row is not None
+            if flow_row is None:
+                raise AssertionError
             flow_row.user_id = user_id
             flow_row.login_code_hash = _sha(login_code)
         return _redirect(target, code=login_code)

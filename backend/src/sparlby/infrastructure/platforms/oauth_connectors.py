@@ -543,7 +543,10 @@ class MetaConnector:
         return sorted(granted)
 
     def _instagram(
-        self, page: dict[str, Any], user_token: str, meta_user_id: str | None = None,
+        self,
+        page: dict[str, Any],
+        user_token: str,
+        meta_user_id: str | None = None,
         granted_scopes: list[str] | None = None,
     ) -> ConnectedIdentity:
         ig = page["instagram_business_account"]
@@ -564,7 +567,10 @@ class MetaConnector:
         )
 
     def _page(
-        self, page: dict[str, Any], user_token: str, meta_user_id: str | None = None,
+        self,
+        page: dict[str, Any],
+        user_token: str,
+        meta_user_id: str | None = None,
         granted_scopes: list[str] | None = None,
     ) -> ConnectedIdentity:
         pic = (

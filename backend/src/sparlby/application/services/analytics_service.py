@@ -350,7 +350,8 @@ class AnalyticsService(WorkspaceScopedService):
             principal = await load_user_principal(s, user, workspace_id)
             rbac.require(principal, Permission.CONFIGURE_CONTENT, workspace_id)
             ws = await s.get(Workspace, workspace_id, with_for_update=True)
-            assert ws is not None
+            if ws is None:
+                raise AssertionError
             settings = dict(ws.settings or {})
             settings["analytics"] = {**(settings.get("analytics") or {}), "auto_tune": enabled}
             ws.settings = settings
@@ -789,9 +790,7 @@ class AnalyticsService(WorkspaceScopedService):
                 {
                     v.id: v
                     for v in (
-                        await s.execute(
-                            select(PostVersion).where(PostVersion.id.in_(version_ids))
-                        )
+                        await s.execute(select(PostVersion).where(PostVersion.id.in_(version_ids)))
                     ).scalars()
                 }
                 if version_ids
@@ -939,7 +938,7 @@ class AnalyticsService(WorkspaceScopedService):
                     _safe(a.nickname if a else ""),
                     p.platform,
                     _safe(g.name if g else ""),
-                    _safe(sets.get(p.post_set_id, "")),
+                    _safe(sets.get(p.post_set_id, "") if p.post_set_id else ""),
                     p.permalink or "",
                     *[_cell(m, k) for k in METRICS],
                     "not reported" if e is None else f"{e:g}",

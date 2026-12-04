@@ -24,7 +24,7 @@ import httpx
 import truststore
 
 OWNER = "sergebulaev"
-DEST = Path(__file__).resolve().parents[1] / "src" / "mera" / "skills" / "platforms"
+DEST = Path(__file__).resolve().parents[1] / "src" / "sparlby" / "skills" / "platforms"
 
 # platform -> (repo, {role: skill directory})
 BUNDLES: dict[str, tuple[str, dict[str, str]]] = {

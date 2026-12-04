@@ -672,6 +672,7 @@ async def patch_llm_settings(
     # Save only in the workspace.  Do not mutate process-wide environment variables or
     # rewrite a deployment's .env: either would leak one workspace's credentials to another.
     from sqlalchemy.orm.attributes import flag_modified
+
     async with svc._tx(user, workspace_id, meta) as s:
         principal = await load_user_principal(s, user, workspace_id)
         rbac.require(principal, Permission.MANAGE_WORKSPACE, workspace_id)

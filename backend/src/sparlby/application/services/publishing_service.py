@@ -237,7 +237,8 @@ class PublishingService(WorkspaceScopedService):
             principal = await load_user_principal(s, user, workspace_id)
             rbac.require(principal, Permission.READ, workspace_id)
             ws = await s.get(Workspace, workspace_id)
-            assert ws is not None
+            if ws is None:
+                raise AssertionError
             q = select(SocialAccount).where(SocialAccount.status == "active")
             if account_id is not None:
                 q = q.where(SocialAccount.id == account_id)
@@ -373,7 +374,12 @@ class PublishingService(WorkspaceScopedService):
             rbac.require(principal, Permission.READ, workspace_id)
             q = (
                 select(PublishedPost)
-                .where(PublishedPost.deleted_at.is_(None))
+                .where(
+                    PublishedPost.deleted_at.is_(None),
+                    PublishedPost.post_set_id.is_not(None),
+                    PublishedPost.post_variant_id.is_not(None),
+                    PublishedPost.content_hash.is_not(None),
+                )
                 .order_by(PublishedPost.published_at.desc())
             )
             if account_id:
@@ -390,13 +396,22 @@ class PublishingService(WorkspaceScopedService):
                     s, principal, Permission.READ, workspace_id, pp.social_account_id
                 ):
                     continue
+                # Imported platform posts lack a local approval/version. They
+                # belong in Analytics, not in this history of Sparlby publishes.
+                set_id, variant_id, content_hash = (
+                    pp.post_set_id,
+                    pp.post_variant_id,
+                    pp.content_hash,
+                )
+                if set_id is None or variant_id is None or content_hash is None:
+                    continue
                 acct = await s.get(SocialAccount, pp.social_account_id)
-                ver = await s.get(PostVersion, pp.post_version_id)
+                ver = await s.get(PostVersion, pp.post_version_id) if pp.post_version_id else None
                 out.append(
                     PublishedView(
                         pp.id,
-                        pp.post_set_id,
-                        pp.post_variant_id,
+                        set_id,
+                        variant_id,
                         pp.social_account_id,
                         acct.nickname if acct else "",
                         pp.platform,
@@ -405,7 +420,7 @@ class PublishingService(WorkspaceScopedService):
                         pp.permalink,
                         pp.published_at,
                         _excerpt(ver.body if ver else ""),
-                        pp.content_hash.hex(),
+                        content_hash.hex(),
                     )
                 )
             return out
@@ -488,7 +503,8 @@ class PublishingService(WorkspaceScopedService):
                     f"This post is {sp.state.replace('_', ' ')}.", code="not_reschedulable"
                 )
             variant = await s.get(PostVariant, sp.post_variant_id)
-            assert variant is not None
+            if variant is None:
+                raise AssertionError
             before = sp.scheduled_for
             at, moved = await place_variant(
                 s, variant, base=scheduled_for, now=now, exclude=sp.id, offset=0
@@ -527,7 +543,8 @@ class PublishingService(WorkspaceScopedService):
                 payload={"post_set_id": str(sp.post_set_id), "scheduled_for": at.isoformat()},
             )
             view = await self._scheduled_view(s, principal, sp)
-            assert view is not None
+            if view is None:
+                raise AssertionError
             return view
 
     async def cancel(
@@ -564,7 +581,8 @@ class PublishingService(WorkspaceScopedService):
                 ),
             )
             view = await self._scheduled_view(s, principal, sp)
-            assert view is not None
+            if view is None:
+                raise AssertionError
             return view
 
     async def publish_now(
@@ -597,7 +615,8 @@ class PublishingService(WorkspaceScopedService):
                 ),
             )
             view = await self._scheduled_view(s, principal, sp)
-            assert view is not None
+            if view is None:
+                raise AssertionError
         await self._kick(workspace_id, sp.id, sp.social_account_id)
         return view
 
@@ -649,7 +668,8 @@ class PublishingService(WorkspaceScopedService):
                 ),
             )
             view = await self._scheduled_view(s, principal, sp)
-            assert view is not None
+            if view is None:
+                raise AssertionError
         await self._kick(workspace_id, sp.id, sp.social_account_id)
         return view
 
@@ -927,7 +947,9 @@ class PublishingService(WorkspaceScopedService):
             social_account_id=sp.social_account_id,
             account_nickname=acct.nickname if acct else "",
             account_handle=acct.handle if acct else "",
-            account_avatar_url=persisted_avatar_url(acct.workspace_id, acct.id, acct.avatar_url) if acct else None,
+            account_avatar_url=persisted_avatar_url(acct.workspace_id, acct.id, acct.avatar_url)
+            if acct
+            else None,
             platform=acct.platform if acct else "",
             account_group_id=sp.account_group_id,
             group_name=grp.name if grp else None,

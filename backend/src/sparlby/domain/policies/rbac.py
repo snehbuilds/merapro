@@ -202,5 +202,3 @@ def allowed(
     except PermissionDenied:
         return False
     return True
-
-

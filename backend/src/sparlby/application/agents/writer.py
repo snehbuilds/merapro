@@ -43,19 +43,18 @@ class WriterOutput(BaseModel):
     @model_validator(mode="before")
     @classmethod
     def _coerce_post(cls, data: Any) -> Any:
-        if isinstance(data, dict):
-            if "post" not in data and "body" in data:
-                return {
-                    "post": {
-                        "body": data.get("body", ""),
-                        "thread_parts": data.get("thread_parts"),
-                        "link_url": data.get("link_url"),
-                        "hook_type": data.get("hook_type", "announcement"),
-                        "angle": data.get("angle", ""),
-                        "self_critique": data.get("self_critique", ""),
-                    },
-                    "source_attribution": data.get("source_attribution", ""),
-                }
+        if isinstance(data, dict) and "post" not in data and "body" in data:
+            return {
+                "post": {
+                    "body": data.get("body", ""),
+                    "thread_parts": data.get("thread_parts"),
+                    "link_url": data.get("link_url"),
+                    "hook_type": data.get("hook_type", "announcement"),
+                    "angle": data.get("angle", ""),
+                    "self_critique": data.get("self_critique", ""),
+                },
+                "source_attribution": data.get("source_attribution", ""),
+            }
         return data
 
 

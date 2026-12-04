@@ -245,8 +245,10 @@ async def test_meta_data_deletion_and_deauthorize_rls_end_to_end(
         assert sp_li.state == ScheduledState.QUEUED.value
 
         audits = (
-            await s.execute(select(AuditLog).where(AuditLog.action == "meta.data_deletion"))
-        ).scalars().all()
+            (await s.execute(select(AuditLog).where(AuditLog.action == "meta.data_deletion")))
+            .scalars()
+            .all()
+        )
         assert len(audits) == 2
 
     # Verify WS B untouched
@@ -287,6 +289,12 @@ async def test_meta_data_deletion_and_deauthorize_rls_end_to_end(
         assert b_row.credentials_ct is None
         assert b_row.status == AccountStatus.DISCONNECTED.value
         notifs = (
-            await s.execute(select(Notification).where(Notification.kind == "account.deauthorized"))
-        ).scalars().all()
+            (
+                await s.execute(
+                    select(Notification).where(Notification.kind == "account.deauthorized")
+                )
+            )
+            .scalars()
+            .all()
+        )
         assert len(notifs) == 1

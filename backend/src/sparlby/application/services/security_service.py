@@ -265,7 +265,8 @@ class SecurityService:
     async def status(self, user: AuthenticatedUser) -> SecurityStatus:
         async with global_transaction(self._sm) as s:
             u = await s.get(User, user.user_id)
-            assert u is not None
+            if u is None:
+                raise AssertionError
             return SecurityStatus(
                 mfa_enabled=u.mfa_enabled_at is not None,
                 mfa_enabled_at=u.mfa_enabled_at,

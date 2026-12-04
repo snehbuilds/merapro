@@ -88,7 +88,8 @@ def main() -> None:
         print("SPARLBY_API_KEY is required (a workspace API key).", file=sys.stderr)
         raise SystemExit(2)
     api = MeraApi(
-        os.environ.get("SPARLBY_API_URL") or os.environ.get("MERA_API_URL", "http://localhost:8000"),
+        os.environ.get("SPARLBY_API_URL")
+        or os.environ.get("MERA_API_URL", "http://localhost:8000"),
         key,
         service_secret=os.environ.get("MCP_SERVICE_SECRET") or None,
     )
@@ -97,7 +98,8 @@ def main() -> None:
         serve(
             api,
             state_key=state_key,
-            default_workspace=os.environ.get("SPARLBY_WORKSPACE_ID") or os.environ.get("MERA_WORKSPACE_ID"),
+            default_workspace=os.environ.get("SPARLBY_WORKSPACE_ID")
+            or os.environ.get("MERA_WORKSPACE_ID"),
         )
     )
 

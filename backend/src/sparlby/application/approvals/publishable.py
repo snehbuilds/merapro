@@ -113,7 +113,8 @@ async def assert_publishable(
     if banned_tags_in(text, list(version.hashtags), banned_registry):
         raise NotPublishable(11, "banned_content", "The post uses a hashtag banned since approval.")
     req = await s.get(ApprovalRequest, state.approval_request_id)
-    assert req is not None
+    if req is None:
+        raise AssertionError
     # 7. Staleness: the approval is used within its validity window, measured from the
     # decision or, when the approval placed the post later than that, from the time it was
     # placed for (ADR-0016). Moving a post later never extends it.

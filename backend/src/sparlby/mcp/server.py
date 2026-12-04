@@ -365,7 +365,8 @@ class McpServer:
     async def _confirm_on_web(
         self, ctx: Context, tool: Tool, ws: str, args: dict[str, Any]
     ) -> dict[str, Any]:
-        assert tool.second_factor is not None
+        if tool.second_factor is None:
+            raise AssertionError
         pending = await ctx.api.post(
             f"/workspaces/{ws}/mcp/pending-actions",
             {

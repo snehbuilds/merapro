@@ -14,6 +14,7 @@ from sparlby.domain.policies.settings_resolution import (
     SPECS,
     Level,
     Rule,
+    SettingSpec,
     resolve,
     resolve_all,
 )
@@ -171,3 +172,9 @@ def test_more_approvers_always_wins(levels: dict[Level, Any]) -> None:
     r = resolve("required_approvers", levels)
     present = [v for _, v in _set_values(levels, "required_approvers")]
     assert r.value == (max(present) if present else 1)
+
+
+def test_unconfigured_strictness_rule_fails_closed(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(SPECS, "daily_post_cap", SettingSpec("daily_post_cap", 5, Rule.STRICTEST))
+    with pytest.raises(AssertionError):
+        resolve("daily_post_cap", {Level.WORKSPACE: {"daily_post_cap": 10}})

@@ -5,8 +5,7 @@ from sparlby.observability import redact_access_path
 
 def test_access_log_redacts_oauth_and_webhook_credentials() -> None:
     path = (
-        "/api/v1/social-accounts/oauth/facebook/callback?"
-        "code=oauth-code&state=csrf-state&keep=ok"
+        "/api/v1/social-accounts/oauth/facebook/callback?code=oauth-code&state=csrf-state&keep=ok"
     )
     redacted = redact_access_path(path)
 

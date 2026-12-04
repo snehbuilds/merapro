@@ -286,9 +286,7 @@ async def test_recover_stale_reconciles_existing_post_and_retries_missing(
 
     sp_done, var_done, _ = _seed_post(store, ws, attempt_count=1, updated_at=stale_time)
     sp_retry, var_retry, _ = _seed_post(store, ws, attempt_count=1, updated_at=stale_time)
-    sp_dead, _, _ = _seed_post(
-        store, ws, attempt_count=MAX_PUBLISH_ATTEMPTS, updated_at=stale_time
-    )
+    sp_dead, _, _ = _seed_post(store, ws, attempt_count=MAX_PUBLISH_ATTEMPTS, updated_at=stale_time)
 
     existing_pp = PublishedPost(
         id=uuid.uuid4(),

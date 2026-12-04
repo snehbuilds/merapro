@@ -325,7 +325,8 @@ async def on_new_version(s: AsyncSession, variant: PostVariant) -> None:
     now = datetime.now(UTC)
     for row in rows:
         req = await lock_request(s, row.approval_request_id)
-        assert req is not None
+        if req is None:
+            raise AssertionError
         await s.refresh(row)  # a decision may have committed before we took the lock
         store_tally(row, end(tally_of(row), VariantApproval.SUPERSEDED), now)
         await revoke_tokens(s, req.id, [variant.id], now)

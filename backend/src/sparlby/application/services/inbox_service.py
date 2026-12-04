@@ -368,7 +368,8 @@ class InboxService(WorkspaceScopedService):
         self, s: AsyncSession, c: Comment, instruction: str | None = None
     ) -> EngagementBrief:
         post = await s.get(PublishedPost, c.published_post_id)
-        assert post is not None
+        if post is None:
+            raise AssertionError
         version = await s.get(PostVersion, post.post_version_id)
         variant = await s.get(PostVariant, post.post_variant_id)
         account = await s.get(SocialAccount, c.social_account_id)
@@ -784,7 +785,8 @@ class InboxService(WorkspaceScopedService):
         changed = 0
         async with self._tx(user, workspace_id, meta) as s:
             ws = await s.get(Workspace, workspace_id)
-            assert ws is not None
+            if ws is None:
+                raise AssertionError
             self._ensure_writable(ws)
             for cid in comment_ids:
                 c = await s.get(Comment, cid, with_for_update=True)
@@ -830,7 +832,8 @@ class InboxService(WorkspaceScopedService):
                 raise NotFoundError("Comment not found.")
             await self._account_check(s, user, workspace_id, c.social_account_id, Permission.REPLY)
             ws = await s.get(Workspace, workspace_id)
-            assert ws is not None
+            if ws is None:
+                raise AssertionError
             self._ensure_writable(ws)
             brief = await self._brief(s, c, instruction)
         source, confidence, run_id = "human", None, None
@@ -858,7 +861,8 @@ class InboxService(WorkspaceScopedService):
             )
         async with self._tx(user, workspace_id, meta) as s:
             c = await s.get(Comment, comment_id)
-            assert c is not None
+            if c is None:
+                raise AssertionError
             r = Reply(
                 id=uuid7(),
                 workspace_id=workspace_id,
@@ -903,7 +907,8 @@ class InboxService(WorkspaceScopedService):
             raise NotFoundError("Reply not found.")
         await self._account_check(s, user, workspace_id, r.social_account_id, perm)
         ws = await s.get(Workspace, workspace_id)
-        assert ws is not None
+        if ws is None:
+            raise AssertionError
         self._ensure_writable(ws)
         return r
 
@@ -1122,7 +1127,8 @@ class InboxService(WorkspaceScopedService):
             return "forbidden"
         async with workspace_transaction(self._sm, WorkspaceContext(workspace_id)) as s:
             r = await s.get(Reply, reply_id, with_for_update=True)
-            assert r is not None
+            if r is None:
+                raise AssertionError
             if not _card_matches(r, card_nonce):
                 return "stale"
             if r.state not in ("draft", "pending_approval"):
@@ -1238,7 +1244,8 @@ class InboxService(WorkspaceScopedService):
     ) -> None:
         async with workspace_transaction(self._sm, ctx) as s:
             r = await s.get(Reply, reply_id, with_for_update=True)
-            assert r is not None
+            if r is None:
+                raise AssertionError
             r.state, r.error, r.updated_at = state, error, datetime.now(UTC)
             if state == "sent":
                 r.platform_reply_id, r.sent_at = platform_reply_id, datetime.now(UTC)
@@ -1298,7 +1305,8 @@ class InboxService(WorkspaceScopedService):
                     code="not_supported",
                 )
             account = await s.get(SocialAccount, c.social_account_id)
-            assert account is not None
+            if account is None:
+                raise AssertionError
             await adapter.hide(
                 self._creds(account), CommentRef(c.platform_comment_id, dict(c.extra)), hidden
             )
@@ -1368,7 +1376,8 @@ class InboxService(WorkspaceScopedService):
                 )
             await second_factor.require(s, user, workspace_id, "comment_delete", meta)
             account = await s.get(SocialAccount, c.social_account_id)
-            assert account is not None
+            if account is None:
+                raise AssertionError
             await adapter.delete(
                 self._creds(account), CommentRef(c.platform_comment_id, dict(c.extra))
             )
@@ -1429,7 +1438,8 @@ class InboxService(WorkspaceScopedService):
 
             rbac.require(principal, Permission.CONFIGURE_CONTENT, workspace_id)
             ws = await s.get(Workspace, workspace_id)
-            assert ws is not None
+            if ws is None:
+                raise AssertionError
             self._ensure_writable(ws)
             if rule_id is None:
                 rule = EngagementRule(

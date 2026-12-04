@@ -453,7 +453,8 @@ async def voice_for_variant(s: AsyncSession, variant: PostVariant) -> VoiceSumma
     if variant.brand_voice_id and (v := await s.get(BrandVoice, variant.brand_voice_id)):
         return voice_summary(v)
     account = await s.get(SocialAccount, variant.social_account_id)
-    assert account is not None
+    if account is None:
+        raise AssertionError
     resolved, _ = await resolve_voice(s, account, variant.via_account_group_id)
     return voice_summary(resolved)
 

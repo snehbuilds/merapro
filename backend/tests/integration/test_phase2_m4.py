@@ -116,7 +116,7 @@ async def test_pairing_is_bound_to_its_channel(
     code = r.json()["code"]
     assert await bot.pair(chat, code) == "invalid"
     await _wa_pair(api, wa, s, ws, chat)
-    assert "Paired with Mera" in ch.last(chat).text
+    assert "Paired with Sparlby" in ch.last(chat).text
     r = await api.get(f"/api/v1/workspaces/{ws}/approver-bindings", headers=_h(s))
     assert [b["channel_type"] for b in r.json()["data"]] == ["whatsapp"]
     # The inbound message opened the 24-hour window.

@@ -947,7 +947,7 @@ async def test_avatar_is_persisted_and_served_with_cache_headers(
         expected_url = f"/api/v1/workspaces/{ws}/social-accounts/{acct}/avatar"
         assert listed.json()["data"][0]["avatar_url"] == expected_url
 
-        # First fetch downloads via fetcher, persists in object_store, and returns 200 + Cache-Control
+        # First fetch stores the download and returns 200 with Cache-Control.
         r1 = await api.get(expected_url, headers=_h(s))
         assert r1.status_code == 200
         assert r1.content == fake_jpeg

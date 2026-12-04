@@ -275,7 +275,8 @@ class Ingestion:
     ) -> FetchOutcome:
         """P3-M6.6: an approved MCP read tool is the feed. Its items are data, never
         instructions: they go through the same canonicalisation, filters and scoring."""
-        assert snap.mcp is not None
+        if snap.mcp is None:
+            raise AssertionError
         from sparlby.infrastructure.mcp_client import McpClientError
 
         try:

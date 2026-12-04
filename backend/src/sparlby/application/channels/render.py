@@ -69,14 +69,18 @@ def platform_max_chars(platform: str) -> int | None:
 
 
 def full_post_lines(v: Mapping[str, Any]) -> list[str]:
-    """Render the complete, untruncated post (preserving paragraphs, threads, links, and hashtags)."""
+    "Render the complete, untruncated post (preserving paragraphs, threads, links, and hashtags)."
     max_chars = platform_max_chars(str(v.get("platform") or ""))
     parts = [str(p) for p in (v.get("thread_parts") or []) if p is not None]
     inner: list[str] = []
     if parts:
         total = len(parts)
         for idx, part in enumerate(parts, start=1):
-            suffix = f" <i>({len(part)}/{max_chars:,} chars)</i>" if max_chars else f" <i>({len(part)} chars)</i>"
+            suffix = (
+                f" <i>({len(part)}/{max_chars:,} chars)</i>"
+                if max_chars
+                else f" <i>({len(part)} chars)</i>"
+            )
             inner.append(f"<b>{idx}/{total}</b> {esc(part)}{suffix}")
             if idx < total:
                 inner.append("")
@@ -96,6 +100,8 @@ def full_post_lines(v: Mapping[str, Any]) -> list[str]:
         return []
     tag = "blockquote expandable" if len(joined) > 700 else "blockquote"
     return [f"<{tag}>{joined}</{tag}>"]
+
+
 def preview_lines(v: Mapping[str, Any], *, lines: int = 2, chars: int = 170) -> str:
     parts = v.get("thread_parts") or []
     text = parts[0] if parts else (v.get("body") or "")
@@ -196,7 +202,11 @@ def summary_card(
             raw_body = str(v.get("body") or "").strip()
             max_chars = platform_max_chars(str(v.get("platform") or ""))
             if raw_body:
-                bits.append(f"{len(raw_body):,}/{max_chars:,} chars" if max_chars else f"{len(raw_body):,} chars")
+                bits.append(
+                    f"{len(raw_body):,}/{max_chars:,} chars"
+                    if max_chars
+                    else f"{len(raw_body):,} chars"
+                )
         line = " · ".join(bits)
         badge = "✍️ being revised" if v["post_variant_id"] in revising else _state_badge(v["state"])
         if badge:

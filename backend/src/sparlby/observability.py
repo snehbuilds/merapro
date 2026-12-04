@@ -61,11 +61,7 @@ class UvicornAccessRedactionFilter(logging.Filter):
 
     def filter(self, record: logging.LogRecord) -> bool:
         path = record.args[2] if isinstance(record.args, tuple) and len(record.args) >= 3 else None
-        if (
-            isinstance(record.args, tuple)
-            and len(record.args) >= 3
-            and isinstance(path, str)
-        ):
+        if isinstance(record.args, tuple) and len(record.args) >= 3 and isinstance(path, str):
             args = list(record.args)
             args[2] = redact_access_path(path)
             record.args = tuple(args)
@@ -84,6 +80,7 @@ class TracingSettings(LoggingSettings, Protocol):
 
     mera_env: Env
     otel_exporter_otlp_endpoint: str | None
+
     @property
     def otel_exporter_otlp_headers(self) -> SecretStr | str | None: ...
 
@@ -94,7 +91,9 @@ class EnvironmentObservabilitySettings:
     def __init__(self) -> None:
         self.log_level = os.environ.get("LOG_LEVEL", "INFO")
         self.log_format = os.environ.get("LOG_FORMAT", "json")
-        self.mera_env = Env(os.environ.get("SPARLBY_ENV") or os.environ.get("MERA_ENV", "development"))
+        self.mera_env = Env(
+            os.environ.get("SPARLBY_ENV") or os.environ.get("MERA_ENV", "development")
+        )
         self.otel_exporter_otlp_endpoint = os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT") or None
         self.otel_exporter_otlp_headers = os.environ.get("OTEL_EXPORTER_OTLP_HEADERS") or None
 
