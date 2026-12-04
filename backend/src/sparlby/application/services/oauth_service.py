@@ -53,6 +53,15 @@ def s256(verifier: str) -> str:
 REAUTH_TTL = timedelta(minutes=5)  # a step-up proof (P3-M7.3)
 
 
+def _user_accepts_flow(user: User | None, flow: OAuthFlow) -> bool:
+    return (
+        user is not None
+        and user.deleted_at is None
+        and user.suspended_at is None
+        and (user.credentials_revoked_at is None or flow.created_at > user.credentials_revoked_at)
+    )
+
+
 class OAuthService:
     def __init__(
         self,
@@ -67,7 +76,8 @@ class OAuthService:
         self._auth = auth
         self._providers = providers
         self._api_url = api_url.rstrip("/")
-        public = urlsplit(public_url)
+        self._public_url = public_url.rstrip("/")
+        public = urlsplit(self._public_url)
         self._client_origin = (public.scheme, public.netloc)
         self._allowed_origins: frozenset[tuple[str, str]] = frozenset(
             {self._client_origin}
@@ -209,9 +219,17 @@ class OAuthService:
                 or not secrets.compare_digest(s256(code_verifier), flow.client_code_challenge)
             ):
                 raise invalid
+            user = await s.get(User, flow.user_id)
+            if not _user_accepts_flow(user, flow):
+                raise invalid
             flow.exchanged_at = now
-            user_id, provider = flow.user_id, flow.provider
-        return await self._auth.start_session(user_id, meta=meta, method=f"oauth:{provider}")
+            user_id, provider, created_at = flow.user_id, flow.provider, flow.created_at
+        return await self._auth.start_session(
+            user_id,
+            meta=meta,
+            method=f"oauth:{provider}",
+            credential_created_at=created_at,
+        )
 
     async def step_up(
         self, user_id: uuid.UUID, *, code: str, code_verifier: str
@@ -242,6 +260,9 @@ class OAuthService:
                 or not secrets.compare_digest(s256(code_verifier), flow.client_code_challenge)
             ):
                 raise invalid
+            user = await s.get(User, user_id)
+            if not _user_accepts_flow(user, flow):
+                raise invalid
             flow.exchanged_at = now
             expires = now + REAUTH_TTL
             s.add(
@@ -263,6 +284,13 @@ class OAuthService:
             )
         ).scalar_one_or_none()
         if known is not None:
+            existing_user = await s.get(User, known)
+            if (
+                existing_user is None
+                or existing_user.deleted_at is not None
+                or existing_user.suspended_at is not None
+            ):
+                return None
             if identity.picture:
                 await s.execute(
                     update(User)
@@ -278,7 +306,7 @@ class OAuthService:
             ).scalar_one_or_none()
         now = datetime.now(UTC)
         if existing is not None:
-            if not vouched or existing.deleted_at is not None:
+            if not vouched or existing.deleted_at is not None or existing.suspended_at is not None:
                 return None
             user_id = existing.id
             action = "auth.oauth_linked"

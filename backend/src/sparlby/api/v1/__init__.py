@@ -20,6 +20,7 @@ from sparlby.api.v1.routers import (
     media,
     media_generation,
     notifications,
+    platform_admin,
     platforms,
     posts,
     privacy,
@@ -29,6 +30,7 @@ from sparlby.api.v1.routers import (
 
 router = APIRouter()
 router.include_router(auth.router)
+router.include_router(platform_admin.router)
 router.include_router(privacy.router)
 router.include_router(notifications.router)
 router.include_router(ab.router)

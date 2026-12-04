@@ -50,6 +50,7 @@ from sparlby.infrastructure.db.models import (
     DataExport,
     MediaAsset,
     OAuthIdentity,
+    PasswordReset,
     RefreshToken,
     SecurityEvent,
     User,
@@ -466,6 +467,7 @@ class PrivacyService(WorkspaceScopedService):
                 return
             await s.execute(delete(OAuthIdentity).where(OAuthIdentity.user_id == uid))
             await s.execute(delete(RefreshToken).where(RefreshToken.user_id == uid))
+            await s.execute(delete(PasswordReset).where(PasswordReset.user_id == uid))
             u.email = f"erased-{uid.hex}@erased.invalid"
             u.display_name = "Deleted user"
             u.avatar_url = None
