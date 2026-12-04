@@ -24,14 +24,20 @@ TARGET = Path(__file__).resolve().parents[2] / "packages" / "sdk" / "openapi.jso
 
 
 def main() -> int:
-    spec = json.dumps(create_app().openapi(), indent=2, sort_keys=True) + "\n"
+    spec = create_app().openapi()
     if "--check" in sys.argv:
-        current = TARGET.read_text(encoding="utf-8") if TARGET.exists() else ""
+        try:
+            current = json.loads(TARGET.read_text(encoding="utf-8"))
+        except (FileNotFoundError, json.JSONDecodeError):
+            current = None
         if current != spec:
-            print(f"{TARGET} is out of date: run `make sdk`", file=sys.stderr)
+            print(
+                f"{TARGET} is out of date: rerun scripts/export_openapi.py, then pnpm sdk",
+                file=sys.stderr,
+            )
             return 1
         return 0
-    TARGET.write_text(spec, encoding="utf-8")
+    TARGET.write_text(json.dumps(spec, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {TARGET}")
     return 0
 

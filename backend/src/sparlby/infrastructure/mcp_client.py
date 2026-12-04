@@ -20,7 +20,11 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from sparlby.infrastructure.http.safe_fetch import FetchError, guarded_transport, validate_public_url
+from sparlby.infrastructure.http.safe_fetch import (
+    FetchError,
+    guarded_transport,
+    validate_public_url,
+)
 
 MODERN: Final = "2026-07-28"
 LEGACY: Final = "2025-11-25"

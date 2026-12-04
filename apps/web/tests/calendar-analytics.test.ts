@@ -85,6 +85,6 @@ describe("analytics formatting", () => {
 
   it("normalises bars and keeps gaps", () => {
     expect(normalise([{ date: "a", value: 5 }, { date: "b", value: null }, { date: "c", value: 10 }])).toEqual([0.5, null, 1]);
-    expect(exportHref("ws", { from: "x", group_id: null })).toBe("/api/mera/workspaces/ws/analytics/export.csv?from=x");
+    expect(exportHref("ws", { from: "x", group_id: null })).toBe("/api/sparlby/workspaces/ws/analytics/export.csv?from=x");
   });
 });

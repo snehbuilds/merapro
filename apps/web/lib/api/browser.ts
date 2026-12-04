@@ -71,6 +71,10 @@ export function sessionRegister(body: { email: string; password: string; display
   return settle(sessionTransport.post<{ 201: unknown }, unknown, false>({ url: "/api/session/register", body }));
 }
 
+export function sessionUploadToken() {
+  return settle(sessionTransport.post<{ 200: { accessToken: string; apiBaseUrl: string } }, unknown, false>({ url: "/api/session/upload-token", cache: "no-store" }));
+}
+
 export function sessionLogout() {
   return settle(sessionTransport.post<{ 204: unknown }, unknown, false>({ url: "/api/session/logout" }));
 }

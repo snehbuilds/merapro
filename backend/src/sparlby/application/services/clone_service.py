@@ -88,7 +88,8 @@ class CloneService(WorkspaceScopedService):
             if principal.role is not Role.OWNER:
                 raise Forbidden("Only an Owner can clone a workspace.", code="owner_only")
             src = await s.get(Workspace, source_id)
-            assert src is not None
+            if src is None:
+                raise AssertionError
             snapshot = await self._read(s)
             settings = dict(src.settings or {})
             timezone, wtype = src.timezone, src.workspace_type
@@ -107,7 +108,8 @@ class CloneService(WorkspaceScopedService):
         new_id: uuid.UUID = view.id
         async with workspace_transaction(self._sm, WorkspaceContext(new_id)) as s:
             ws = await s.get(Workspace, new_id, with_for_update=True)
-            assert ws is not None
+            if ws is None:
+                raise AssertionError
             ws.settings, ws.cloned_from_workspace_id = settings, source_id
             groups: dict[uuid.UUID, uuid.UUID] = {}
             for g in snapshot["groups"]:
@@ -140,7 +142,8 @@ class CloneService(WorkspaceScopedService):
             await s.flush()
             for g in snapshot["groups"]:
                 ng = await s.get(AccountGroup, groups[g.id])
-                assert ng is not None
+                if ng is None:
+                    raise AssertionError
                 ng.content_pillar_ids = [pillars[p] for p in g.content_pillar_ids if p in pillars]
                 ng.default_brand_voice_id = (
                     voices.get(g.default_brand_voice_id) if g.default_brand_voice_id else None

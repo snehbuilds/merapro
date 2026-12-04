@@ -46,7 +46,6 @@ from sparlby.domain.principal import Principal
 from sparlby.domain.value_objects.ids import uuid7
 from sparlby.domain.value_objects.platform import AccountStatus, Platform
 from sparlby.infrastructure.crypto.api_keys import hash_key
-from sparlby.infrastructure.http.safe_fetch import FetchError, SafeFetcher
 from sparlby.infrastructure.db.models import (
     AccountConnectFlow,
     AccountGroup,
@@ -62,6 +61,7 @@ from sparlby.infrastructure.db.session import (
     secret_lookup_transaction,
     workspace_transaction,
 )
+from sparlby.infrastructure.http.safe_fetch import SafeFetcher
 from sparlby.infrastructure.platforms.capabilities import PlatformCapabilities, capabilities_for
 from sparlby.infrastructure.platforms.connectors import (
     ConnectorError,
@@ -190,6 +190,7 @@ class AccountService(WorkspaceScopedService):
         # One fixed URI per platform: platforms only accept pre-registered redirect URIs,
         # so it cannot carry the workspace (deliberate deviation from docs/04 §4.2).
         import os
+
         pub_api = os.environ.get("MERA_PUBLIC_API_URL")
         if pub_api:
             base = pub_api.rstrip("/").removesuffix("/api/v1")
@@ -217,10 +218,14 @@ class AccountService(WorkspaceScopedService):
             principal = await load_user_principal(session, user, workspace_id)
             rbac.require(principal, Permission.MANAGE_WORKSPACE, workspace_id)
             workspace = await session.get(Workspace, workspace_id)
-            assert workspace is not None
+            if workspace is None:
+                raise AssertionError
             return {
-                provider: "workspace" if provider in workspace.oauth_apps_ct
-                else "server" if platforms[0] in self._connectors else "missing"
+                provider: "workspace"
+                if provider in workspace.oauth_apps_ct
+                else "server"
+                if platforms[0] in self._connectors
+                else "missing"
                 for provider, platforms in PROVIDER_PLATFORMS.items()
             }
 
@@ -237,17 +242,25 @@ class AccountService(WorkspaceScopedService):
             principal = await load_user_principal(session, user, workspace_id)
             rbac.require(principal, Permission.MANAGE_WORKSPACE, workspace_id)
             workspace = await session.get(Workspace, workspace_id, with_for_update=True)
-            assert workspace is not None
+            if workspace is None:
+                raise AssertionError
             self._ensure_writable(workspace)
             workspace.oauth_apps_ct = {
                 **workspace.oauth_apps_ct,
                 provider: seal_app(self._kp, workspace_id, provider, client),
             }
-            await record(session, self._actor_entry(
-                user, meta, "workspace.oauth_app_saved", workspace_id=workspace_id,
-                subject_type="workspace", subject_id=workspace_id,
-                after={"provider": provider.value},
-            ))
+            await record(
+                session,
+                self._actor_entry(
+                    user,
+                    meta,
+                    "workspace.oauth_app_saved",
+                    workspace_id=workspace_id,
+                    subject_type="workspace",
+                    subject_id=workspace_id,
+                    after={"provider": provider.value},
+                ),
+            )
 
     # ------------------------------------------------------------------ connect
 
@@ -275,7 +288,8 @@ class AccountService(WorkspaceScopedService):
             principal = await load_user_principal(s, user, workspace_id)
             rbac.require(principal, Permission.CONNECT_ACCOUNTS, workspace_id)
             ws = await s.get(Workspace, workspace_id)
-            assert ws is not None
+            if ws is None:
+                raise AssertionError
             self._ensure_writable(ws)
             if reconnect_account_id is not None:
                 existing = await s.get(SocialAccount, reconnect_account_id)
@@ -291,7 +305,8 @@ class AccountService(WorkspaceScopedService):
             snapshot = None
         connector = (
             connector_for_app(self._kp, workspace_id, platform, snapshot)
-            if snapshot else self.connector(platform)
+            if snapshot
+            else self.connector(platform)
         )
         if getattr(connector, "connect_method", "oauth") == "app_password":
             raise InvalidInput(
@@ -356,7 +371,9 @@ class AccountService(WorkspaceScopedService):
         if not state:
             raise InvalidInput("Missing state.", code="invalid_state")
         state_hash = hash_key(state)
-        async with secret_lookup_transaction(self._sm, "sparlby.connect_state_hash", state_hash) as s:
+        async with secret_lookup_transaction(
+            self._sm, "sparlby.connect_state_hash", state_hash
+        ) as s:
             found = (
                 await s.execute(
                     select(AccountConnectFlow.id, AccountConnectFlow.workspace_id).where(
@@ -390,7 +407,8 @@ class AccountService(WorkspaceScopedService):
         snapshot = context.get(APP_SNAPSHOT)
         connector = (
             connector_for_app(self._kp, flow_ws, platform, snapshot)
-            if snapshot else self.connector(platform)
+            if snapshot
+            else self.connector(platform)
         )
         if getattr(connector, "per_instance", False):
             host = str(context.get("instance") or "")
@@ -415,7 +433,8 @@ class AccountService(WorkspaceScopedService):
         connect_code = secrets.token_urlsafe(32)
         async with workspace_transaction(self._sm, WorkspaceContext(flow_ws)) as s:
             held = await s.get(AccountConnectFlow, flow_id, with_for_update=True)
-            assert held is not None
+            if held is None:
+                raise AssertionError
             held.connect_code_hash = hash_key(connect_code)
             held.pending_identity_ct = self._kp.encrypt(
                 json.dumps(_identity_json(identity)).encode(),
@@ -454,7 +473,8 @@ class AccountService(WorkspaceScopedService):
             principal = await load_user_principal(s, user, workspace_id)
             rbac.require(principal, Permission.CONNECT_ACCOUNTS, workspace_id)
             ws = await s.get(Workspace, workspace_id)
-            assert ws is not None
+            if ws is None:
+                raise AssertionError
             self._ensure_writable(ws)
             if reconnect_account_id is not None:
                 existing = await s.get(SocialAccount, reconnect_account_id)
@@ -489,7 +509,8 @@ class AccountService(WorkspaceScopedService):
             )
             await s.flush()
             held = await s.get(AccountConnectFlow, flow_id)
-            assert held is not None
+            if held is None:
+                raise AssertionError
             held.pending_identity_ct = self._kp.encrypt(
                 json.dumps(_identity_json(identity)).encode(),
                 workspace_id=workspace_id,
@@ -681,7 +702,8 @@ class AccountService(WorkspaceScopedService):
             principal = await load_user_principal(s, user, ws_id)
             rbac.require(principal, Permission.CONNECT_ACCOUNTS, ws_id)
             ws = await s.get(Workspace, ws_id, with_for_update=True)
-            assert ws is not None
+            if ws is None:
+                raise AssertionError
             self._ensure_writable(ws)
             existing = (
                 await s.execute(
@@ -850,7 +872,7 @@ class AccountService(WorkspaceScopedService):
                     record_id=flow_id,
                 )
             )
-            available_choices: list[dict] = identity_blob.get("choices") or []
+            available_choices: list[dict[str, Any]] = identity_blob.get("choices") or []
             if not available_choices:
                 raise ConflictError(
                     "This connection has only one account; use the standard connect flow.",
@@ -869,7 +891,8 @@ class AccountService(WorkspaceScopedService):
             principal = await load_user_principal(s, user, ws_id)
             rbac.require(principal, Permission.CONNECT_ACCOUNTS, ws_id)
             ws = await s.get(Workspace, ws_id, with_for_update=True)
-            assert ws is not None
+            if ws is None:
+                raise AssertionError
             self._ensure_writable(ws)
             snapshot = (flow.context or {}).get(APP_SNAPSHOT)
             now = datetime.now(UTC)
@@ -904,9 +927,9 @@ class AccountService(WorkspaceScopedService):
                     # Already connected — treat as reconnected so the loop continues.
                     results.append(("reconnected", existing.id, ws_id))
                     continue
-                if (existing is None or existing.status == AccountStatus.DISCONNECTED.value) and not (
-                    await self._has_capacity(s, ws_id)
-                ):
+                if (
+                    existing is None or existing.status == AccountStatus.DISCONNECTED.value
+                ) and not (await self._has_capacity(s, ws_id)):
                     raise ConflictError(
                         f"This workspace already has {self._max_accounts} connected accounts.",
                         code="account_limit_reached",
@@ -938,7 +961,9 @@ class AccountService(WorkspaceScopedService):
                 account.granted_scopes = list(identity["granted_scopes"])
                 account.token_issued_at = now
                 account.token_expires_at = (
-                    datetime.fromisoformat(identity["expires_at"]) if identity["expires_at"] else None
+                    datetime.fromisoformat(identity["expires_at"])
+                    if identity["expires_at"]
+                    else None
                 )
                 account.status = AccountStatus.ACTIVE.value
                 account.status_reason = None
@@ -992,7 +1017,7 @@ class AccountService(WorkspaceScopedService):
         """Revokes at the platform first (docs/04 §4.2), then forgets the credentials. If the
         platform cannot be reached, Mera still forgets them and says so: holding a grant it
         was told to drop would be worse than an untidy grant left at the platform.
-        
+
         If ``purge`` is True or the account is already disconnected, permanently removes the
         account record from the workspace.
         """
@@ -1032,7 +1057,8 @@ class AccountService(WorkspaceScopedService):
                 snapshot = creds.pop(APP_SNAPSHOT, None)
                 connector = (
                     connector_for_app(self._kp, workspace_id, platform, snapshot)
-                    if snapshot else self.connector(platform)
+                    if snapshot
+                    else self.connector(platform)
                 )
                 await connector.revoke(creds)
             except (ConnectorError, NotFoundError) as exc:
@@ -1077,7 +1103,10 @@ class AccountService(WorkspaceScopedService):
                         subject_type="social_account",
                         subject_id=account_id,
                         social_account_id=account_id,
-                        after={"platform_revoked": revoke_error is None, "revoke_error": revoke_error},
+                        after={
+                            "platform_revoked": revoke_error is None,
+                            "revoke_error": revoke_error,
+                        },
                     ),
                 )
                 if revoke_error is not None:
@@ -1089,7 +1118,11 @@ class AccountService(WorkspaceScopedService):
                             severity="warning",
                             title=f"{account.nickname}: Sparlby forgot its access, but could not "
                             "tell the platform",
-                            body=f"{account.nickname}'s credentials were removed from Sparlby, but revoking access at {platform.value} failed with {revoke_error}.",
+                            body=(
+                                f"{account.nickname}'s credentials were removed from Sparlby, "
+                                f"but revoking access at {platform.value} failed"
+                                f" with {revoke_error}."
+                            ),
                         )
                     )
         if purged:
@@ -1179,7 +1212,7 @@ class AccountService(WorkspaceScopedService):
                 overall_timeout=8.0,
                 accept_statuses=frozenset({200}),
             )
-        except (FetchError, Exception) as exc:
+        except Exception as exc:
             log.warning(
                 "account.avatar_fetch_failed",
                 workspace_id=str(workspace_id),
@@ -1191,7 +1224,7 @@ class AccountService(WorkspaceScopedService):
             return None
         content_type = detect_image_content_type(fetched.body)
         if content_type is None:
-            raw_ct = (fetched.content_type or "").split(";")[0].strip().lower()
+            raw_ct = fetched.headers.get("content-type", "").split(";")[0].strip().lower()
             if raw_ct.startswith("image/"):
                 content_type = raw_ct
             else:
@@ -1207,15 +1240,13 @@ class AccountService(WorkspaceScopedService):
             )
         return fetched.body, content_type
 
-    async def delete_cached_avatar(
-        self, workspace_id: uuid.UUID, account_id: uuid.UUID
-    ) -> None:
+    async def delete_cached_avatar(self, workspace_id: uuid.UUID, account_id: uuid.UUID) -> None:
         if self._object_store is None:
             return
         try:
             await self._object_store.delete(avatar_object_key(workspace_id, account_id))
-        except Exception:
-            pass
+        except Exception as exc:
+            log.warning("account.avatar_delete_failed", error_type=type(exc).__name__)
 
     async def update(
         self,
@@ -1233,7 +1264,8 @@ class AccountService(WorkspaceScopedService):
             principal = await load_user_principal(s, user, workspace_id)
             rbac.require(principal, Permission.CONNECT_ACCOUNTS, workspace_id)
             ws = await s.get(Workspace, workspace_id)
-            assert ws is not None
+            if ws is None:
+                raise AssertionError
             self._ensure_writable(ws)
             account = await self._account(s, account_id, lock=True)
             before = {
@@ -1325,7 +1357,8 @@ class AccountService(WorkspaceScopedService):
                 )
                 group = await s.get(AccountGroup, via_group_id)
             ws = await s.get(Workspace, workspace_id)
-            assert ws is not None
+            if ws is None:
+                raise AssertionError
             return resolve_all(_levels(ws, group, account))
 
     async def check_health_now(
@@ -1415,7 +1448,8 @@ class AccountMaintenance:
         snapshot = creds.pop(APP_SNAPSHOT, None)
         connector = (
             connector_for_app(self._kp, workspace_id, platform, snapshot)
-            if snapshot else self._connectors.get(platform)
+            if snapshot
+            else self._connectors.get(platform)
         )
         if connector is None:
             return "skipped"
@@ -1454,7 +1488,8 @@ class AccountMaintenance:
         snapshot = creds.pop(APP_SNAPSHOT, None)
         connector = (
             connector_for_app(self._kp, workspace_id, platform, snapshot)
-            if snapshot else self._connectors.get(platform)
+            if snapshot
+            else self._connectors.get(platform)
         )
         if connector is None:
             return "skipped"
@@ -1523,7 +1558,8 @@ class AccountMaintenance:
 
 
 def open_credentials(kp: KeyProvider, account: SocialAccount) -> dict[str, Any]:
-    assert account.credentials_ct is not None
+    if account.credentials_ct is None:
+        raise AssertionError
     raw = kp.decrypt(
         account.credentials_ct,
         workspace_id=account.workspace_id,

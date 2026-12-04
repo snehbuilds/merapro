@@ -352,7 +352,8 @@ class PrivacyService(WorkspaceScopedService):
                     "The export has expired; ask for a new one.", code="export_expired"
                 )
             key = row.object_key
-        assert self._store is not None
+        if self._store is None:
+            raise AssertionError
         return await self._store.presigned_url(key, LINK_TTL)
 
     async def build_export(self, workspace_id: uuid.UUID, export_id: uuid.UUID) -> str:
@@ -396,7 +397,8 @@ class PrivacyService(WorkspaceScopedService):
                             indent=1,
                         ),
                     )
-            assert self._store is not None
+            if self._store is None:
+                raise AssertionError
             key = f"exports/{workspace_id}/{export_id}.zip"
             stored = await self._store.put(key, buf.getvalue(), "application/zip")
             state, error = "ready", None

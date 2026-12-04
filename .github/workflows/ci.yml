@@ -24,7 +24,7 @@ jobs:
       - name: Platform skills are the pinned bytes
         run: uv run python scripts/import_platform_skills.py --check
       - name: Tests (unit + integration, testcontainers) with coverage
-        run: uv run pytest --cov=mera --cov-report=json --cov-report=term:skip-covered
+        run: uv run pytest --cov=sparlby --cov-report=json --cov-report=term:skip-covered
       - name: Coverage gates per area (docs/11 §1 DoD 15)
         run: uv run python scripts/coverage_gates.py coverage.json
 

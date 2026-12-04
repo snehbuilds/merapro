@@ -379,7 +379,8 @@ class McpAuthService(WorkspaceScopedService):
             raise InvalidInput("Invalid code.", code="invalid_grant")
         async with workspace_transaction(self._sm, WorkspaceContext(code.workspace_id)) as s:
             row = await s.get(McpOAuthCode, code.id, with_for_update=True)
-            assert row is not None
+            if row is None:
+                raise AssertionError
             now = datetime.now(UTC)
             ok = (
                 row.used_at is None
@@ -440,7 +441,8 @@ class McpAuthService(WorkspaceScopedService):
             raise InvalidInput("Invalid refresh token.", code="invalid_grant")
         async with workspace_transaction(self._sm, WorkspaceContext(g.workspace_id)) as s:
             row = await s.get(McpGrant, g.id, with_for_update=True)
-            assert row is not None
+            if row is None:
+                raise AssertionError
             now = datetime.now(UTC)
             issued: dict[str, Any] | None = None
             if row.revoked_at is not None:
@@ -477,7 +479,9 @@ class McpAuthService(WorkspaceScopedService):
     async def revoke_token(self, raw: str) -> None:
         h = hash_key(raw)
         setting = (
-            "sparlby.mcp_refresh_hash" if raw.startswith(REFRESH_PREFIX) else "sparlby.mcp_token_hash"
+            "sparlby.mcp_refresh_hash"
+            if raw.startswith(REFRESH_PREFIX)
+            else "sparlby.mcp_token_hash"
         )
         async with secret_lookup_transaction(self._sm, setting, h) as s:
             g = (
@@ -676,7 +680,8 @@ class McpAuthService(WorkspaceScopedService):
             # A browser session token is not an MCP credential.
             return Introspection(active=False)
         grant = who.api_key
-        assert grant is not None
+        if grant is None:
+            raise AssertionError
         client = None
         if kind == "mcp_token":
             async with workspace_transaction(self._sm, WorkspaceContext(grant.workspace_id)) as s:

@@ -138,11 +138,13 @@ async def test_meta_connector_uses_user_permissions_and_rejects_another_apps_tok
         if "/me/permissions" in str(request.url):
             return httpx.Response(
                 200,
-                json={"data": [
-                    {"permission": "pages_show_list", "status": "granted"},
-                    {"permission": "pages_manage_posts", "status": "granted"},
-                    {"permission": "pages_manage_engagement", "status": "declined"},
-                ]},
+                json={
+                    "data": [
+                        {"permission": "pages_show_list", "status": "granted"},
+                        {"permission": "pages_manage_posts", "status": "granted"},
+                        {"permission": "pages_manage_engagement", "status": "declined"},
+                    ]
+                },
             )
         return httpx.Response(404)
 

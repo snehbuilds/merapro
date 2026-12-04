@@ -23,7 +23,10 @@ async def credentials(
         sealed = (workspace.oauth_apps_ct or {}).get(KEY) if workspace else None
     if not sealed:
         return None
-    return json.loads(key.decrypt(sealed, workspace_id=workspace_id, purpose=KEY).decode())
+    raw = json.loads(key.decrypt(sealed, workspace_id=workspace_id, purpose=KEY).decode())
+    if not isinstance(raw, dict):
+        return None
+    return {k: v for k, v in raw.items() if isinstance(k, str) and isinstance(v, str)}
 
 
 def seal(key: LocalKeyProvider, workspace_id: uuid.UUID, data: dict[str, str]) -> str:

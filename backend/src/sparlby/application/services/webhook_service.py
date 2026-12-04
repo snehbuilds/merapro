@@ -42,7 +42,11 @@ from sparlby.domain.value_objects.ids import uuid7
 from sparlby.infrastructure.db.models import Event, WebhookDelivery, WebhookEndpoint, Workspace
 from sparlby.infrastructure.db.repositories.audit import AuditEntry, record
 from sparlby.infrastructure.db.session import system_scan_transaction, workspace_transaction
-from sparlby.infrastructure.http.safe_fetch import FetchError, guarded_transport, validate_public_url
+from sparlby.infrastructure.http.safe_fetch import (
+    FetchError,
+    guarded_transport,
+    validate_public_url,
+)
 
 log = structlog.get_logger(__name__)
 
@@ -272,7 +276,8 @@ class WebhookService(WorkspaceScopedService):
         await self._send(ws, delivery_id)
         async with workspace_transaction(self._sm, WorkspaceContext(ws)) as s:
             out = await s.get(WebhookDelivery, delivery_id)
-            assert out is not None
+            if out is None:
+                raise AssertionError
             return out
 
     @staticmethod

@@ -6,10 +6,10 @@ import { StepUpPrompt } from "@/components/sparlby/step-up";
 afterEach(cleanup);
 
 describe("StepUpPrompt", () => {
-  it("offers both providers until a proof arrives", () => {
+  it("offers Google confirmation until a proof arrives", () => {
     const { rerender } = render(<StepUpPrompt state={{ proof: null, failed: false }} purpose="delete your account" />);
     expect(screen.getByRole("link", { name: "Confirm with Google" }).getAttribute("href")).toMatch(/step_up=1/);
-    expect(screen.getByRole("link", { name: "Confirm with Microsoft" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Confirm with Microsoft" })).toBeNull();
     rerender(<StepUpPrompt state={{ proof: "mera_ra_x", failed: false }} purpose="delete your account" />);
     expect(screen.getByText(/You have a few minutes to delete your account/)).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Confirm with Google" })).toBeNull();

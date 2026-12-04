@@ -1266,7 +1266,8 @@ class BotRuntime:
                     after={"chat": chat_id, "label": label},
                 ),
             )
-        assert user is not None
+        if user is None:
+            raise AssertionError
         await self._reply(
             chat_id,
             f"✅ Paired with Sparlby as <b>{render.esc(user.email)}</b> "
@@ -1345,7 +1346,8 @@ class BotRuntime:
             await self._ch.answer(cb_id, "This card belongs to someone else.", alert=True)
             await self._security("security.foreign_card_tap", chat_id, ws, data=data[:64])
             return "identity_mismatch"
-        assert cm is not None
+        if cm is None:
+            raise AssertionError
         if kind == "v":
             return await self._detail(cb_id, ws, cm, int(parts[3]), user)
         if kind == "b":

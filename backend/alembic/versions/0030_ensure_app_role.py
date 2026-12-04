@@ -38,7 +38,9 @@ def upgrade() -> None:
         END $$;
         """
     )
-    op.execute("DO $$ BEGIN EXECUTE format('GRANT ALL PRIVILEGES ON DATABASE %I TO mera_app', current_database()); END $$;")
+    op.execute(
+        "DO $$ BEGIN EXECUTE format('GRANT ALL PRIVILEGES ON DATABASE %I TO mera_app', current_database()); END $$;"
+    )
     op.execute("GRANT ALL ON SCHEMA public TO mera_app")
     op.execute("GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO mera_app")
     op.execute("GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO mera_app")

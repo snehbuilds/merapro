@@ -116,7 +116,7 @@ class RateLimitTracker:
         if not self._redis_url or self._redis_client is not None:
             return self._redis_client
         try:
-            import redis.asyncio as aioredis  # type: ignore[import-not-found]
+            import redis.asyncio as aioredis
 
             self._redis_client = aioredis.from_url(self._redis_url, decode_responses=True)
         except Exception:

@@ -261,7 +261,8 @@ class TemplateService(WorkspaceScopedService):
 
     async def _writable(self, s: AsyncSession, workspace_id: uuid.UUID) -> None:
         ws = await s.get(Workspace, workspace_id)
-        assert ws is not None
+        if ws is None:
+            raise AssertionError
         self._ensure_writable(ws)
 
 

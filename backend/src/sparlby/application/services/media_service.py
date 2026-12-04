@@ -796,7 +796,8 @@ class MediaService(WorkspaceScopedService):
                         code="media_missing",
                     )
             prior = await s.get(PostVersion, v.current_version_id)
-            assert prior is not None
+            if prior is None:
+                raise AssertionError
             version = await core.create_version(
                 s,
                 v,

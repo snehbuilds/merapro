@@ -431,14 +431,16 @@ class GroupService(WorkspaceScopedService):
             group = await _group(s, group_id)
             rbac.require(principal, Permission.READ, workspace_id, account_group_id=group_id)
             ws = await s.get(Workspace, workspace_id)
-            assert ws is not None
+            if ws is None:
+                raise AssertionError
             return resolve_all(_levels(ws, group, None))
 
     # ------------------------------------------------------------------ helpers
 
     async def _writable(self, s: AsyncSession, workspace_id: uuid.UUID) -> None:
         ws = await s.get(Workspace, workspace_id)
-        assert ws is not None
+        if ws is None:
+            raise AssertionError
         self._ensure_writable(ws)
 
     async def _set_members(

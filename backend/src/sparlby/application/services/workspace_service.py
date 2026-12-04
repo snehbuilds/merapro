@@ -866,7 +866,9 @@ def canonicalize_timezone(tz: str) -> str:
             ZoneInfo(tz)
             return tz
         except (ZoneInfoNotFoundError, ValueError) as exc:
-            raise InvalidInput("Unknown timezone.", code="invalid_timezone", field="timezone") from exc
+            raise InvalidInput(
+                "Unknown timezone.", code="invalid_timezone", field="timezone"
+            ) from exc
 
 
 def _validate_timezone(tz: str) -> None:

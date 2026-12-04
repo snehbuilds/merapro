@@ -163,7 +163,8 @@ def resolve(key: str, levels: Mapping[Level, Mapping[str, Any] | None]) -> Resol
         if source is None:
             source = max(present, key=lambda lv: quiet_minutes(lv[1]))[0]
         return Resolved(key, hull, source, spec.rule)
-    assert spec.strictness is not None
+    if spec.strictness is None:
+        raise AssertionError
     # min() keeps the first (most specific) of equally strict values.
     level, value = min(present, key=lambda lv: spec.strictness(lv[1]))  # type: ignore[misc]
     return Resolved(key, value, level, spec.rule)
