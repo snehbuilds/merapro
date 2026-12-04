@@ -371,6 +371,8 @@ class BotRuntime:
                     WorkspaceMember.workspace_id == workspace_id,
                     ApproverBinding.channel_type == self._ct,
                     ApproverBinding.status == "active",
+                    User.deleted_at.is_(None),
+                    User.suspended_at.is_(None),
                     # Out of office (P2-M2.8): no new cards while away.
                     or_(
                         WorkspaceMember.away_until.is_(None),
@@ -618,7 +620,10 @@ class BotRuntime:
         async with workspace_transaction(self._sm, WorkspaceContext(workspace_id)) as s:
             ws = await s.get(Workspace, workspace_id)
             user = await s.get(User, user_id)
-            if ws is None or user is None:
+            if (
+                ws is None or user is None or user.deleted_at is not None
+                or user.suspended_at is not None
+            ):
                 return None
             bindings = [
                 r.binding for r in await self._recipients(s, workspace_id) if r.user.id == user_id
@@ -803,7 +808,10 @@ class BotRuntime:
                     if cm.approver_binding_id
                     else None
                 )
-                if user is None or binding is None:
+                if (
+                    user is None or binding is None or user.deleted_at is not None
+                    or user.suspended_at is not None
+                ):
                     continue
                 msg = await self._summary(s, req, Recipient(user, binding), cm)
                 if msg is None:
@@ -848,7 +856,7 @@ class BotRuntime:
                         )
                     ).scalars()
                 )
-            if user is None:
+            if user is None or user.deleted_at is not None or user.suspended_at is not None:
                 continue
             for ws in workspaces:
                 plans: list[tuple[uuid.UUID, OutboundMessage]] = []
@@ -1125,7 +1133,7 @@ class BotRuntime:
             if b is None:
                 return None
             u = await s.get(User, b.user_id)
-            if u is None or u.deleted_at is not None:
+            if u is None or u.deleted_at is not None or u.suspended_at is not None:
                 return None
             return b, u
 
@@ -1562,7 +1570,10 @@ class BotRuntime:
                 if cm.approver_binding_id
                 else None
             )
-            if req is None or user is None or binding is None:
+            if (
+                req is None or user is None or binding is None
+                or user.deleted_at is not None or user.suspended_at is not None
+            ):
                 return
             msg = await self._summary(s, req, Recipient(user, binding), cm)
             chat, mid = cm.external_chat_id, cm.external_message_id

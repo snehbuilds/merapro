@@ -477,6 +477,79 @@
         }
       }
     },
+    "/api/v1/auth/password/reset-request": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Request Password Reset",
+        "operationId": "request_password_reset_api_v1_auth_password_reset_request_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetRequestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "default": {
+            "description": "Error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/password/reset": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Reset Password",
+        "operationId": "reset_password_api_v1_auth_password_reset_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/oauth/{provider}/authorize": {
       "get": {
         "tags": [
@@ -1023,6 +1096,297 @@
             "HTTPBearer": []
           }
         ]
+      }
+    },
+    "/api/v1/platform-admin/unlock": {
+      "post": {
+        "tags": [
+          "platform-admin"
+        ],
+        "summary": "Platform Admin Unlock",
+        "operationId": "platform_admin_unlock_api_v1_platform_admin_unlock_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/sparlby__api__v1__routers__platform_admin__ProofIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnlockOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform-admin/overview": {
+      "post": {
+        "tags": [
+          "platform-admin"
+        ],
+        "summary": "Platform Admin Overview",
+        "operationId": "platform_admin_overview_api_v1_platform_admin_overview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverviewOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform-admin/users/lookup": {
+      "post": {
+        "tags": [
+          "platform-admin"
+        ],
+        "summary": "Platform Admin Lookup",
+        "operationId": "platform_admin_lookup_api_v1_platform_admin_users_lookup_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookupIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform-admin/users/{user_id}/block": {
+      "post": {
+        "tags": [
+          "platform-admin"
+        ],
+        "summary": "Platform Admin Block",
+        "operationId": "platform_admin_block_api_v1_platform_admin_users__user_id__block_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform-admin/users/{user_id}/unblock": {
+      "post": {
+        "tags": [
+          "platform-admin"
+        ],
+        "summary": "Platform Admin Unblock",
+        "operationId": "platform_admin_unblock_api_v1_platform_admin_users__user_id__unblock_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform-admin/users/{user_id}/request-password-reset": {
+      "post": {
+        "tags": [
+          "platform-admin"
+        ],
+        "summary": "Platform Admin Request Password Reset",
+        "operationId": "platform_admin_request_password_reset_api_v1_platform_admin_users__user_id__request_password_reset_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/auth/me/export": {
@@ -17619,6 +17983,32 @@
         ],
         "title": "AccountType"
       },
+      "ActionIn": {
+        "properties": {
+          "proof": {
+            "type": "string",
+            "maxLength": 6,
+            "minLength": 6,
+            "format": "password",
+            "title": "Proof",
+            "writeOnly": true
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "proof",
+          "reason"
+        ],
+        "title": "ActionIn"
+      },
       "AgentList": {
         "properties": {
           "data": {
@@ -22434,6 +22824,75 @@
         ],
         "title": "LoginIn"
       },
+      "LookupIn": {
+        "properties": {
+          "read_grant": {
+            "type": "string",
+            "maxLength": 2048,
+            "minLength": 20,
+            "format": "password",
+            "title": "Read Grant",
+            "writeOnly": true
+          },
+          "lookup": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 1,
+            "title": "Lookup"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "read_grant",
+          "lookup"
+        ],
+        "title": "LookupIn"
+      },
+      "LookupOut": {
+        "properties": {
+          "workspace_count": {
+            "type": "integer",
+            "title": "Workspace Count"
+          },
+          "connected_account_count": {
+            "type": "integer",
+            "title": "Connected Account Count"
+          },
+          "post_count": {
+            "type": "integer",
+            "title": "Post Count"
+          },
+          "published_post_count": {
+            "type": "integer",
+            "title": "Published Post Count"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "blocked": {
+            "type": "boolean",
+            "title": "Blocked"
+          },
+          "email_verified": {
+            "type": "boolean",
+            "title": "Email Verified"
+          }
+        },
+        "type": "object",
+        "required": [
+          "workspace_count",
+          "connected_account_count",
+          "post_count",
+          "published_post_count",
+          "user_id",
+          "blocked",
+          "email_verified"
+        ],
+        "title": "LookupOut"
+      },
       "MeOut": {
         "properties": {
           "id": {
@@ -23249,6 +23708,49 @@
         ],
         "title": "OAuthStartOut"
       },
+      "OverviewOut": {
+        "properties": {
+          "workspace_count": {
+            "type": "integer",
+            "title": "Workspace Count"
+          },
+          "connected_account_count": {
+            "type": "integer",
+            "title": "Connected Account Count"
+          },
+          "post_count": {
+            "type": "integer",
+            "title": "Post Count"
+          },
+          "published_post_count": {
+            "type": "integer",
+            "title": "Published Post Count"
+          },
+          "user_count": {
+            "type": "integer",
+            "title": "User Count"
+          },
+          "blocked_user_count": {
+            "type": "integer",
+            "title": "Blocked User Count"
+          },
+          "verified_user_count": {
+            "type": "integer",
+            "title": "Verified User Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "workspace_count",
+          "connected_account_count",
+          "post_count",
+          "published_post_count",
+          "user_count",
+          "blocked_user_count",
+          "verified_user_count"
+        ],
+        "title": "OverviewOut"
+      },
       "Page_AccountOut_": {
         "properties": {
           "data": {
@@ -23461,6 +23963,42 @@
           "command"
         ],
         "title": "PairingCodeOut"
+      },
+      "PasswordResetIn": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 10,
+            "title": "Token"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token",
+          "password"
+        ],
+        "title": "PasswordResetIn"
+      },
+      "PasswordResetRequestIn": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "title": "PasswordResetRequestIn"
       },
       "PendingIn": {
         "properties": {
@@ -25148,6 +25686,24 @@
           "end"
         ],
         "title": "QuietHours"
+      },
+      "ReadIn": {
+        "properties": {
+          "read_grant": {
+            "type": "string",
+            "maxLength": 2048,
+            "minLength": 20,
+            "format": "password",
+            "title": "Read Grant",
+            "writeOnly": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "read_grant"
+        ],
+        "title": "ReadIn"
       },
       "Readiness": {
         "properties": {
@@ -28217,6 +28773,24 @@
         ],
         "title": "TriageOut"
       },
+      "UnlockOut": {
+        "properties": {
+          "read_grant": {
+            "type": "string",
+            "title": "Read Grant"
+          },
+          "expires_in": {
+            "type": "integer",
+            "title": "Expires In"
+          }
+        },
+        "type": "object",
+        "required": [
+          "read_grant",
+          "expires_in"
+        ],
+        "title": "UnlockOut"
+      },
       "UserOut": {
         "properties": {
           "id": {
@@ -29857,6 +30431,24 @@
         },
         "type": "object",
         "title": "GenerateIn"
+      },
+      "sparlby__api__v1__routers__platform_admin__ProofIn": {
+        "properties": {
+          "proof": {
+            "type": "string",
+            "maxLength": 6,
+            "minLength": 6,
+            "format": "password",
+            "title": "Proof",
+            "writeOnly": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "proof"
+        ],
+        "title": "ProofIn"
       },
       "sparlby__api__v1__routers__posts__GenerateIn": {
         "properties": {

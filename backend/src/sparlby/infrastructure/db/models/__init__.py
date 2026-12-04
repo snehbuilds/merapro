@@ -72,6 +72,7 @@ from sparlby.infrastructure.db.models.posts import (
     PostVariant,
     PostVersion,
 )
+from sparlby.infrastructure.db.models.password_reset import PasswordReset
 from sparlby.infrastructure.db.models.publishing import (
     ApprovalChannel,
     ApproverBinding,
@@ -150,6 +151,7 @@ __all__ = [
     "OAuthFlow",
     "OAuthIdentity",
     "PairingCode",
+    "PasswordReset",
     "PostSet",
     "PostTemplate",
     "PostVariant",
