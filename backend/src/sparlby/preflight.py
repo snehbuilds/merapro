@@ -63,6 +63,7 @@ def _is_local(url: str) -> bool:
 
 def callback_url(settings: Settings, platform: str) -> str:
     import os
+
     pub_api = os.environ.get("MERA_PUBLIC_API_URL")
     if pub_api:
         base = pub_api.rstrip("/").removesuffix("/api/v1")
@@ -75,6 +76,7 @@ def callback_url(settings: Settings, platform: str) -> str:
 
 def webhook_url(settings: Settings) -> str:
     import os
+
     pub_api = os.environ.get("MERA_PUBLIC_API_URL")
     if pub_api:
         base = pub_api.rstrip("/").removesuffix("/api/v1")
@@ -264,7 +266,11 @@ def _alembic_head() -> str | None:
 async def _database(settings: Settings) -> list[Check]:
     from sqlalchemy import text
 
-    from sparlby.infrastructure.db.session import UnsafeDatabaseRole, assert_rls_bound, create_engine
+    from sparlby.infrastructure.db.session import (
+        UnsafeDatabaseRole,
+        assert_rls_bound,
+        create_engine,
+    )
 
     engine = create_engine(settings)
     try:
@@ -363,7 +369,8 @@ async def _telegram(settings: Settings, client: httpx.AsyncClient) -> list[Check
 
 
 def _smtp_probe(settings: Settings, send_to: str | None) -> Check:
-    assert settings.smtp_host is not None
+    if settings.smtp_host is None:
+        raise AssertionError
     context = ssl.create_default_context()
     try:
         client: smtplib.SMTP

@@ -60,7 +60,7 @@ async def _enrol(api: httpx.AsyncClient, s: dict[str, Any]) -> tuple[str, list[s
     r = await api.post("/api/v1/auth/mfa/setup", headers=_h(s), json={"proof": PASSWORD})
     assert r.status_code == 200, r.text
     secret = r.json()["secret"]
-    assert r.json()["otpauth_uri"].startswith("otpauth://totp/Mera:")
+    assert r.json()["otpauth_uri"].startswith("otpauth://totp/Sparlby:")
     r = await api.post(
         "/api/v1/auth/mfa/confirm",
         headers=_h(s),

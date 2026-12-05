@@ -12,6 +12,7 @@ import httpx
 import pytest
 from PIL import Image
 
+from sparlby.api.middleware.body_limit import UPLOAD_LIMIT
 from tests.integration.test_accounts_m3 import _app, _connect, _setup
 from tests.integration.test_drafting_m5 import (
     CapturingDeferrer,
@@ -101,7 +102,7 @@ async def test_upload_dedupes_and_refuses_what_is_not_an_image(api: httpx.AsyncC
         headers={
             **_h(s),
             "content-type": "multipart/form-data; boundary=x",
-            "content-length": str(30 * 1024 * 1024),
+            "content-length": str(UPLOAD_LIMIT + 1),
         },
         content=b"--x--",
     )
@@ -113,7 +114,7 @@ async def test_upload_dedupes_and_refuses_what_is_not_an_image(api: httpx.AsyncC
             b'--x\r\nContent-Disposition: form-data; name="file"; filename="a.jpg"\r\n'
             b"Content-Type: image/jpeg\r\n\r\n"
         )
-        for _ in range(23):
+        for _ in range(UPLOAD_LIMIT // (1024 * 1024) + 1):
             yield b"x" * (1024 * 1024)
 
     r = await api.post(

@@ -428,9 +428,13 @@ class ParrotLLM(FakeLLM):
     """A Writer that ignores the siblings and writes the same post for everyone."""
 
     async def structured(
-        self, config: ModelConfig, messages: Sequence[Message], schema: type[BaseModel]
+        self,
+        config: ModelConfig,
+        messages: Sequence[Message],
+        schema: type[BaseModel],
+        **kwargs: Any,
     ) -> Structured[Any]:
-        r = await super().structured(config, messages, schema)
+        r = await super().structured(config, messages, schema, **kwargs)
         if schema.__name__ == "WriterOutput":
             post = r.value.post.model_copy(
                 update={"body": "Postgres 18 ships async I/O for faster scans. https://e.com/pg18"}
@@ -441,9 +445,13 @@ class ParrotLLM(FakeLLM):
 
 class PricedLLM(FakeLLM):
     async def structured(
-        self, config: ModelConfig, messages: Sequence[Message], schema: type[BaseModel]
+        self,
+        config: ModelConfig,
+        messages: Sequence[Message],
+        schema: type[BaseModel],
+        **kwargs: Any,
     ) -> Structured[Any]:
-        r = await super().structured(config, messages, schema)
+        r = await super().structured(config, messages, schema, **kwargs)
         return Structured(
             r.value, replace(r.usage, cost_usd=Decimal("1.00"), price_source="pinned")
         )

@@ -35,11 +35,23 @@ class Settings(BaseSettings):
     # Required, no default: a production deploy that forgets it must not boot as development
     # (sandbox on, example keys accepted).
     mera_env: Env = Field(validation_alias=AliasChoices("SPARLBY_ENV", "MERA_ENV"))
-    mera_secret_key: SecretStr = Field(validation_alias=AliasChoices("SPARLBY_SECRET_KEY", "MERA_SECRET_KEY"))
-    mera_master_key: SecretStr = Field(validation_alias=AliasChoices("SPARLBY_MASTER_KEY", "MERA_MASTER_KEY"))
-    mera_public_url: str = Field(default="http://localhost:3000", validation_alias=AliasChoices("SPARLBY_PUBLIC_URL", "MERA_PUBLIC_URL"))
-    mera_api_url: str = Field(default="http://localhost:8000", validation_alias=AliasChoices("SPARLBY_API_URL", "MERA_API_URL"))
-    mera_public_api_url: str | None = Field(default=None, validation_alias=AliasChoices("SPARLBY_PUBLIC_API_URL", "MERA_PUBLIC_API_URL"))
+    mera_secret_key: SecretStr = Field(
+        validation_alias=AliasChoices("SPARLBY_SECRET_KEY", "MERA_SECRET_KEY")
+    )
+    mera_master_key: SecretStr = Field(
+        validation_alias=AliasChoices("SPARLBY_MASTER_KEY", "MERA_MASTER_KEY")
+    )
+    mera_public_url: str = Field(
+        default="http://localhost:3000",
+        validation_alias=AliasChoices("SPARLBY_PUBLIC_URL", "MERA_PUBLIC_URL"),
+    )
+    mera_api_url: str = Field(
+        default="http://localhost:8000",
+        validation_alias=AliasChoices("SPARLBY_API_URL", "MERA_API_URL"),
+    )
+    mera_public_api_url: str | None = Field(
+        default=None, validation_alias=AliasChoices("SPARLBY_PUBLIC_API_URL", "MERA_PUBLIC_API_URL")
+    )
 
     # ---- database ----
     # The app connects as a non-superuser role so RLS applies (ADR-0006).

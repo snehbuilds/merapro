@@ -48,7 +48,9 @@ CURATED_MODELS: Final = (
     "ollama/llama3.3",
 )
 
-CHAT_MODELS: Final = tuple(sorted(set(CURATED_MODELS) | {m for m in PRICES if "embedding" not in m}))
+CHAT_MODELS: Final = tuple(
+    sorted(set(CURATED_MODELS) | {m for m in PRICES if "embedding" not in m})
+)
 MAX_FALLBACKS: Final = 3
 
 

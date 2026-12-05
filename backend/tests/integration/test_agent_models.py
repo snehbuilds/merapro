@@ -13,7 +13,7 @@ from tests.integration.test_identity_m2 import _add_member, _h, _me, _register_l
 pytestmark = pytest.mark.integration
 
 
-async def test_admins_choose_priced_models_and_the_next_call_uses_them(
+async def test_admins_choose_models_and_the_next_call_uses_them(
     api: httpx.AsyncClient, owner_engine: AsyncEngine
 ) -> None:
     s, ws = await _setup(api, "agent-models")
@@ -24,7 +24,9 @@ async def test_admins_choose_priced_models_and_the_next_call_uses_them(
     assert writer["model"] == writer["default_model"]
     other = next(m for m in writer["choices"] if m != writer["model"])
 
-    r = await api.patch(f"{base}/writer", headers=_h(s), json={"model": "acme/unpriced-9"})
+    r = await api.patch(
+        f"{base}/writer", headers=_h(s), json={"model": "unqualified-unknown-model"}
+    )
     assert (r.status_code, r.json()["error"]["code"]) == (422, "unknown_model")
     editor = await _register_login(api, "agent-ed")
     await _add_member(owner_engine, ws, (await _me(api, editor))["id"], "editor")

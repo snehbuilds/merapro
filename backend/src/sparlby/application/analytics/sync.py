@@ -423,9 +423,7 @@ class MetricsSync:
                 )
                 pp.metrics_synced_at = now
                 mult = rate_limit_tracker.backoff_multiplier(ukey)
-                pp.next_metrics_at = next_sync(
-                    pp.published_at, now, backoff_multiplier=mult
-                )
+                pp.next_metrics_at = next_sync(pp.published_at, now, backoff_multiplier=mult)
                 counts["snapshots"] += written
                 counts["posts"] += 1
         # Followers, once a day per account.

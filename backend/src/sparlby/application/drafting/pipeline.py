@@ -253,7 +253,8 @@ class Drafting:
         )
         async with self._tx(workspace_id) as s:
             ps = await s.get(PostSet, post_set_id)
-            assert ps is not None
+            if ps is None:
+                raise AssertionError
             ps.generation_status = GenerationStatus.RUNNING.value
             ps.generation_error = None
             ps.last_run_id = run.run_id
@@ -318,7 +319,8 @@ class Drafting:
             )
         async with self._tx(workspace_id) as s:
             ps = await s.get(PostSet, post_set_id, with_for_update=True)
-            assert ps is not None
+            if ps is None:
+                raise AssertionError
             await core.refresh_set(s, ps, run_id=run.run_id)
             ps.generation_status = (
                 GenerationStatus.FAILED if errors and not out.drafted else GenerationStatus.IDLE
@@ -579,7 +581,8 @@ class Drafting:
             registry_banned, registry_preferred = await registry_tags(s)
             for v in variants:
                 account = await s.get(SocialAccount, v.social_account_id)
-                assert account is not None
+                if account is None:
+                    raise AssertionError
                 summary = AccountSummary(
                     nickname=account.nickname,
                     handle=account.handle,

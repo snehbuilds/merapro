@@ -35,8 +35,10 @@ def verdict(a_eng: float, a_imp: float | None, b_eng: float, b_imp: float | None
         return Verdict("not_reported", a_rate, b_rate, None)
     if a_imp < MIN_IMPRESSIONS or b_imp < MIN_IMPRESSIONS:
         return Verdict("too_early", a_rate, b_rate, None)
-    assert a_rate is not None
-    assert b_rate is not None
+    if a_rate is None:
+        raise AssertionError
+    if b_rate is None:
+        raise AssertionError
     pooled = (a_eng + b_eng) / (a_imp + b_imp)
     se = math.sqrt(pooled * (1 - pooled) * (1 / a_imp + 1 / b_imp))
     if se == 0:

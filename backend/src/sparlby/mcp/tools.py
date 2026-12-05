@@ -307,11 +307,7 @@ async def create_post(api: MeraApi, ws: str, a: dict[str, Any]) -> dict[str, Any
     if mode in ("immediate", "scheduled") and content_to_save:
         approval = await api.post(
             _w(ws, f"/post-sets/{ps['id']}/request-approval"),
-            {
-                "scheduled_for": ps.get("requested_scheduled_at")
-                if mode == "scheduled"
-                else None
-            },
+            {"scheduled_for": ps.get("requested_scheduled_at") if mode == "scheduled" else None},
         )
 
     return {
@@ -987,7 +983,9 @@ RESOURCE_TEMPLATES = (
 
 PROMPTS: dict[str, dict[str, Any]] = {
     "setup_wizard": {
-        "description": "Walk through setting Sparlby up: accounts, groups, voice, sources, approvals.",
+        "description": (
+            "Walk through setting Sparlby up: accounts, groups, voice, sources, approvals."
+        ),
         "arguments": [],
         "text": (
             "Help me set up Sparlby, one step at a time. First call list_accounts and "

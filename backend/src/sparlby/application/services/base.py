@@ -114,7 +114,8 @@ class WorkspaceScopedService:
                 return
             except PermissionDenied as exc:
                 last = exc
-        assert last is not None
+        if last is None:
+            raise AssertionError
         raise last
 
     @staticmethod

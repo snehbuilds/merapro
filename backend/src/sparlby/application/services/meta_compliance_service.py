@@ -280,9 +280,7 @@ class MetaComplianceService:
         async with global_transaction(self._sm) as s:
             row = (
                 await s.execute(
-                    select(MetaDeletionRequest).where(
-                        MetaDeletionRequest.confirmation_code == code
-                    )
+                    select(MetaDeletionRequest).where(MetaDeletionRequest.confirmation_code == code)
                 )
             ).scalar_one_or_none()
             if row is None:
@@ -301,20 +299,22 @@ class MetaComplianceService:
         async with system_scan_transaction(self._sm) as s:
             return list((await s.execute(select(Workspace.id))).scalars().all())
 
-    async def _cancel_pending_jobs(
-        self, s: AsyncSession, social_account_id: uuid.UUID
-    ) -> int:
+    async def _cancel_pending_jobs(self, s: AsyncSession, social_account_id: uuid.UUID) -> int:
         cancelled = 0
         pending_posts = (
-            await s.execute(
-                select(ScheduledPost)
-                .where(
-                    ScheduledPost.social_account_id == social_account_id,
-                    ScheduledPost.state.in_(_OPEN_STATES),
+            (
+                await s.execute(
+                    select(ScheduledPost)
+                    .where(
+                        ScheduledPost.social_account_id == social_account_id,
+                        ScheduledPost.state.in_(_OPEN_STATES),
+                    )
+                    .with_for_update()
                 )
-                .with_for_update()
             )
-        ).scalars().all()
+            .scalars()
+            .all()
+        )
         touched_sets: set[uuid.UUID] = set()
         for sp in pending_posts:
             sp.state = ScheduledState.CANCELLED.value
@@ -332,15 +332,19 @@ class MetaComplianceService:
                 await rollup_set(s, ps)
 
         pending_comments = (
-            await s.execute(
-                select(PublishedComment)
-                .where(
-                    PublishedComment.social_account_id == social_account_id,
-                    PublishedComment.state.in_(_OPEN_STATES),
+            (
+                await s.execute(
+                    select(PublishedComment)
+                    .where(
+                        PublishedComment.social_account_id == social_account_id,
+                        PublishedComment.state.in_(_OPEN_STATES),
+                    )
+                    .with_for_update()
                 )
-                .with_for_update()
             )
-        ).scalars().all()
+            .scalars()
+            .all()
+        )
         for pc in pending_comments:
             pc.state = ScheduledState.CANCELLED.value
             pc.next_attempt_at = None
@@ -359,15 +363,19 @@ class MetaComplianceService:
     ) -> tuple[int, int]:
         async with workspace_transaction(self._sm, WorkspaceContext(workspace_id)) as s:
             accounts = (
-                await s.execute(
-                    select(SocialAccount)
-                    .where(
-                        SocialAccount.platform.in_(META_PLATFORMS),
-                        SocialAccount.external_user_id == meta_user_id,
+                (
+                    await s.execute(
+                        select(SocialAccount)
+                        .where(
+                            SocialAccount.platform.in_(META_PLATFORMS),
+                            SocialAccount.external_user_id == meta_user_id,
+                        )
+                        .with_for_update()
                     )
-                    .with_for_update()
                 )
-            ).scalars().all()
+                .scalars()
+                .all()
+            )
             if not accounts:
                 return 0, 0
 
@@ -378,14 +386,18 @@ class MetaComplianceService:
 
                 # Anonymize own Meta comments tied to this account; keep analytics rows.
                 own_comments = (
-                    await s.execute(
-                        select(Comment).where(
-                            Comment.social_account_id == account.id,
-                            Comment.is_own.is_(True),
-                            Comment.author_erased_at.is_(None),
+                    (
+                        await s.execute(
+                            select(Comment).where(
+                                Comment.social_account_id == account.id,
+                                Comment.is_own.is_(True),
+                                Comment.author_erased_at.is_(None),
+                            )
                         )
                     )
-                ).scalars().all()
+                    .scalars()
+                    .all()
+                )
                 for c in own_comments:
                     c.author_platform_id = None
                     c.author_handle = None
@@ -439,16 +451,20 @@ class MetaComplianceService:
     ) -> tuple[int, int]:
         async with workspace_transaction(self._sm, WorkspaceContext(workspace_id)) as s:
             accounts = (
-                await s.execute(
-                    select(SocialAccount)
-                    .where(
-                        SocialAccount.platform.in_(META_PLATFORMS),
-                        SocialAccount.external_user_id == meta_user_id,
-                        SocialAccount.status != AccountStatus.DISCONNECTED.value,
+                (
+                    await s.execute(
+                        select(SocialAccount)
+                        .where(
+                            SocialAccount.platform.in_(META_PLATFORMS),
+                            SocialAccount.external_user_id == meta_user_id,
+                            SocialAccount.status != AccountStatus.DISCONNECTED.value,
+                        )
+                        .with_for_update()
                     )
-                    .with_for_update()
                 )
-            ).scalars().all()
+                .scalars()
+                .all()
+            )
             if not accounts:
                 return 0, 0
 

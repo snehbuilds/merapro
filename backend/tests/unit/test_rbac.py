@@ -11,7 +11,7 @@ import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
-from sparlby.domain.errors import PermissionDenied
+from sparlby.domain.errors import MfaSetupRequired, PermissionDenied
 from sparlby.domain.policies.rbac import (
     ACCOUNT_SCOPED,
     KNOWN_SCOPES,
@@ -215,3 +215,16 @@ def test_narrowing_never_widens(
 def test_unrestricted_scope_covers_everything() -> None:
     assert MemberScopeSet().covers(social_account_id=ACCOUNT_B, account_group_id=None)
     assert MemberScopeSet().covers(social_account_id=None, account_group_id=None)
+
+
+def test_mfa_capped_admin_needs_setup_for_admin_actions() -> None:
+    principal = Principal(
+        kind=PrincipalKind.USER,
+        user_id=uuid.UUID(int=99),
+        workspace_id=WS,
+        role=Role.EDITOR,
+        mfa_capped=True,
+    )
+    assert allowed(principal, Permission.READ, WS)
+    with pytest.raises(MfaSetupRequired):
+        require(principal, Permission.CONNECT_ACCOUNTS, WS)

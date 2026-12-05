@@ -66,7 +66,11 @@ from sparlby.infrastructure.db.models import (
 )
 from sparlby.infrastructure.db.repositories.audit import AuditEntry, record
 from sparlby.infrastructure.db.session import secret_lookup_transaction, workspace_transaction
-from sparlby.infrastructure.http.safe_fetch import FetchError, guarded_transport, validate_public_url
+from sparlby.infrastructure.http.safe_fetch import (
+    FetchError,
+    guarded_transport,
+    validate_public_url,
+)
 from sparlby.infrastructure.mcp_client import (
     HttpTransport,
     McpClient,
@@ -358,7 +362,8 @@ class McpRegistryService(WorkspaceScopedService):
             tok = ((creds.get("oauth") or {}).get(server.oauth_issuer) or {}).get("access_token")
             if tok:
                 headers["Authorization"] = f"Bearer {tok}"
-        assert server.url is not None
+        if server.url is None:
+            raise AssertionError
         return McpClient(
             HttpTransport(
                 server.url,
@@ -1306,7 +1311,8 @@ class McpRegistryService(WorkspaceScopedService):
                 call.state, call.error, call.finished_at = "failed", reason, datetime.now(UTC)
                 return CallOutcome("failed", call_id, f"Not run: {reason}.")
             call.state = "running"
-            assert srv is not None
+            if srv is None:
+                raise AssertionError
             client = self.client_for(srv)
             name, args = call.tool_name, dict(call.arguments)
         try:
@@ -1329,7 +1335,8 @@ class McpRegistryService(WorkspaceScopedService):
             stored["images"] = imgs  # bytes are probed before use, like any upload
         async with workspace_transaction(self._sm, ctx) as s:
             call = await s.get(McpToolCall, call_id, with_for_update=True)
-            assert call is not None
+            if call is None:
+                raise AssertionError
             call.state, call.error, call.result, call.finished_at = (
                 state,
                 error,
@@ -1555,7 +1562,8 @@ class McpRegistryService(WorkspaceScopedService):
         ctx = WorkspaceContext(flow.workspace_id)
         async with workspace_transaction(self._sm, ctx) as s:
             row = await s.get(McpOAuthFlow, flow.id, with_for_update=True)
-            assert row is not None
+            if row is None:
+                raise AssertionError
             if row.used_at is not None or row.expires_at <= datetime.now(UTC):
                 raise InvalidInput("Unknown or expired authorization.", code="invalid_state")
             if (iss or "").rstrip("/") != row.issuer:

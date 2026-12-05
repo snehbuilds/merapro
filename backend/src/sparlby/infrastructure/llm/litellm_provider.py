@@ -65,7 +65,9 @@ def _extra_kwargs(model: str, llm_config: dict[str, Any] | None = None) -> dict[
     cfg = llm_config or {}
     kwargs: dict[str, Any] = {}
 
-    custom_base = cfg.get("custom_api_base") or os.getenv("OPENAI_API_BASE") or os.getenv("OPENAI_BASE_URL")
+    custom_base = (
+        cfg.get("custom_api_base") or os.getenv("OPENAI_API_BASE") or os.getenv("OPENAI_BASE_URL")
+    )
     # If custom_base is a known non-LLM endpoint like tinyfish, ignore it
     if custom_base and "tinyfish" in custom_base:
         custom_base = None
@@ -141,9 +143,14 @@ class LiteLLMProvider:
         last_kind = "unavailable"
         for raw_model in chain:
             model = raw_model
-            if not any(model.startswith(p) for p in ("openai/", "gemini/", "anthropic/", "groq/", "openrouter/", "ollama/")):
-                if (llm_config and llm_config.get("openrouter_api_key")) or os.getenv("OPENROUTER_API_KEY"):
-                    model = f"openrouter/{model}"
+            if not any(
+                model.startswith(p)
+                for p in ("openai/", "gemini/", "anthropic/", "groq/", "openrouter/", "ollama/")
+            ) and (
+                (llm_config and llm_config.get("openrouter_api_key"))
+                or os.getenv("OPENROUTER_API_KEY")
+            ):
+                model = f"openrouter/{model}"
 
             fmt: dict[str, Any]
             if model.startswith(("openrouter/", "groq/")):

@@ -167,7 +167,8 @@ class Sandbox:
         self._running[server_id] = run
 
         async def drain() -> None:
-            assert proc.stderr is not None
+            if proc.stderr is None:
+                raise AssertionError
             while line := await proc.stderr.readline():
                 run.stderr.append(line.decode(errors="replace")[:500])
                 del run.stderr[:-200]
@@ -184,8 +185,10 @@ class Sandbox:
         run = self._running.get(server_id)
         if run is None or run.proc.returncode is not None:
             raise HTTPException(status_code=409, detail="not running")
-        assert run.proc.stdin is not None
-        assert run.proc.stdout is not None
+        if run.proc.stdin is None:
+            raise AssertionError
+        if run.proc.stdout is None:
+            raise AssertionError
         async with run.lock:
             run.last_used = time.monotonic()
             run.proc.stdin.write(json.dumps(message).encode() + b"\n")
@@ -249,6 +252,7 @@ def create_sandbox_app(
     @contextlib.asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         install_asyncio_exception_handler(asyncio.get_running_loop())
+
         async def reaper() -> None:
             while True:
                 await asyncio.sleep(60)

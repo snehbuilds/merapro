@@ -213,14 +213,14 @@ export function CalendarScreen({ workspace, week, items: fromServer, deadLetters
                             onDragStart={(e) => e.dataTransfer.setData("text/mera-slot", it.id)}
                             onClick={() => setOpen(it)}
                             className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-1 rounded-md border border-border bg-raised p-2 text-left text-caption hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent"
-                            aria-label={`${localTime(it.scheduled_for, tz)} ${it.account_nickname}, ${publishStateLabel(it.state, it.attempt_count, it.max_attempts)}. Open to reschedule.`}
+                            aria-haspopup="dialog"
                           >
                             <span className="flex min-w-0 items-center gap-1.5">
                               {it.account_group_id ? <GroupDot group={it.account_group_id} /> : null}
-                              <span className="shrink-0 font-mono">{localTime(it.scheduled_for, tz)}</span>
+                              <span className="shrink-0 font-mono">{localTime(it.scheduled_for, tz)}</span>{" "}
                               <span className="truncate font-medium">{it.account_nickname}</span>
-                            </span>
-                            <StatusPill kind="scheduled_post" state={asScheduledState(it.state)} label={publishStateLabel(it.state, it.attempt_count, it.max_attempts)} />
+                            </span>{" "}
+                            <StatusPill kind="scheduled_post" state={asScheduledState(it.state)} label={publishStateLabel(it.state, it.attempt_count, it.max_attempts)} />{" "}
                             <span className="line-clamp-2 text-fg-muted">{it.excerpt}</span>
                           </button>
                         </li>

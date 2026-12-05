@@ -378,7 +378,8 @@ class ApprovalService(WorkspaceScopedService):
             await s.flush()
             for v in variants:
                 ver = versions[v.id]
-                assert ver is not None
+                if ver is None:
+                    raise AssertionError
                 eff = effective[v.id]
                 s.add(
                     ApprovalVariantState(
@@ -402,7 +403,8 @@ class ApprovalService(WorkspaceScopedService):
             for row in await approvals.variant_states(s, req.id):
                 v = next(x for x in variants if x.id == row.post_variant_id)
                 ver = versions[v.id]
-                assert ver is not None
+                if ver is None:
+                    raise AssertionError
                 if await autopilot.authorize(s, req, row, v, ver, now) is not None:
                     approvals.store_tally(
                         row,
@@ -595,7 +597,8 @@ class ApprovalService(WorkspaceScopedService):
         snapshot = req.policy_snapshot.get("variants", {})
         for r in chosen:
             v = await s.get(PostVariant, r.post_variant_id)
-            assert v is not None
+            if v is None:
+                raise AssertionError
             try:
                 await self._require(s, principal, Permission.APPROVE, req.workspace_id, v)
             except PermissionDenied as exc:
@@ -616,7 +619,8 @@ class ApprovalService(WorkspaceScopedService):
                     "One of these accounts was already decided.", code="approval_already_decided"
                 )
             v = await s.get(PostVariant, r.post_variant_id)
-            assert v is not None
+            if v is None:
+                raise AssertionError
             if v.current_version_id != r.post_version_id:
                 raise InvalidInput(
                     f"{await _name(s, v)}'s post changed; review the new text.",
@@ -638,7 +642,8 @@ class ApprovalService(WorkspaceScopedService):
             # The deterministic guardrails again: a banned word may have been added since.
             for r in chosen:
                 v = await s.get(PostVariant, r.post_variant_id)
-                assert v is not None
+                if v is None:
+                    raise AssertionError
                 blocked = await _guardrail_block(s, v)
                 if blocked:
                     raise ConflictError(f"{await _name(s, v)}: {blocked}", code="guardrail_blocked")
@@ -774,7 +779,8 @@ class ApprovalService(WorkspaceScopedService):
             if binding_user_id is not None and binding_user_id != tok.approver_user_id:
                 raise Forbidden("This button belongs to someone else.", code="identity_mismatch")
             req = await approvals.lock_request(s, tok.approval_request_id)
-            assert req is not None
+            if req is None:
+                raise AssertionError
             if await approvals.expire_if_due(s, req, now):
                 return RequestState(req.state)  # committed; the bot renders "expired"
             principal = await _principal_for(s, tok.approver_user_id, workspace_id)
@@ -891,7 +897,8 @@ class ApprovalService(WorkspaceScopedService):
                 )
             for r in chosen:
                 v = await s.get(PostVariant, r.post_variant_id)
-                assert v is not None
+                if v is None:
+                    raise AssertionError
                 try:
                     await self._require(s, principal, Permission.APPROVE, workspace_id, v)
                 except PermissionDenied as exc:
@@ -899,7 +906,8 @@ class ApprovalService(WorkspaceScopedService):
                         f"You can't revise {await _name(s, v)}.", code="approver_not_authorized"
                     ) from exc
             ps = await s.get(PostSet, req.post_set_id, with_for_update=True)
-            assert ps is not None
+            if ps is None:
+                raise AssertionError
             if ps.generation_status in (
                 GenerationStatus.QUEUED.value,
                 GenerationStatus.RUNNING.value,
@@ -1042,7 +1050,8 @@ class ApprovalService(WorkspaceScopedService):
             rows = await approvals.variant_states(s, req.id)
             for r in rows:
                 v = await s.get(PostVariant, r.post_variant_id)
-                assert v is not None
+                if v is None:
+                    raise AssertionError
                 try:
                     await self._require(s, principal, Permission.APPROVE, workspace_id, v)
                 except PermissionDenied as exc:
@@ -1062,7 +1071,8 @@ class ApprovalService(WorkspaceScopedService):
                 )
             ).scalars():
                 v = await s.get(PostVariant, sp.post_variant_id)
-                assert v is not None
+                if v is None:
+                    raise AssertionError
                 at, _ = await place_variant(s, v, base=scheduled_for, now=now, exclude=sp.id)
                 sp.scheduled_for = sp.next_attempt_at = at
                 v.scheduled_for = at
@@ -1125,7 +1135,8 @@ class ApprovalService(WorkspaceScopedService):
             )
             for r0 in reqs:
                 req = await approvals.lock_request(s, r0.id)
-                assert req is not None
+                if req is None:
+                    raise AssertionError
                 rows = await approvals.variant_states(s, req.id)
                 hit = [
                     r
@@ -1183,7 +1194,8 @@ class ApprovalService(WorkspaceScopedService):
             rows = await approvals.variant_states(s, req.id)
             for r in rows:
                 v = await s.get(PostVariant, r.post_variant_id)
-                assert v is not None
+                if v is None:
+                    raise AssertionError
                 await self._require(s, principal, Permission.EDIT_POSTS, workspace_id, v)
             await self._writable(s, workspace_id)
             if not is_open(req.state):

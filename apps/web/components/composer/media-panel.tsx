@@ -20,9 +20,8 @@ import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/field";
 import { useSecondFactor } from "@/components/sparlby/second-factor";
 import { Notice } from "@/components/ui/notice";
-import { browserApi, idempotencyHeaders, settle } from "@/lib/api/browser";
+import { browserApi, idempotencyHeaders, sessionUploadToken, settle } from "@/lib/api/browser";
 import { displayMessage, toApiError } from "@/lib/api/errors";
-import { BROWSER_CLIENT_HEADERS } from "@/lib/session/constants";
 import { MEDIA_ERROR_TEXT, mediaContentUrl, readMedia, type AttachedMedia, type MediaChoice } from "@/lib/media";
 import { cn } from "@/lib/utils";
 
@@ -241,18 +240,15 @@ export function MediaPanel({ workspaceId, platform, media, contentItemId, varian
       if (file.size > 4 * 1024 * 1024) {
         // Bypass Vercel's 4.5 MB serverless body limit by uploading directly to the API.
         try {
-          const tokRes = await fetch("/api/session/upload-token", {
-            method: "POST",
-            headers: BROWSER_CLIENT_HEADERS,
-          });
-          const tokBody = await tokRes.json().catch(() => null);
-          if (!tokRes.ok || !tokBody?.accessToken || !tokBody?.apiBaseUrl) {
-            const err = toApiError(tokBody, tokRes.status, tokRes.headers);
+          const token = await sessionUploadToken();
+          if (!token.ok || !token.data?.accessToken || !token.data?.apiBaseUrl) {
+            const err = token.ok ? toApiError(null, 502) : token.error;
             setBusy(null);
             setUploadProgress(null);
             setError(MEDIA_ERROR_TEXT[err.code] ?? displayMessage(err));
             return;
           }
+          const tokBody = token.data;
           const form = new FormData();
           form.append("file", file);
           setUploadProgress(0);

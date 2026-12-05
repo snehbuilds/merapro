@@ -167,7 +167,8 @@ class HashtagService(WorkspaceScopedService):
             principal = await load_user_principal(s, user, workspace_id)
             rbac.require(principal, Permission.CONFIGURE_CONTENT, workspace_id)
             ws = await s.get(Workspace, workspace_id)
-            assert ws is not None
+            if ws is None:
+                raise AssertionError
             self._ensure_writable(ws)
             existing = (
                 await s.execute(select(Hashtag).where(Hashtag.tag == norm).with_for_update())

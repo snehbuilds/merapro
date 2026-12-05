@@ -17,7 +17,7 @@ from sparlby.application.services.group_service import GroupChanges, GroupView
 from sparlby.application.settings_model import LevelSettings, PostingTime
 from sparlby.domain.policies.settings_resolution import Resolved
 from sparlby.domain.value_objects.platform import AccountStatus, Platform, StaggerMode
-from sparlby.infrastructure.platforms.capabilities import PlatformCapabilities, capabilities_for
+from sparlby.infrastructure.platforms.capabilities import CAPABILITIES, PlatformCapabilities
 from sparlby.infrastructure.platforms.oauth_connectors import ClientCredentials
 from sparlby.infrastructure.platforms.workspace_oauth import PROVIDER_PLATFORMS, OAuthProvider
 
@@ -112,7 +112,9 @@ class ChooseManyIn(BaseModel):
     platform_account_ids: list[str] = Field(
         min_length=1,
         max_length=25,
-        description="One or more Page IDs from GET /social-accounts/connect/choices to connect in one go.",
+        description=(
+            "One or more Page IDs from GET /social-accounts/connect/choices to connect in one go."
+        ),
     )
 
 
@@ -203,10 +205,7 @@ def _account(v: AccountView, workspace_id: uuid.UUID | None = None) -> AccountOu
     if workspace_id is not None and out.avatar_url:
         out.avatar_url = persisted_avatar_url(workspace_id, out.id, out.avatar_url)
     if out.capabilities is None:
-        try:
-            out.capabilities = capabilities_for(out.platform)
-        except Exception:
-            pass
+        out.capabilities = CAPABILITIES.get(out.platform)
     return out
 
 
@@ -252,25 +251,35 @@ async def list_oauth_apps(
     workspace_id: uuid.UUID, user: HumanUser, svc: Accounts, meta: Meta
 ) -> Page[OAuthAppOut]:
     states = await svc.oauth_app_status(user, workspace_id, meta)
-    return Page(data=[
+    return Page(
+        data=[
             OAuthAppOut(
                 provider=provider,
                 source=states[provider],
                 redirect_uris=[svc.callback_uri(platform) for platform in platforms],
             )
             for provider, platforms in PROVIDER_PLATFORMS.items()
-    ])
+        ]
+    )
 
 
 @router.put(f"{WS}/social-oauth-apps/{{provider}}", status_code=204)
 async def save_oauth_app(
-    workspace_id: uuid.UUID, provider: OAuthProvider, body: OAuthAppIn,
-    user: HumanUser, svc: Accounts, meta: Meta,
+    workspace_id: uuid.UUID,
+    provider: OAuthProvider,
+    body: OAuthAppIn,
+    user: HumanUser,
+    svc: Accounts,
+    meta: Meta,
 ) -> None:
     await svc.save_oauth_app(
-        user, workspace_id, provider, meta,
+        user,
+        workspace_id,
+        provider,
+        meta,
         ClientCredentials(body.client_id, body.client_secret.get_secret_value()),
     )
+
 
 # ---------------------------------------------------------------- accounts
 
@@ -433,7 +442,7 @@ async def account_avatar(
     svc: Accounts,
     meta: Meta,
 ) -> Response:
-    """Serve the account's persisted avatar from local storage, fetching and caching on first access."""
+    "Serve the account's persisted avatar from local storage, fetching and caching on first access."
     view = await svc.get(user, workspace_id, account_id, meta)
     cached = await svc.ensure_avatar_cached(workspace_id, account_id, view.avatar_url)
     if cached is None:
@@ -488,7 +497,9 @@ async def disconnect_account(
     purge: Annotated[
         bool,
         Query(
-            description="Permanently delete the account from the workspace instead of marking disconnected"
+            description=(
+                "Permanently delete the account from the workspace instead of marking disconnected"
+            )
         ),
     ] = False,
 ) -> None:

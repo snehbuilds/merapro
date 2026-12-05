@@ -370,11 +370,10 @@ describe("Composer: new post", () => {
     const u = userEvent.setup();
     sdk.createPostSet.mockReturnValue(ok(postSet({ id: "ps-2" }), 201));
     renderComposer();
-    const add = screen.getByRole("button", { name: /Add an account/ });
-    await u.click(add);
-    expect(add).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("checkbox", { name: /Acme FB/ })).toBeDisabled();
-    await u.click(screen.getByRole("checkbox", { name: /X @tech/ }));
+    expect(screen.getByRole("button", { name: /Acme FB/ })).toBeDisabled();
+    const account = screen.getByRole("button", { name: /X @tech/, pressed: false });
+    await u.click(account);
+    expect(account).toHaveAttribute("aria-pressed", "true");
     await u.type(screen.getByRole("textbox", { name: "Topic brief" }), "Why we sized replicas down");
     await u.click(screen.getByRole("button", { name: "Create and draft" }));
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/w/acme/composer?set=ps-2"));
@@ -735,7 +734,64 @@ describe("Composer: post set editor", () => {
       body: { media: [{ asset_id: "asset-1", aspect: "1.91x1", alt_text: "Our dashboard" }], based_on_version_id: "ver-v-li" },
     });
     const img = await screen.findAllByRole("img", { name: "Our dashboard" });
-    expect(img[0]).toHaveAttribute("src", "/api/mera/workspaces/ws-1/media/rend-1/content");
+    expect(img[0]).toHaveAttribute("src", "/api/sparlby/workspaces/ws-1/media/rend-1/content");
+  });
+
+  it("gets credentials through the session transport and reports progress for a large direct upload", async () => {
+    const u = userEvent.setup();
+    const fetchSession = vi.fn(async (request: Request) =>
+      new URL(request.url).pathname === "/api/session/upload-token"
+        ? Response.json({ apiBaseUrl: "https://api.example.test", accessToken: "test-upload-token" })
+        : new Response(null, { status: 404 }),
+    );
+    const open = vi.fn();
+    const setRequestHeader = vi.fn();
+    const send = vi.fn();
+    class FakeXhr {
+      upload = { onprogress: undefined as ((event: ProgressEvent) => void) | undefined };
+      onload?: () => void;
+      open = open;
+      setRequestHeader = setRequestHeader;
+      send = send;
+      status = 201;
+      responseText = JSON.stringify({ id: "large-asset", default_alt_text: null, media_type: "image" });
+    }
+    const xhr = new FakeXhr();
+    vi.stubGlobal("fetch", fetchSession);
+    // Browser Request accepts same-origin paths; Node's test implementation needs a base URL.
+    vi.stubGlobal("Request", class extends Request {
+      constructor(input: RequestInfo | URL, init?: RequestInit) {
+        super(typeof input === "string" ? new URL(input, window.location.origin) : input, init);
+      }
+    });
+    vi.stubGlobal("XMLHttpRequest", function () { return xhr; });
+    try {
+      renderComposer({ postSet: postSet() });
+      const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
+      const file = new File([new Uint8Array(4 * 1024 * 1024 + 1)], "large.jpg", { type: "image/jpeg" });
+      await u.upload(input, file);
+
+      await waitFor(() => expect(send).toHaveBeenCalledTimes(1));
+      const sessionRequests = fetchSession.mock.calls
+        .map(([request]) => request)
+        .filter((request) => new URL(request.url).pathname === "/api/session/upload-token");
+      expect(sessionRequests).toHaveLength(1);
+      const request = sessionRequests[0]!;
+      expect(request.method).toBe("POST");
+      expect(request.headers.get("X-Mera-Client")).toBe("web");
+      expect(open).toHaveBeenCalledWith("POST", "https://api.example.test/api/v1/workspaces/ws-1/media");
+      expect(setRequestHeader).toHaveBeenCalledWith("Authorization", "Bearer test-upload-token");
+      expect(sdk.uploadMedia).not.toHaveBeenCalled();
+
+      act(() => xhr.upload.onprogress?.(new ProgressEvent("progress", {
+        lengthComputable: true, loaded: 1, total: 2,
+      })));
+      expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "50");
+      act(() => xhr.onload?.());
+      expect(await screen.findByText("Cropped on save")).toBeInTheDocument();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("accepts multiple images for one carousel upload", async () => {

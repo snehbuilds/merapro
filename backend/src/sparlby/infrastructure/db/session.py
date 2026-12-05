@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session
 
 from sparlby.config import Settings
 from sparlby.domain.context import WorkspaceContext
+from sparlby.infrastructure.db.roles import configure_role
 
 TENANT_SETTING = "sparlby.workspace_id"
 USER_SETTING = "sparlby.user_id"
@@ -43,86 +44,77 @@ class UnsafeDatabaseRole(RuntimeError):
 
 
 async def ensure_app_role(settings: Settings) -> None:
-    db_url = (
-        settings.database_url
-        or os.environ.get("DATABASE_URL")
-        or f"postgresql+asyncpg://mera_app:{os.environ.get('MERA_APP_DB_PASSWORD', 'mera-dev-app')}@mera-db:5432/mera"
-    )
-    import sys
+    from sqlalchemy.engine import URL, make_url
+
+    def database_url(user: str, host: str, database: str, password: str | None) -> str:
+        return URL.create(
+            "postgresql+asyncpg",
+            username=user,
+            password=password,
+            host=host,
+            port=5432,
+            database=database,
+        ).render_as_string(hide_password=False)
+
     try:
-        from sqlalchemy.engine import make_url
-        parsed_db = make_url(db_url)
-        db_host = parsed_db.host or "mera-db"
-        target_pw = (
-            parsed_db.password
-            or os.environ.get("MERA_APP_DB_PASSWORD")
-            or "mera-dev-app"
-        )
-        safe_pw = target_pw.replace("'", "''")
+        db_url = settings.database_url or os.environ.get("DATABASE_URL")
+        app_password = os.environ.get("MERA_APP_DB_PASSWORD") or "mera-dev-app"
+        parsed = make_url(db_url) if db_url else None
+        db_host = parsed.host if parsed and parsed.host else "mera-db"
+        target_pw = parsed.password if parsed and parsed.password else app_password
         owner_pw = os.environ.get("POSTGRES_PASSWORD", "mera-dev-owner")
-        safe_owner_pw = owner_pw.replace("'", "''")
-
-        hosts_to_try = [db_host]
-        if db_host != "mera-db":
-            hosts_to_try.append("mera-db")
-        if db_host != "postgres":
-            hosts_to_try.append("postgres")
-
-        candidate_urls = []
         migration_url = settings.database_migration_url or os.environ.get("DATABASE_MIGRATION_URL")
-        if migration_url:
-            candidate_urls.append(migration_url)
+        candidate_urls = [migration_url] if migration_url else []
+        for host in dict.fromkeys((db_host, "mera-db", "postgres")):
+            candidate_urls.extend(
+                database_url(user, host, database, password)
+                for user, database, password in (
+                    ("mera", "mera", owner_pw),
+                    ("mera", "mera", None),
+                    ("mera", "mera", "mera"),
+                    ("postgres", "postgres", None),
+                    ("postgres", "postgres", "postgres"),
+                )
+            )
 
-        for h in hosts_to_try:
-            candidate_urls.extend([
-                f"postgresql+asyncpg://mera:{owner_pw}@{h}:5432/mera",
-                f"postgresql+asyncpg://mera@{h}:5432/mera",
-                f"postgresql+asyncpg://mera:mera@{h}:5432/mera",
-                f"postgresql+asyncpg://postgres@{h}:5432/postgres",
-                f"postgresql+asyncpg://postgres:postgres@{h}:5432/postgres",
-            ])
-
-        connected = False
         for url in candidate_urls:
+            owner_engine = None
             try:
                 owner_engine = create_engine(settings, url=url)
                 async with owner_engine.begin() as conn:
-                    await conn.execute(
-                        text(
-                            f"""
-                            DO $$
-                            BEGIN
-                              IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'mera') THEN
-                                CREATE ROLE mera WITH LOGIN SUPERUSER PASSWORD '{safe_owner_pw}';
-                              ELSE
-                                ALTER ROLE mera WITH LOGIN SUPERUSER PASSWORD '{safe_owner_pw}';
-                              END IF;
-                              IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'mera_app') THEN
-                                CREATE ROLE mera_app WITH LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD '{safe_pw}';
-                              ELSE
-                                ALTER ROLE mera_app WITH LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD '{safe_pw}';
-                              END IF;
-                            END $$;
-                            """
-                        )
-                    )
-                    await conn.execute(text("GRANT ALL PRIVILEGES ON DATABASE mera TO mera_app;"))
-                    await conn.execute(text("GRANT ALL ON SCHEMA public TO mera_app;"))
-                    await conn.execute(text("GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO mera_app;"))
-                    await conn.execute(text("GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO mera_app;"))
-                    await conn.execute(text("ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO mera_app;"))
-                    await conn.execute(text("ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO mera_app;"))
-                await owner_engine.dispose()
-                connected = True
-                print(f"[ensure_app_role] SUCCESS: configured roles using candidate url", file=sys.stderr, flush=True)
-                break
-            except Exception as e:
-                print(f"[ensure_app_role] Candidate failed: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
+                    await configure_role(conn, "mera", owner_pw)
+                    await configure_role(conn, "mera_app", target_pw)
+                    for grant in (
+                        "GRANT ALL PRIVILEGES ON DATABASE mera TO mera_app",
+                        "GRANT ALL ON SCHEMA public TO mera_app",
+                        "GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO mera_app",
+                        "GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO mera_app",
+                        "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO mera_app",
+                        "ALTER DEFAULT PRIVILEGES IN SCHEMA public "
+                        "GRANT ALL ON SEQUENCES TO mera_app",
+                    ):
+                        await conn.execute(text(grant))
+                print("[ensure_app_role] Configured application roles", file=sys.stderr, flush=True)
+                return
+            except Exception as exc:
+                print(
+                    f"[ensure_app_role] Candidate failed: {type(exc).__name__}",
+                    file=sys.stderr,
+                    flush=True,
+                )
+            finally:
+                if owner_engine is not None:
+                    await owner_engine.dispose()
 
-        if not connected:
-            print("[ensure_app_role] WARNING: could not connect with any candidate URL", file=sys.stderr, flush=True)
+        print(
+            "[ensure_app_role] Could not configure application roles", file=sys.stderr, flush=True
+        )
     except Exception as exc:
-        print(f"[ensure_app_role] UNEXPECTED ERROR: {type(exc).__name__}: {exc}", file=sys.stderr, flush=True)
+        print(
+            f"[ensure_app_role] Unexpected error: {type(exc).__name__}",
+            file=sys.stderr,
+            flush=True,
+        )
 
 
 async def assert_rls_bound(engine: AsyncEngine) -> None:

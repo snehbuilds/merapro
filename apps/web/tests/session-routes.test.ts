@@ -68,7 +68,7 @@ describe("CSRF header", () => {
 });
 
 describe("session routes", () => {
-  it("login stores the tokens in httpOnly SameSite=Strict cookies and returns no tokens", async () => {
+  it("login stores the tokens in httpOnly SameSite=Lax cookies and returns no tokens", async () => {
     const upstream = vi.fn(async () => json(200, { access_token: "at", refresh_token: "rt", expires_in: 900, token_type: "bearer" }));
     const res = await handleLogin(post("/api/session/login", { email: "a@b.c", password: "pw" }), {
       apiBaseUrl: API,
@@ -77,7 +77,8 @@ describe("session routes", () => {
     expect(res.status).toBe(204);
     expect(await res.text()).toBe("");
     const cookies = res.headers.getSetCookie();
-    expect(cookies).toHaveLength(2);
+    expect(cookies).toHaveLength(3);
+    expect(cookies.find((c) => c.startsWith("sparlby_last_auth="))).toMatch(/^sparlby_last_auth=password;/);
     for (const c of cookies) {
       expect(c).toMatch(/HttpOnly/i);
       expect(c).toMatch(/SameSite=lax/i);
@@ -154,7 +155,8 @@ describe("session routes", () => {
     });
     expect(good.status).toBe(201);
     expect(await good.json()).toEqual({ id: "u1", email: "a@b.c", display_name: "A" });
-    expect(good.headers.getSetCookie()).toHaveLength(2);
+    expect(good.headers.getSetCookie()).toHaveLength(3);
+    expect(good.headers.getSetCookie()).toEqual(expect.arrayContaining([expect.stringMatching(/^sparlby_last_auth=password;/)]));
   });
 
   it("marks cookies Secure with the __Host- prefix in production", () => {

@@ -151,7 +151,8 @@ class ChannelService(WorkspaceScopedService):
             principal = await load_user_principal(session, user, workspace_id)
             rbac.require(principal, Permission.MANAGE_WORKSPACE, workspace_id)
             workspace = await session.get(Workspace, workspace_id)
-            assert workspace is not None
+            if workspace is None:
+                raise AssertionError
             self._ensure_writable(workspace)
         bot = TelegramChannel(token)
         try:
@@ -172,7 +173,8 @@ class ChannelService(WorkspaceScopedService):
             principal = await load_user_principal(session, user, workspace_id)
             rbac.require(principal, Permission.MANAGE_WORKSPACE, workspace_id)
             workspace = await session.get(Workspace, workspace_id, with_for_update=True)
-            assert workspace is not None
+            if workspace is None:
+                raise AssertionError
             self._ensure_writable(workspace)
             workspace.oauth_apps_ct = {
                 **workspace.oauth_apps_ct,
@@ -222,7 +224,8 @@ class ChannelService(WorkspaceScopedService):
             principal = await load_user_principal(s, user, workspace_id)
             rbac.require(principal, Permission.CONNECT_ACCOUNTS, workspace_id)
             ws = await s.get(Workspace, workspace_id)
-            assert ws is not None
+            if ws is None:
+                raise AssertionError
             self._ensure_writable(ws)
             row = (
                 await s.execute(

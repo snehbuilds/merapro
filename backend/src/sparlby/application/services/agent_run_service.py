@@ -26,7 +26,13 @@ from sparlby.domain.policies import rbac
 from sparlby.domain.policies.rbac import Permission
 from sparlby.domain.ports.llm import ModelConfig
 from sparlby.domain.principal import Principal
-from sparlby.infrastructure.db.models import AgentRun, AgentStep, PostVariant, SocialAccount, Workspace
+from sparlby.infrastructure.db.models import (
+    AgentRun,
+    AgentStep,
+    PostVariant,
+    SocialAccount,
+    Workspace,
+)
 from sparlby.infrastructure.db.repositories.audit import record
 
 

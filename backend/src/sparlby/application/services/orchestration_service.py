@@ -184,7 +184,8 @@ class OrchestrationService(WorkspaceScopedService):
                 ).scalars()
             )
             u = await s.get(User, user_id)
-        assert set_id is not None
+        if set_id is None:
+            raise AssertionError
         done = {
             str(st.output.get("stage"))
             for st in steps

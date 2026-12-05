@@ -40,35 +40,48 @@ def _docker_available() -> bool:
 pytestmark = pytest.mark.integration
 
 
-@pytest.fixture(scope="session")
-def postgres_urls() -> Iterator[tuple[str, str]]:
+def _postgres_urls() -> Iterator[tuple[str, str]]:
     if not _docker_available():
         pytest.skip("Docker is not running; integration tests need testcontainers Postgres")
+    from sqlalchemy.engine import make_url
     from testcontainers.community.postgres import PostgresContainer
 
     with PostgresContainer("pgvector/pgvector:pg16", driver="asyncpg") as pg:
         owner_url = pg.get_connection_url()
-        # Create the login role first, as infra/postgres/init does in Compose.
-        import psycopg
-
-        libpq = owner_url.replace("postgresql+asyncpg://", "postgresql://")
-        with psycopg.connect(libpq, autocommit=True) as conn:
-            conn.execute(
-                f"CREATE ROLE mera_app LOGIN PASSWORD '{APP_PASSWORD}' NOSUPERUSER NOBYPASSRLS"
-            )
-        cfg = Config(str(BACKEND / "alembic.ini"))
-        cfg.set_main_option("script_location", str(BACKEND / "alembic"))
-        cfg.set_main_option("sqlalchemy.url", owner_url)
-        command.upgrade(cfg, "head")
-        # Migration 0030 resets mera_app's password from env; restore APP_PASSWORD for tests.
-        with psycopg.connect(libpq, autocommit=True) as conn:
-            conn.execute(
-                f"ALTER ROLE mera_app WITH LOGIN PASSWORD '{APP_PASSWORD}' NOSUPERUSER NOBYPASSRLS"
-            )
-
-        user_part = owner_url.split("://", 1)[1].split("@", 1)[0]
-        app_url = owner_url.replace(user_part, f"mera_app:{APP_PASSWORD}", 1)
+        app_url = (
+            make_url(owner_url)
+            .set(username="mera_app", password=APP_PASSWORD)
+            .render_as_string(hide_password=False)
+        )
         yield owner_url, app_url
+
+
+def migrate(owner_url: str, direction: str, revision: str) -> None:
+    cfg = Config(str(BACKEND / "alembic.ini"))
+    cfg.set_main_option("script_location", str(BACKEND / "alembic"))
+    cfg.set_main_option("sqlalchemy.url", owner_url.replace("%", "%%"))
+    # Alembic provisions the login every time, including on downgrade and retries.
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("MERA_APP_DB_PASSWORD", APP_PASSWORD)
+        if direction == "upgrade":
+            command.upgrade(cfg, revision)
+        elif direction == "downgrade":
+            command.downgrade(cfg, revision)
+        else:
+            raise ValueError(f"Unknown migration direction: {direction}")
+
+
+@pytest.fixture(scope="session")
+def postgres_urls() -> Iterator[tuple[str, str]]:
+    for urls in _postgres_urls():
+        migrate(urls[0], "upgrade", "head")
+        yield urls
+
+
+@pytest.fixture
+def migration_postgres_urls() -> Iterator[tuple[str, str]]:
+    """Destructive migration tests cannot mutate the shared application database."""
+    yield from _postgres_urls()
 
 
 @pytest.fixture(scope="session")

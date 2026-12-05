@@ -117,8 +117,10 @@ class AbService(WorkspaceScopedService):
         async with self._tx(user, ws, meta) as s:
             child = await s.get(PostSet, view.id, with_for_update=True)
             parent = await s.get(PostSet, set_id, with_for_update=True)
-            assert child is not None
-            assert parent is not None
+            if child is None:
+                raise AssertionError
+            if parent is None:
+                raise AssertionError
             child.ab_parent_id, child.ab_label, child.ab_hypothesis = set_id, "B", hypothesis
             parent.ab_label = parent.ab_label or "A"
             for pv in (

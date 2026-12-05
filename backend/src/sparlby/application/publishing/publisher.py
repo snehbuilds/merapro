@@ -436,9 +436,12 @@ class Publisher:
             account = await s.get(SocialAccount, sp.social_account_id)
             version = await s.get(PostVersion, sp.post_version_id)
             variant = await s.get(PostVariant, sp.post_variant_id)
-            assert account is not None
-            assert version is not None
-            assert variant is not None
+            if account is None:
+                raise AssertionError
+            if version is None:
+                raise AssertionError
+            if variant is None:
+                raise AssertionError
             raw = self._kp.decrypt(
                 str(account.credentials_ct),
                 workspace_id=workspace_id,
@@ -555,11 +558,14 @@ class Publisher:
         social_account_id: uuid.UUID
         async with workspace_transaction(self._sm, WorkspaceContext(p.workspace_id)) as s:
             sp = await s.get(ScheduledPost, p.sp_id, with_for_update=True)
-            assert sp is not None
+            if sp is None:
+                raise AssertionError
             version = await s.get(PostVersion, sp.post_version_id)
             variant = await s.get(PostVariant, sp.post_variant_id)
-            assert version is not None
-            assert variant is not None
+            if version is None:
+                raise AssertionError
+            if variant is None:
+                raise AssertionError
             pp = PublishedPost(
                 id=uuid7(),
                 workspace_id=p.workspace_id,
@@ -732,7 +738,8 @@ class Publisher:
         except AuthExpired as exc:
             async with workspace_transaction(self._sm, WorkspaceContext(workspace_id)) as s:
                 row = await s.get(PublishedComment, comment_id, with_for_update=True)
-                assert row is not None
+                if row is None:
+                    raise AssertionError from exc
                 account = await s.get(SocialAccount, row.social_account_id, with_for_update=True)
                 row.state = "failed"
                 row.last_error = "On hold: the account needs reconnecting."
@@ -754,7 +761,8 @@ class Publisher:
         else:
             async with workspace_transaction(self._sm, WorkspaceContext(workspace_id)) as s:
                 row = await s.get(PublishedComment, comment_id, with_for_update=True)
-                assert row is not None
+                if row is None:
+                    raise AssertionError
                 row.state = "published"
                 row.platform_comment_id = platform_id
                 row.published_at = datetime.now(UTC)
@@ -779,7 +787,8 @@ class Publisher:
             return "published"
         async with workspace_transaction(self._sm, WorkspaceContext(workspace_id)) as s:
             row = await s.get(PublishedComment, comment_id, with_for_update=True)
-            assert row is not None
+            if row is None:
+                raise AssertionError
             row.last_error = error.message[:300]
             if not error.retryable or row.attempt_count >= MAX_PUBLISH_ATTEMPTS:
                 row.state, row.next_attempt_at = "dead_lettered", None
@@ -796,7 +805,8 @@ class Publisher:
     ) -> str:
         async with workspace_transaction(self._sm, WorkspaceContext(p.workspace_id)) as s:
             sp = await s.get(ScheduledPost, p.sp_id, with_for_update=True)
-            assert sp is not None
+            if sp is None:
+                raise AssertionError
             message = exc.message[:300]
             if permanent or sp.attempt_count >= MAX_PUBLISH_ATTEMPTS:
                 await self._dead_letter(s, sp, message, now)
@@ -839,8 +849,10 @@ class Publisher:
         async with workspace_transaction(self._sm, WorkspaceContext(p.workspace_id)) as s:
             sp = await s.get(ScheduledPost, p.sp_id, with_for_update=True)
             account = await s.get(SocialAccount, p.account_id, with_for_update=True)
-            assert sp is not None
-            assert account is not None
+            if sp is None:
+                raise AssertionError
+            if account is None:
+                raise AssertionError
             sp.state = ScheduledState.QUEUED.value
             sp.last_error = "On hold: the account needs reconnecting."
             sp.next_attempt_at = now + REAUTH_RECHECK

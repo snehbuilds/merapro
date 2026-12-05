@@ -62,18 +62,24 @@ class HashtagOutput(BaseModel):
                 coerced = []
                 for idx, t in enumerate(raw_tags, start=1):
                     if isinstance(t, str):
-                        coerced.append({
-                            "tag": t,
-                            "rank": idx,
-                            "basis": "content_only",
-                            "sample_size": 0,
-                            "rationale": "",
-                        })
+                        coerced.append(
+                            {
+                                "tag": t,
+                                "rank": idx,
+                                "basis": "content_only",
+                                "sample_size": 0,
+                                "rationale": "",
+                            }
+                        )
                     elif isinstance(t, dict):
                         t_copy = dict(t)
                         if "rank" not in t_copy:
                             t_copy["rank"] = idx
-                        if "basis" not in t_copy or t_copy["basis"] not in ("history", "platform_convention", "content_only"):
+                        if "basis" not in t_copy or t_copy["basis"] not in (
+                            "history",
+                            "platform_convention",
+                            "content_only",
+                        ):
                             t_copy["basis"] = "content_only"
                         coerced.append(t_copy)
                 data["tags"] = coerced
@@ -234,11 +240,13 @@ class EditorOutput(BaseModel):
                 coerced = []
                 for iss in raw_issues:
                     if isinstance(iss, str):
-                        coerced.append({
-                            "category": "platform_policy",
-                            "severity": "warning",
-                            "explanation": iss,
-                        })
+                        coerced.append(
+                            {
+                                "category": "platform_policy",
+                                "severity": "warning",
+                                "explanation": iss,
+                            }
+                        )
                     elif isinstance(iss, dict):
                         coerced.append(iss)
                 d["issues"] = coerced

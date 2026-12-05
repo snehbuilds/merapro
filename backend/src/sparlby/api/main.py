@@ -264,9 +264,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.meta_compliance_service = MetaComplianceService(
             sessionmaker,
             app_secret=(
-                settings.meta_app_secret.get_secret_value()
-                if settings.meta_app_secret
-                else None
+                settings.meta_app_secret.get_secret_value() if settings.meta_app_secret else None
             ),
             public_url=settings.mera_public_url,
             hash_secret=settings.mera_secret_key.get_secret_value(),
