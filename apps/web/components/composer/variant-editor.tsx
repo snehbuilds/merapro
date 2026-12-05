@@ -1,5 +1,6 @@
 "use client";
 
+import type { YouTubeOptions } from "@sparlby/sdk";
 import { useId, useState, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
 import { AccountChip } from "@/components/sparlby/account-chip";
@@ -69,6 +70,7 @@ export interface VariantEditorProps {
     thread_parts: string[] | null;
     hashtags: string[];
     first_comment: string | null;
+    youtube_options?: YouTubeOptions;
   }) => Promise<ActionResult>;
   onRewrite: (instruction: string) => Promise<ActionResult>;
   onRegenerate: () => Promise<ActionResult>;
@@ -116,6 +118,13 @@ export function VariantEditor({
   const [parts, setParts] = useState<string[]>(thread ? [...thread] : []);
   const [tags, setTags] = useState<string[]>(version?.hashtags ?? []);
   const [firstComment, setFirstComment] = useState(version?.first_comment ?? "");
+  const youtube = variant.platform === "youtube";
+  const previousYouTube = version?.youtube_options;
+  const [title, setTitle] = useState(previousYouTube?.title ?? "");
+  const [privacy, setPrivacy] = useState<YouTubeOptions["privacy"]>(previousYouTube?.privacy ?? "private");
+  const [audience, setAudience] = useState(previousYouTube == null ? "" : String(previousYouTube.made_for_kids));
+  const [synthetic, setSynthetic] = useState(previousYouTube == null ? "" : String(previousYouTube.altered_or_synthetic));
+  const youtubeReady = title.trim().length > 0 && !/[<>]/.test(title) && !!audience && !!synthetic;
   const [newTag, setNewTag] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<{ message: string; code: string } | null>(null);
@@ -142,7 +151,11 @@ export function VariantEditor({
     (body !== version.body ||
       (thread ? parts.some((p, i) => p !== thread[i]) : false) ||
       tags.join(" ") !== version.hashtags.join(" ") ||
-      firstComment !== (version.first_comment ?? ""));
+      firstComment !== (version.first_comment ?? "") ||
+      (youtube && (title !== (previousYouTube?.title ?? "") ||
+        privacy !== (previousYouTube?.privacy ?? "private") ||
+        audience !== (previousYouTube == null ? "" : String(previousYouTube.made_for_kids)) ||
+        synthetic !== (previousYouTube == null ? "" : String(previousYouTube.altered_or_synthetic)))));
   const sourceLabel = variant.brand_voice_id ? voiceSourceLabel("variant") : voiceSourceLabel(notes.voiceSource);
 
   async function run<T>(key: string, action: () => Promise<ActionResult<T>>, done?: (data?: T) => void) {
@@ -166,6 +179,11 @@ export function VariantEditor({
         thread_parts: thread ? parts : null,
         hashtags: nextTags,
         first_comment: firstComment.trim() || null,
+        ...(youtube && youtubeReady ? { youtube_options: {
+          title: title.trim(), privacy,
+          made_for_kids: audience === "true",
+          altered_or_synthetic: synthetic === "true",
+        } } : {}),
       }),
     );
   }
@@ -443,7 +461,7 @@ export function VariantEditor({
               </div>
               {dirty && canEdit ? (
                 <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                  <Button size="sm" variant="primary" disabled={!editable || !!busy} onClick={() => void save()}>
+                  <Button size="sm" variant="primary" disabled={!editable || !!busy || (youtube && !youtubeReady)} onClick={() => void save()}>
                     {busy === "save" ? "Saving…" : "Save"}
                   </Button>
                   <Button
@@ -455,6 +473,10 @@ export function VariantEditor({
                       setParts(thread ? [...thread] : []);
                       setTags(version.hashtags);
                       setFirstComment(version.first_comment ?? "");
+                      setTitle(previousYouTube?.title ?? "");
+                      setPrivacy(previousYouTube?.privacy ?? "private");
+                      setAudience(previousYouTube == null ? "" : String(previousYouTube.made_for_kids));
+                      setSynthetic(previousYouTube == null ? "" : String(previousYouTube.altered_or_synthetic));
                     }}
                   >
                     Discard changes
@@ -473,6 +495,32 @@ export function VariantEditor({
 
               <Divider />
 
+              {youtube ? (
+                <fieldset className="grid gap-2" disabled={!editable}>
+                  <legend className="text-sm font-semibold">YouTube video details</legend>
+                  <Label htmlFor={`${id}-yt-title`}>Video title</Label>
+                  <Input id={`${id}-yt-title`} value={title} maxLength={100} onChange={(e) => setTitle(e.target.value)} />
+                  <Label htmlFor={`${id}-yt-privacy`}>Visibility</Label>
+                  <Select id={`${id}-yt-privacy`} value={privacy} onChange={(e) => setPrivacy(e.target.value as YouTubeOptions["privacy"])}>
+                    <option value="private">Private</option>
+                    <option value="unlisted">Unlisted</option>
+                    <option value="public">Public</option>
+                  </Select>
+                  <Label htmlFor={`${id}-yt-audience`}>Made for kids?</Label>
+                  <Select id={`${id}-yt-audience`} value={audience} onChange={(e) => setAudience(e.target.value)}>
+                    <option value="">Select an audience</option>
+                    <option value="false">No, not made for kids</option>
+                    <option value="true">Yes, made for kids</option>
+                  </Select>
+                  <Label htmlFor={`${id}-yt-synthetic`}>Realistic altered or synthetic content?</Label>
+                  <Select id={`${id}-yt-synthetic`} value={synthetic} onChange={(e) => setSynthetic(e.target.value)}>
+                    <option value="">Choose disclosure</option>
+                    <option value="false">No</option>
+                    <option value="true">Yes</option>
+                  </Select>
+                  <p className="text-caption text-fg-subtle">The caption above is your description. YouTube decides whether an eligible video is a Short.</p>
+                </fieldset>
+              ) : (
               <div className="grid gap-1.5">
                 <Label htmlFor={`${id}-first-comment`}>First comment (optional)</Label>
                 <Textarea
@@ -487,6 +535,7 @@ export function VariantEditor({
                   Published only after the main post succeeds · {firstComment.length.toLocaleString()}/1,250
                 </p>
               </div>
+              )}
 
               <Divider />
 

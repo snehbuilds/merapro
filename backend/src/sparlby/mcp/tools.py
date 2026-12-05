@@ -53,6 +53,18 @@ WS_ARG = {
     }
 }
 UUID = {"type": "string", "format": "uuid"}
+YOUTUBE_OPTIONS = {
+    "type": "object",
+    "additionalProperties": False,
+    "properties": {
+        "title": {"type": "string", "minLength": 1, "maxLength": 100},
+        "privacy": {"type": "string", "enum": ["private", "unlisted", "public"]},
+        "made_for_kids": {"type": "boolean"},
+        "altered_or_synthetic": {"type": "boolean"},
+    },
+    "required": ["title", "privacy", "made_for_kids", "altered_or_synthetic"],
+    "description": "YouTube-only video details; do not guess the audience or disclosure.",
+}
 LIST_OUT = _obj({"data": {"type": "array", "items": {"type": "object"}}}, ["data"])
 OPENAI_FILE = {
     "type": "object",
@@ -153,6 +165,11 @@ def _variant(v: dict[str, Any]) -> dict[str, Any]:
         "hashtags": cur.get("hashtags"),
         "first_comment": cur.get("first_comment"),
         "media": cur.get("media"),
+        **(
+            {"youtube_options": cur.get("youtube_options")}
+            if v.get("platform") == "youtube"
+            else {}
+        ),
         "version_id": cur.get("id"),
         "guardrails": v.get("guardrails"),
     }
@@ -277,7 +294,14 @@ async def create_post(api: MeraApi, ws: str, a: dict[str, Any]) -> dict[str, Any
                         "body": content_to_save,
                         "link_url": a.get("link"),
                         "hashtags": a.get("hashtags") or [],
-                        "first_comment": a.get("first_comment"),
+                        "first_comment": a.get("first_comment")
+                        if v.get("platform") != "youtube"
+                        else None,
+                        **(
+                            {"youtube_options": a["youtube_options"]}
+                            if v.get("platform") == "youtube" and a.get("youtube_options")
+                            else {}
+                        ),
                     },
                 )
 
@@ -344,6 +368,11 @@ async def update_post(api: MeraApi, ws: str, a: dict[str, Any]) -> dict[str, Any
                 "link_url": a.get("link", cur.get("link_url")),
                 "first_comment": a.get("first_comment", cur.get("first_comment")),
                 "based_on_version_id": cur["id"],
+                **(
+                    {"youtube_options": a["youtube_options"]}
+                    if v.get("platform") == "youtube" and a.get("youtube_options")
+                    else {}
+                ),
             },
         )
         changed.append(v["id"])
@@ -674,6 +703,7 @@ TOOLS: tuple[Tool, ...] = (
                 "title": {"type": "string", "maxLength": 200},
                 "hashtags": {"type": "array", "items": {"type": "string"}, "maxItems": 30},
                 "first_comment": {"type": "string", "maxLength": 1250},
+                "youtube_options": YOUTUBE_OPTIONS,
                 "media_ids": {"type": "array", "items": UUID, "maxItems": 20},
                 "media_alt_text": {
                     "type": "object",
@@ -719,6 +749,7 @@ TOOLS: tuple[Tool, ...] = (
                 "hashtags": {"type": "array", "items": {"type": "string"}, "maxItems": 30},
                 "link": {"type": "string", "format": "uri"},
                 "first_comment": {"type": ["string", "null"], "maxLength": 1250},
+                "youtube_options": YOUTUBE_OPTIONS,
                 "media_ids": {"type": "array", "items": UUID, "maxItems": 20},
                 "media_alt_text": {
                     "type": "object",

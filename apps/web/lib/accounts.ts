@@ -37,6 +37,7 @@ export const PLATFORM_CATALOGUE: readonly PlatformInfo[] = [
   { platform: "threads", label: "Threads", phase: 1, icon: "threads", connect: "oauth" },
   { platform: "x", label: "X", phase: 1, icon: "x", connect: "oauth" },
   { platform: "bluesky", label: "Bluesky", phase: 2, icon: "bluesky", connect: "app_password" },
+  { platform: "youtube", label: "YouTube", phase: 1, icon: "youtube", connect: "oauth" },
   { platform: "mastodon", label: "Mastodon", phase: 2, icon: "mastodon", connect: "oauth_instance" },
 ];
 

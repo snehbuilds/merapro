@@ -34,6 +34,7 @@ export interface PlatformRule {
  */
 export const PLATFORM_RULES: Readonly<Record<ApiPlatform, PlatformRule>> = {
   bluesky: { limit: 300, hashtags: [1, 2], countsGraphemes: true },
+  youtube: { limit: 5000, hashtags: [0, 3], countsGraphemes: false },
   mastodon: { limit: 500, hashtags: [2, 3], countsGraphemes: false },
   linkedin_member: { limit: 3000, hashtags: [0, 2], countsGraphemes: false },
   linkedin_organization: { limit: 3000, hashtags: [0, 2], countsGraphemes: false },

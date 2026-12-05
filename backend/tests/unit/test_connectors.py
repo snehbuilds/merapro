@@ -23,7 +23,7 @@ from sparlby.infrastructure.platforms.connectors import (
 )
 
 
-def test_every_platform_has_a_descriptor_and_phase_one_is_the_planned_six() -> None:
+def test_every_platform_has_a_descriptor_and_publishing_phase() -> None:
     assert set(CAPABILITIES) == set(Platform)
     phase_one = {p for p, c in CAPABILITIES.items() if c.phase == 1}
     assert phase_one == {
@@ -32,6 +32,7 @@ def test_every_platform_has_a_descriptor_and_phase_one_is_the_planned_six() -> N
         Platform.FACEBOOK,
         Platform.INSTAGRAM,
         Platform.THREADS,
+        Platform.YOUTUBE,
         Platform.X,
     }
     x = capabilities_for(Platform.X)

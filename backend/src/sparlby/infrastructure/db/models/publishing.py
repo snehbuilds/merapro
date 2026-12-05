@@ -58,6 +58,7 @@ class ScheduledPost(UUIDPrimaryKey, TenantScoped, Base):
     stagger_offset_seconds: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
     placement: Mapped[dict[str, Any]] = _jsonb()
     state: Mapped[str] = mapped_column(Text, nullable=False, server_default="queued")
+    platform_upload_session_ct: Mapped[str | None] = mapped_column(Text)
     idempotency_key: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
     attempt_count: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
     next_attempt_at: Mapped[datetime | None] = _ts()
