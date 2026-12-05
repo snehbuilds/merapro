@@ -9,7 +9,8 @@ import { contentSecurityPolicy } from "@/lib/security/headers";
  * gated here: doing so would turn /login into a redirect loop.
  */
 export function isProtectedRoute(pathname: string): boolean {
-  return pathname.startsWith("/w/") || pathname === "/welcome" || pathname.startsWith("/invite/");
+  return pathname.startsWith("/w/") || pathname === "/welcome" || pathname.startsWith("/invite/")
+    || pathname === "/platform-admin" || pathname.startsWith("/platform-admin/");
 }
 
 export async function proxy(request: NextRequest) {

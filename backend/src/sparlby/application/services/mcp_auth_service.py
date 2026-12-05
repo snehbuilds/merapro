@@ -134,6 +134,15 @@ def _same_loopback(a: str, b: str) -> bool:
     return _loopback(a) and _loopback(b) and pa.hostname == pb.hostname and pa.path == pb.path
 
 
+def _user_accepts_credential(user: User | None, created_at: datetime) -> bool:
+    return (
+        user is not None
+        and user.deleted_at is None
+        and user.suspended_at is None
+        and (user.credentials_revoked_at is None or created_at > user.credentials_revoked_at)
+    )
+
+
 class McpAuthService(WorkspaceScopedService):
     def __init__(
         self,
@@ -382,8 +391,10 @@ class McpAuthService(WorkspaceScopedService):
             if row is None:
                 raise AssertionError
             now = datetime.now(UTC)
+            owner = await s.get(User, row.user_id, with_for_update=True)
             ok = (
-                row.used_at is None
+                _user_accepts_credential(owner, row.created_at)
+                and row.used_at is None
                 and row.expires_at > now
                 and row.client_id == form.get("client_id")
                 and row.redirect_uri == form.get("redirect_uri")
@@ -450,7 +461,10 @@ class McpAuthService(WorkspaceScopedService):
                 # end everything issued from it. Kept: the refusal is raised after commit.
                 await self._revoke_chain(s, row.user_id, row.client_id, row.created_at, now)
             elif (
-                row.client_id == form.get("client_id")
+                _user_accepts_credential(
+                    await s.get(User, row.user_id, with_for_update=True), row.created_at
+                )
+                and row.client_id == form.get("client_id")
                 and row.refresh_expires_at is not None
                 and row.refresh_expires_at > now
             ):
@@ -516,7 +530,13 @@ class McpAuthService(WorkspaceScopedService):
                 else None
             )
         now = datetime.now(UTC)
-        if g is None or user is None or g.revoked_at is not None or g.expires_at <= now:
+        if (
+            g is None
+            or user is None
+            or g.revoked_at is not None
+            or g.expires_at <= now
+            or not _user_accepts_credential(user, g.created_at)
+        ):
             raise AuthenticationFailed("Not signed in.", code="invalid_token")
         if g.last_used_at is None or now - g.last_used_at > timedelta(minutes=1):
             async with workspace_transaction(self._sm, WorkspaceContext(g.workspace_id)) as s:

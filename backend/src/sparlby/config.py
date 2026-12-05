@@ -12,6 +12,7 @@ import binascii
 from enum import StrEnum
 from functools import lru_cache
 from typing import Literal
+from uuid import UUID
 
 from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -51,6 +52,11 @@ class Settings(BaseSettings):
     )
     mera_public_api_url: str | None = Field(
         default=None, validation_alias=AliasChoices("SPARLBY_PUBLIC_API_URL", "MERA_PUBLIC_API_URL")
+    )
+
+    # Instance-wide operators. Independent of workspace ownership and disabled by default.
+    platform_admin_user_ids: tuple[UUID, ...] = Field(
+        default=(), validation_alias="PLATFORM_ADMIN_USER_IDS"
     )
 
     # ---- database ----
