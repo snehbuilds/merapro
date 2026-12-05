@@ -45,6 +45,7 @@ from sparlby.domain.ports.platform_adapter import (
     PublishPayload,
     PublishResult,
     RateLimited,
+    TransientError,
 )
 from sparlby.domain.value_objects.ids import uuid7
 from sparlby.domain.value_objects.platform import AccountStatus, Platform
@@ -55,6 +56,7 @@ from sparlby.domain.value_objects.publishing import (
     ScheduledState,
     backoff_seconds,
 )
+from sparlby.domain.value_objects.youtube import YouTubeOptions
 from sparlby.infrastructure.db.models import (
     DeadLetter,
     MediaAsset,
@@ -79,6 +81,7 @@ PUBLISH_TASK = "publish:publish"
 COMMENT_TASK = "publish:comment"
 DISPATCH_TASK = "approvals:dispatch"
 CREDENTIALS_PURPOSE = "social_account.credentials"
+UPLOAD_SESSION_PURPOSE = "scheduled_post.upload_session"
 MEDIA_URL_TTL = timedelta(hours=1)
 REAUTH_RECHECK = timedelta(minutes=15)
 # Same-platform accounts of one set never go out closer than this (the default stagger
@@ -468,6 +471,20 @@ class Publisher:
                 finished = await self._after_terminal(s, sp)
                 return _PreparationTerminal("dead_lettered", finished)
             caps = capabilities_for(Platform(account.platform))
+
+            async def save_session(location: str) -> None:
+                await self._save_upload_session(workspace_id, sp_id, location)
+
+            stored_session = (
+                self._kp.decrypt(
+                    sp.platform_upload_session_ct,
+                    workspace_id=workspace_id,
+                    purpose=UPLOAD_SESSION_PURPOSE,
+                    record_id=sp.id,
+                ).decode()
+                if sp.platform_upload_session_ct
+                else None
+            )
             payload = PublishPayload(
                 platform=account.platform,
                 platform_account_id=account.platform_account_id,
@@ -480,6 +497,11 @@ class Publisher:
                 media=media,
                 idempotency_key=sp.idempotency_key,
                 first_comment=version.first_comment,
+                youtube_options=YouTubeOptions.model_validate(version.youtube_options)
+                if version.youtube_options
+                else None,
+                upload_session=stored_session,
+                save_upload_session=save_session if account.platform == Platform.YOUTUBE else None,
             )
             sp.state = ScheduledState.PUBLISHING.value
             sp.attempt_count += 1
@@ -496,6 +518,25 @@ class Publisher:
                 sp.attempt_count,
                 sp.created_at,
             )
+
+    async def _save_upload_session(
+        self, workspace_id: uuid.UUID, slot_id: uuid.UUID, location: str
+    ) -> None:
+        encrypted = self._kp.encrypt(
+            location.encode(),
+            workspace_id=workspace_id,
+            purpose=UPLOAD_SESSION_PURPOSE,
+            record_id=slot_id,
+        )
+        async with workspace_transaction(self._sm, WorkspaceContext(workspace_id)) as s:
+            slot = await s.get(ScheduledPost, slot_id, with_for_update=True)
+            if (
+                slot is None
+                or slot.state != ScheduledState.PUBLISHING.value
+                or slot.platform_upload_session_ct is not None
+            ):
+                raise TransientError("The upload slot changed before YouTube received the video.")
+            slot.platform_upload_session_ct = encrypted
 
     async def _same_platform_gap(
         self, s: AsyncSession, sp: ScheduledPost, now: datetime
@@ -566,6 +607,7 @@ class Publisher:
                 raise AssertionError
             if variant is None:
                 raise AssertionError
+            sp.platform_upload_session_ct = None
             pp = PublishedPost(
                 id=uuid7(),
                 workspace_id=p.workspace_id,

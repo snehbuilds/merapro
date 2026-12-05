@@ -68,11 +68,28 @@ def platform_max_chars(platform: str) -> int | None:
         return None
 
 
+def _youtube_lines(v: Mapping[str, Any]) -> list[str]:
+    options = v.get("youtube_options")
+    if not isinstance(options, dict):
+        return []
+    return [
+        f"<b>{esc(options.get('title'))}</b>",
+        "YouTube · "
+        + esc(options.get("privacy"))
+        + (" · Made for kids" if options.get("made_for_kids") else " · Not made for kids")
+        + (
+            " · Altered or synthetic"
+            if options.get("altered_or_synthetic")
+            else " · Not altered or synthetic"
+        ),
+    ]
+
+
 def full_post_lines(v: Mapping[str, Any]) -> list[str]:
     "Render the complete, untruncated post (preserving paragraphs, threads, links, and hashtags)."
     max_chars = platform_max_chars(str(v.get("platform") or ""))
     parts = [str(p) for p in (v.get("thread_parts") or []) if p is not None]
-    inner: list[str] = []
+    inner: list[str] = _youtube_lines(v)
     if parts:
         total = len(parts)
         for idx, part in enumerate(parts, start=1):
@@ -288,6 +305,7 @@ def detail_view(
         f"<i>@{esc(v.get('handle'))} · version {v.get('version_no')}</i>",
         RULE,
     ]
+    lines.extend(_youtube_lines(v))
     parts = v.get("thread_parts") or []
     if parts:
         lines.extend(f"{k}/ {esc(p)}" for k, p in enumerate(parts, start=1))
@@ -298,7 +316,9 @@ def detail_view(
     if v.get("hashtags"):
         lines.append(esc(" ".join("#" + h.lstrip("#") for h in v["hashtags"])))
     media = v.get("media") or []
-    if media:
+    if v.get("platform") == "youtube" and media:
+        lines.append("📎 One video")
+    elif media:
         alt = sum(1 for m in media if m.get("alt_text"))
         lines.append(f"📎 {len(media)} image{'s' if len(media) != 1 else ''} · alt text on {alt}")
     lines.append(RULE)

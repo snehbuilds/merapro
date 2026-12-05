@@ -136,9 +136,9 @@ describe("connect return", () => {
 describe("accounts", () => {
   it("offers exactly the Phase 1 adapters as connectable", () => {
     expect(PLATFORM_CATALOGUE.filter((p) => p.phase === 1).map((p) => p.platform).sort()).toEqual(
-      ["facebook", "instagram", "linkedin_member", "linkedin_organization", "threads", "x"].sort(),
+      ["facebook", "instagram", "linkedin_member", "linkedin_organization", "threads", "x", "youtube"].sort(),
     );
-    expect(PLATFORM_CATALOGUE).toHaveLength(8);
+    expect(PLATFORM_CATALOGUE).toHaveLength(9);
   });
 
   it("derives capability tags from the descriptor: supported, limitations, then partial", () => {

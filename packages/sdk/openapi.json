@@ -18217,6 +18217,16 @@
             ],
             "title": "First Comment"
           },
+          "youtube_options": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/YouTubeOptions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "media": {
             "items": {
               "additionalProperties": true,
@@ -23805,7 +23815,8 @@
           "x",
           "threads",
           "instagram",
-          "facebook"
+          "facebook",
+          "youtube"
         ],
         "title": "Platform"
       },
@@ -28724,6 +28735,16 @@
             "title": "First Comment",
             "description": "Optional comment published only after the main post succeeds"
           },
+          "youtube_options": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/YouTubeOptions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "based_on_version_id": {
             "anyOf": [
               {
@@ -28817,6 +28838,16 @@
               }
             ],
             "title": "First Comment"
+          },
+          "youtube_options": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/YouTubeOptions"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "media": {
             "items": {
@@ -29696,6 +29727,40 @@
           "agency"
         ],
         "title": "WorkspaceType"
+      },
+      "YouTubeOptions": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "privacy": {
+            "type": "string",
+            "enum": [
+              "private",
+              "unlisted",
+              "public"
+            ],
+            "title": "Privacy"
+          },
+          "made_for_kids": {
+            "type": "boolean",
+            "title": "Made For Kids"
+          },
+          "altered_or_synthetic": {
+            "type": "boolean",
+            "title": "Altered Or Synthetic"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "privacy",
+          "made_for_kids",
+          "altered_or_synthetic"
+        ],
+        "title": "YouTubeOptions"
       },
       "sparlby__api__v1__routers__approvals__EditIn": {
         "properties": {
