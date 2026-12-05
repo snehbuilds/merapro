@@ -18,6 +18,7 @@ from sparlby.application.services.post_service import TargetSelection
 from sparlby.application.services.voice_service import VoiceFields
 from sparlby.domain.value_objects.platform import Platform
 from sparlby.domain.value_objects.posts import EmojiPolicy, VoiceScope
+from sparlby.domain.value_objects.youtube import YouTubeOptions
 
 router = APIRouter(tags=["posts"])
 agents_router = APIRouter(tags=["agents"])
@@ -47,6 +48,7 @@ class VersionOut(_Out):
     hashtags: list[str]
     link_url: str | None
     first_comment: str | None
+    youtube_options: YouTubeOptions | None = None
     media: list[dict[str, Any]]
     content_hash: str = Field(description="sha256 hex; what an approval binds to")
     confidence_score: float | None
@@ -190,6 +192,7 @@ class VersionIn(BaseModel):
         max_length=1250,
         description="Optional comment published only after the main post succeeds",
     )
+    youtube_options: YouTubeOptions | None = None
     based_on_version_id: uuid.UUID | None = Field(
         default=None, description="The version you edited; a newer one makes this a 409"
     )
@@ -517,6 +520,7 @@ async def create_version(
             body.link_url,
             [],
             body.first_comment,
+            body.youtube_options,
         ),
         based_on_version_id=body.based_on_version_id,
     )

@@ -414,6 +414,30 @@ function accountList() {
 }
 
 describe("Composer: post set editor", () => {
+  it("requires explicit YouTube audience and disclosure and saves visibility with the draft", async () => {
+    const u = userEvent.setup();
+    const yt = account("a-yt", "Creator Channel", "youtube");
+    const ps = postSet({ variants: [variant("v-yt", yt, 0)] });
+    sdk.createVersion.mockReturnValue(ok(ps, 201));
+    renderComposer({ postSet: ps });
+    expect(screen.getByRole("combobox", { name: "Visibility" })).toHaveValue("private");
+    expect(screen.queryByLabelText("First comment (optional)")).toBeNull();
+    await u.type(screen.getByRole("textbox", { name: "Video title" }), "My YouTube tutorial");
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    await u.selectOptions(screen.getByLabelText("Visibility"), "unlisted");
+    await u.selectOptions(screen.getByLabelText("Made for kids?"), "false");
+    await u.selectOptions(screen.getByLabelText("Realistic altered or synthetic content?"), "true");
+    await u.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(sdk.createVersion).toHaveBeenCalledTimes(1));
+    expect(sdk.createVersion.mock.calls[0]![0].body).toMatchObject({
+      based_on_version_id: "ver-v-yt",
+      youtube_options: {
+        title: "My YouTube tutorial", privacy: "unlisted",
+        made_for_kids: false, altered_or_synthetic: true,
+      },
+    });
+  });
+
   it("lists accounts in publishing order with offsets, confidence, counts and the off account", () => {
     renderComposer({ postSet: postSet() });
     expect(screen.getByText("Draft · 4 accounts")).toBeInTheDocument();

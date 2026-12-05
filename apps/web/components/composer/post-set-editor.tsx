@@ -13,6 +13,7 @@ import {
   suggestHashtags,
   updateVariant,
   type AccountOut,
+  type YouTubeOptions,
 } from "@sparlby/sdk";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -146,6 +147,7 @@ export function PostSetEditor({ workspace, postSet, accounts, voices, canEdit: c
       thread_parts: string[] | null;
       hashtags: string[];
       first_comment: string | null;
+      youtube_options?: YouTubeOptions;
     }) =>
       act(
         settle(
@@ -158,6 +160,7 @@ export function PostSetEditor({ workspace, postSet, accounts, voices, canEdit: c
               hashtags: content.hashtags,
               link_url: v.current_version?.link_url ?? null,
               first_comment: content.first_comment,
+              ...(content.youtube_options ? { youtube_options: content.youtube_options } : {}),
               based_on_version_id: v.current_version?.id ?? null,
             },
           }),

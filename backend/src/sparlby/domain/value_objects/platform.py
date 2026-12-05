@@ -19,6 +19,7 @@ class Platform(StrEnum):
     THREADS = "threads"
     INSTAGRAM = "instagram"
     FACEBOOK = "facebook"
+    YOUTUBE = "youtube"
 
 
 class AccountType(StrEnum):

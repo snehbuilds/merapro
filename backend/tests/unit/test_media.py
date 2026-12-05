@@ -113,6 +113,11 @@ def test_rendition_respects_the_platform_byte_limit() -> None:
 def test_every_phase1_platform_declares_media_rules() -> None:
     for caps in CAPABILITIES.values():
         assert caps.max_media >= 1
+        if caps.platform.value == "youtube":
+            assert caps.requires_media
+            assert caps.max_media == 1
+            assert not caps.media_aspects
+            continue
         assert caps.media_aspects
         assert all(a.width > 0 and a.height > 0 for a in caps.media_aspects)
     ig = CAPABILITIES[next(p for p in CAPABILITIES if p.value == "instagram")]

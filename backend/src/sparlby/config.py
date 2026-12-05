@@ -12,6 +12,7 @@ import binascii
 from enum import StrEnum
 from functools import lru_cache
 from typing import Literal
+from uuid import UUID
 
 from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -53,6 +54,11 @@ class Settings(BaseSettings):
         default=None, validation_alias=AliasChoices("SPARLBY_PUBLIC_API_URL", "MERA_PUBLIC_API_URL")
     )
 
+    # Instance-wide operators. Independent of workspace ownership and disabled by default.
+    platform_admin_user_ids: tuple[UUID, ...] = Field(
+        default=(), validation_alias="PLATFORM_ADMIN_USER_IDS"
+    )
+
     # ---- database ----
     # The app connects as a non-superuser role so RLS applies (ADR-0006).
     database_url: str
@@ -81,6 +87,9 @@ class Settings(BaseSettings):
     linkedin_client_secret: SecretStr | None = None
     meta_app_id: str | None = None
     meta_app_secret: SecretStr | None = None
+    youtube_client_id: str | None = None
+    youtube_client_secret: SecretStr | None = None
+
     threads_app_id: str | None = None
     threads_app_secret: SecretStr | None = None
     x_client_id: str | None = None

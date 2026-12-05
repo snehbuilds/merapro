@@ -17,6 +17,7 @@ import unicodedata
 import uuid
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,8 +48,9 @@ def compute_content_hash(
     link_url: str | None,
     media: Sequence[MediaRef],
     first_comment: str | None = None,
+    youtube_options: dict[str, Any] | None = None,
 ) -> bytes:
-    payload = {
+    payload: dict[str, Any] = {
         "platform": platform,
         "social_account_id": str(social_account_id),
         "body": _norm(body),
@@ -62,6 +64,8 @@ def compute_content_hash(
     # This keeps existing approvals/published audit anchors valid across the migration.
     if first_comment is not None:
         payload["first_comment"] = _norm(first_comment)
+    if youtube_options is not None:
+        payload["youtube_options"] = youtube_options
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256(canonical.encode("utf-8")).digest()
 

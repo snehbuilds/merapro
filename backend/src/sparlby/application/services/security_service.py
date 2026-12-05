@@ -221,7 +221,13 @@ class SecurityService:
                 .with_for_update()
             )
         ).scalar_one_or_none()
-        if row is None or row.used_at is not None or row.expires_at <= now:
+        if (
+            row is None
+            or row.used_at is not None
+            or row.expires_at <= now
+            or u.suspended_at is not None
+            or (u.credentials_revoked_at is not None and row.created_at <= u.credentials_revoked_at)
+        ):
             return False
         row.used_at = now
         return True

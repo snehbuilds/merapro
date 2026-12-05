@@ -28,6 +28,7 @@ PURGE_STATEMENTS = (
     "DELETE FROM idempotency_key WHERE expires_at < now()",
     "DELETE FROM oauth_flow WHERE expires_at < now() - interval '1 hour'",
     "DELETE FROM email_verification WHERE expires_at < now() - interval '7 days'",
+    "DELETE FROM password_reset WHERE expires_at < now()",
 )
 
 

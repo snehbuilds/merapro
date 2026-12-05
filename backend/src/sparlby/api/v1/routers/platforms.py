@@ -167,4 +167,5 @@ _ORDER = [
     Platform.X,
     Platform.BLUESKY,
     Platform.MASTODON,
+    Platform.YOUTUBE,
 ]

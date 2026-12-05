@@ -8,9 +8,12 @@ every failure is classified so the worker knows whether retrying can help.
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Protocol
+
+from sparlby.domain.value_objects.youtube import YouTubeOptions
 
 
 class PublishError(Exception):
@@ -74,6 +77,9 @@ class PublishPayload:
     media: list[MediaFile]
     idempotency_key: str
     first_comment: str | None = None
+    youtube_options: YouTubeOptions | None = None
+    upload_session: str | None = field(default=None, repr=False)
+    save_upload_session: Callable[[str], Awaitable[None]] | None = field(default=None, repr=False)
 
 
 @dataclass(frozen=True, slots=True)

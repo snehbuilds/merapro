@@ -397,5 +397,6 @@ async def test_fake_and_registry() -> None:
         "x",
         "bluesky",
         "mastodon",
+        "youtube",
     }
     assert not any(isinstance(a, FakePlatformAdapter) for a in real.values())

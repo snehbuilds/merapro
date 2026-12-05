@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sparlby.api.deps import Approvals, CurrentUser, Governance, Meta
 from sparlby.api.v1.routers.posts import SETS, WS
 from sparlby.application.services.governance_service import PolicyFields
+from sparlby.domain.value_objects.youtube import YouTubeOptions
 
 router = APIRouter(tags=["approvals"])
 automation_router = APIRouter(tags=["automation"])
@@ -45,6 +46,7 @@ class ApprovalVariantOut(_Out):
     hashtags: list[str]
     link_url: str | None
     first_comment: str | None
+    youtube_options: YouTubeOptions | None = None
     media: list[dict[str, Any]]
     confidence_score: float | None
     compliance_flags: list[dict[str, Any]]

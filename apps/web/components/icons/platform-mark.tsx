@@ -10,6 +10,7 @@ export const PLATFORM_LABELS: Record<Platform, string> = {
   threads: "Threads",
   bluesky: "Bluesky",
   mastodon: "Mastodon",
+  youtube: "YouTube",
 };
 
 const SIZE = { sm: "size-3.5", md: "size-4", lg: "size-5" } as const;

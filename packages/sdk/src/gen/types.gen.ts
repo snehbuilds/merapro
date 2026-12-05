@@ -149,6 +149,16 @@ export type AccountStatus = 'active' | 'needs_reauth' | 'suspended' | 'disconnec
 export type AccountType = 'personal' | 'page' | 'organization' | 'business';
 
 /**
+ * ActionIn
+ */
+export type ActionIn = {
+    /**
+     * Reason
+     */
+    reason: string;
+};
+
+/**
  * AgentList
  */
 export type AgentList = {
@@ -505,6 +515,7 @@ export type ApprovalVariantOut = {
      * First Comment
      */
     first_comment: string | null;
+    youtube_options?: YouTubeOptions | null;
     /**
      * Media
      */
@@ -2814,6 +2825,50 @@ export type LoginIn = {
 };
 
 /**
+ * LookupIn
+ */
+export type LookupIn = {
+    /**
+     * Lookup
+     */
+    lookup: string;
+};
+
+/**
+ * LookupOut
+ */
+export type LookupOut = {
+    /**
+     * Workspace Count
+     */
+    workspace_count: number;
+    /**
+     * Connected Account Count
+     */
+    connected_account_count: number;
+    /**
+     * Post Count
+     */
+    post_count: number;
+    /**
+     * Published Post Count
+     */
+    published_post_count: number;
+    /**
+     * User Id
+     */
+    user_id: string;
+    /**
+     * Blocked
+     */
+    blocked: boolean;
+    /**
+     * Email Verified
+     */
+    email_verified: boolean;
+};
+
+/**
  * MeOut
  */
 export type MeOut = {
@@ -3295,6 +3350,40 @@ export type OAuthStartOut = {
 };
 
 /**
+ * OverviewOut
+ */
+export type OverviewOut = {
+    /**
+     * Workspace Count
+     */
+    workspace_count: number;
+    /**
+     * Connected Account Count
+     */
+    connected_account_count: number;
+    /**
+     * Post Count
+     */
+    post_count: number;
+    /**
+     * Published Post Count
+     */
+    published_post_count: number;
+    /**
+     * User Count
+     */
+    user_count: number;
+    /**
+     * Blocked User Count
+     */
+    blocked_user_count: number;
+    /**
+     * Verified User Count
+     */
+    verified_user_count: number;
+};
+
+/**
  * Page[AccountOut]
  */
 export type PageAccountOut = {
@@ -3428,6 +3517,30 @@ export type PairingCodeOut = {
      * Command
      */
     command: string;
+};
+
+/**
+ * PasswordResetIn
+ */
+export type PasswordResetIn = {
+    /**
+     * Token
+     */
+    token: string;
+    /**
+     * Password
+     */
+    password: string;
+};
+
+/**
+ * PasswordResetRequestIn
+ */
+export type PasswordResetRequestIn = {
+    /**
+     * Email
+     */
+    email: string;
 };
 
 /**
@@ -3631,7 +3744,7 @@ export type PinIn = {
 /**
  * Platform
  */
-export type Platform = 'bluesky' | 'mastodon' | 'linkedin_member' | 'linkedin_organization' | 'x' | 'threads' | 'instagram' | 'facebook';
+export type Platform = 'bluesky' | 'mastodon' | 'linkedin_member' | 'linkedin_organization' | 'x' | 'threads' | 'instagram' | 'facebook' | 'youtube';
 
 /**
  * PlatformCapabilities
@@ -4337,6 +4450,16 @@ export type QuietHours = {
      * End
      */
     end: string;
+};
+
+/**
+ * ReadIn
+ */
+export type ReadIn = {
+    /**
+     * Read Grant
+     */
+    read_grant: string;
 };
 
 /**
@@ -6072,6 +6195,20 @@ export type TriageOut = {
 };
 
 /**
+ * UnlockOut
+ */
+export type UnlockOut = {
+    /**
+     * Read Grant
+     */
+    read_grant: string;
+    /**
+     * Expires In
+     */
+    expires_in: number;
+};
+
+/**
  * UserOut
  */
 export type UserOut = {
@@ -6365,6 +6502,7 @@ export type VersionIn = {
      * Optional comment published only after the main post succeeds
      */
     first_comment?: string | null;
+    youtube_options?: YouTubeOptions | null;
     /**
      * Based On Version Id
      *
@@ -6415,6 +6553,7 @@ export type VersionOut = {
      * First Comment
      */
     first_comment: string | null;
+    youtube_options?: YouTubeOptions | null;
     /**
      * Media
      */
@@ -6863,6 +7002,28 @@ export type WorkspacePatch = {
 export type WorkspaceType = 'personal' | 'team' | 'agency';
 
 /**
+ * YouTubeOptions
+ */
+export type YouTubeOptions = {
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Privacy
+     */
+    privacy: 'private' | 'unlisted' | 'public';
+    /**
+     * Made For Kids
+     */
+    made_for_kids: boolean;
+    /**
+     * Altered Or Synthetic
+     */
+    altered_or_synthetic: boolean;
+};
+
+/**
  * EditIn
  */
 export type SparlbyApiV1RoutersApprovalsEditIn = {
@@ -6949,6 +7110,16 @@ export type SparlbyApiV1RoutersMediaGenerationGenerateIn = {
 };
 
 /**
+ * ProofIn
+ */
+export type SparlbyApiV1RoutersPlatformAdminProofIn = {
+    /**
+     * Proof
+     */
+    proof: string;
+};
+
+/**
  * GenerateIn
  */
 export type SparlbyApiV1RoutersPostsGenerateIn = {
@@ -6970,6 +7141,34 @@ export type SparlbyApiV1RoutersPrivacyProofIn = {
      * Your authenticator code if two-step sign-in is on, else your password; an account that signs in only with a provider gives a step-up proof
      */
     proof: string;
+};
+
+/**
+ * ActionIn
+ */
+export type ActionInWritable = {
+    /**
+     * Proof
+     */
+    proof: string;
+    /**
+     * Reason
+     */
+    reason: string;
+};
+
+/**
+ * LookupIn
+ */
+export type LookupInWritable = {
+    /**
+     * Read Grant
+     */
+    read_grant: string;
+    /**
+     * Lookup
+     */
+    lookup: string;
 };
 
 /**
@@ -7316,6 +7515,54 @@ export type VerifyEmailResponses = {
 
 export type VerifyEmailResponse = VerifyEmailResponses[keyof VerifyEmailResponses];
 
+export type RequestPasswordResetData = {
+    body: PasswordResetRequestIn;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/password/reset-request';
+};
+
+export type RequestPasswordResetErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type RequestPasswordResetError = RequestPasswordResetErrors[keyof RequestPasswordResetErrors];
+
+export type RequestPasswordResetResponses = {
+    /**
+     * Successful Response
+     */
+    202: unknown;
+};
+
+export type ResetPasswordData = {
+    body: PasswordResetIn;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/password/reset';
+};
+
+export type ResetPasswordErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ResetPasswordError = ResetPasswordErrors[keyof ResetPasswordErrors];
+
+export type ResetPasswordResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type ResetPasswordResponse = ResetPasswordResponses[keyof ResetPasswordResponses];
+
 export type OauthAuthorizeData = {
     body?: never;
     path: {
@@ -7626,6 +7873,171 @@ export type ClearPinResponses = {
 };
 
 export type ClearPinResponse = ClearPinResponses[keyof ClearPinResponses];
+
+export type PlatformAdminUnlockData = {
+    body: SparlbyApiV1RoutersPlatformAdminProofIn;
+    path?: never;
+    query?: never;
+    url: '/api/v1/platform-admin/unlock';
+};
+
+export type PlatformAdminUnlockErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type PlatformAdminUnlockError = PlatformAdminUnlockErrors[keyof PlatformAdminUnlockErrors];
+
+export type PlatformAdminUnlockResponses = {
+    /**
+     * Successful Response
+     */
+    200: UnlockOut;
+};
+
+export type PlatformAdminUnlockResponse = PlatformAdminUnlockResponses[keyof PlatformAdminUnlockResponses];
+
+export type PlatformAdminOverviewData = {
+    body: ReadIn;
+    path?: never;
+    query?: never;
+    url: '/api/v1/platform-admin/overview';
+};
+
+export type PlatformAdminOverviewErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type PlatformAdminOverviewError = PlatformAdminOverviewErrors[keyof PlatformAdminOverviewErrors];
+
+export type PlatformAdminOverviewResponses = {
+    /**
+     * Successful Response
+     */
+    200: OverviewOut;
+};
+
+export type PlatformAdminOverviewResponse = PlatformAdminOverviewResponses[keyof PlatformAdminOverviewResponses];
+
+export type PlatformAdminLookupData = {
+    body: LookupInWritable;
+    path?: never;
+    query?: never;
+    url: '/api/v1/platform-admin/users/lookup';
+};
+
+export type PlatformAdminLookupErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type PlatformAdminLookupError = PlatformAdminLookupErrors[keyof PlatformAdminLookupErrors];
+
+export type PlatformAdminLookupResponses = {
+    /**
+     * Successful Response
+     */
+    200: LookupOut;
+};
+
+export type PlatformAdminLookupResponse = PlatformAdminLookupResponses[keyof PlatformAdminLookupResponses];
+
+export type PlatformAdminBlockData = {
+    body: ActionInWritable;
+    path: {
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/api/v1/platform-admin/users/{user_id}/block';
+};
+
+export type PlatformAdminBlockErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type PlatformAdminBlockError = PlatformAdminBlockErrors[keyof PlatformAdminBlockErrors];
+
+export type PlatformAdminBlockResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type PlatformAdminBlockResponse = PlatformAdminBlockResponses[keyof PlatformAdminBlockResponses];
+
+export type PlatformAdminUnblockData = {
+    body: ActionInWritable;
+    path: {
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/api/v1/platform-admin/users/{user_id}/unblock';
+};
+
+export type PlatformAdminUnblockErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type PlatformAdminUnblockError = PlatformAdminUnblockErrors[keyof PlatformAdminUnblockErrors];
+
+export type PlatformAdminUnblockResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type PlatformAdminUnblockResponse = PlatformAdminUnblockResponses[keyof PlatformAdminUnblockResponses];
+
+export type PlatformAdminRequestPasswordResetData = {
+    body: ActionInWritable;
+    path: {
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/api/v1/platform-admin/users/{user_id}/request-password-reset';
+};
+
+export type PlatformAdminRequestPasswordResetErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type PlatformAdminRequestPasswordResetError = PlatformAdminRequestPasswordResetErrors[keyof PlatformAdminRequestPasswordResetErrors];
+
+export type PlatformAdminRequestPasswordResetResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type PlatformAdminRequestPasswordResetResponse = PlatformAdminRequestPasswordResetResponses[keyof PlatformAdminRequestPasswordResetResponses];
 
 export type ExportMeData = {
     body?: never;

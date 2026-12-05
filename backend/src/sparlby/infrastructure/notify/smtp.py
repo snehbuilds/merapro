@@ -12,7 +12,7 @@ import asyncio
 import smtplib
 import ssl
 from email.message import EmailMessage as MimeMessage
-from email.utils import make_msgid
+from email.utils import make_msgid, parseaddr
 from typing import Literal
 
 import structlog
@@ -49,7 +49,8 @@ class SmtpNotifier:
         mime["From"] = self._sender
         mime["To"] = message.to
         mime["Subject"] = message.subject
-        mime["Message-ID"] = make_msgid(domain=self._sender.rpartition("@")[2] or None)
+        _, address = parseaddr(self._sender)
+        mime["Message-ID"] = make_msgid(domain=address.rpartition("@")[2] or None)
         mime.set_content(message.text)
         if message.html is not None:
             mime.add_alternative(message.html, subtype="html")
@@ -83,6 +84,5 @@ class SmtpNotifier:
                 "email_delivery_failed",
                 message="Email delivery failed; message content was not logged.",
                 error_type=type(exc).__name__,
-                exc_info=True,
             )
             raise NotifierError("email delivery failed") from exc

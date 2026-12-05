@@ -15,7 +15,7 @@ import math
 import uuid
 from collections import defaultdict
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -44,6 +44,7 @@ from sparlby.domain.value_objects.posts import (
     VariantState,
     VoiceScope,
 )
+from sparlby.domain.value_objects.youtube import YouTubeOptions, description_for, valid_description
 from sparlby.infrastructure.db.models import (
     AccountGroup,
     BrandVoice,
@@ -83,6 +84,7 @@ class ContentInput:
     link_url: str | None
     media: list[dict[str, Any]]
     first_comment: str | None = None
+    youtube_options: YouTubeOptions | None = None
 
 
 def platform_spec(platform: str) -> PlatformSpec:
@@ -180,6 +182,7 @@ def content_hash_for(variant: PostVariant, content: ContentInput) -> bytes:
         hashtags=content.hashtags,
         link_url=content.link_url,
         first_comment=content.first_comment,
+        youtube_options=content.youtube_options.model_dump() if content.youtube_options else None,
         media=media,
     )
 
@@ -210,6 +213,7 @@ def normalize_content(content: ContentInput) -> ContentInput:
         link_url=(content.link_url or "").replace("\x00", "").strip() or None,
         media=content.media,
         first_comment=(content.first_comment or "").replace("\x00", "").strip() or None,
+        youtube_options=content.youtube_options,
     )
 
 
@@ -236,13 +240,20 @@ async def create_version(
             "This account's post is past drafting and cannot be edited here.", code="variant_locked"
         )
     content = normalize_content(content)
+    current = (
+        await s.get(PostVersion, variant.current_version_id) if variant.current_version_id else None
+    )
+    if variant.platform != Platform.YOUTUBE and content.youtube_options is not None:
+        raise InvalidInput("YouTube settings only apply to YouTube.", field="youtube_options")
+    if current and current.youtube_options and content.youtube_options is None:
+        content = replace(
+            content, youtube_options=YouTubeOptions.model_validate(current.youtube_options)
+        )
     new_hash = content_hash_for(variant, content)
-    if variant.current_version_id is not None:
-        current = await s.get(PostVersion, variant.current_version_id)
-        if current is not None and current.content_hash == new_hash:
-            # docs/03 §6: re-saving unchanged content must not create a version (or
-            # invalidate an approval).
-            return current
+    if current is not None and current.content_hash == new_hash:
+        # docs/03 §6: re-saving unchanged content must not create a version (or
+        # invalidate an approval).
+        return current
     latest = await s.scalar(
         select(func.max(PostVersion.version_no)).where(PostVersion.post_variant_id == variant.id)
     )
@@ -279,6 +290,34 @@ async def create_version(
         requires_media=caps.requires_media,
         max_media=caps.max_media,
     )
+    if variant.platform == Platform.YOUTUBE:
+        issues = [
+            i
+            for i in issues
+            if i.code not in {"empty", "missing_alt_text", "media_required", "too_many_media"}
+        ]
+        if content.youtube_options is None:
+            issues.append(
+                text_checks.ValidationIssue(
+                    "youtube_details_required",
+                    "block",
+                    "Set the YouTube title, visibility and audience.",
+                )
+            )
+        if len(content.media) != 1 or content.media[0].get("media_type") != "video":
+            issues.append(
+                text_checks.ValidationIssue(
+                    "youtube_video_required", "block", "Attach one MP4 or MOV video for YouTube."
+                )
+            )
+        if not valid_description(description_for(content.body, content.hashtags, content.link_url)):
+            issues.append(
+                text_checks.ValidationIssue(
+                    "youtube_description",
+                    "block",
+                    "YouTube descriptions allow up to 5,000 bytes and no < or >.",
+                )
+            )
     version = PostVersion(
         id=uuid7(),
         workspace_id=variant.workspace_id,
@@ -292,6 +331,7 @@ async def create_version(
         hashtags=content.hashtags,
         link_url=content.link_url,
         first_comment=content.first_comment,
+        youtube_options=content.youtube_options.model_dump() if content.youtube_options else None,
         media=content.media,
         confidence_score=confidence,
         compliance_flags=[_mask_flag(f) for f in compliance_flags or []],
@@ -429,6 +469,8 @@ async def _evaluate_variant(
 def published_text(version: PostVersion) -> str:
     """Everything that goes out: thread, body, tags, the link and media alt text."""
     parts = [*(version.thread_parts or []), text_checks.compose(version.body, version.hashtags)]
+    if version.youtube_options:
+        parts.append(str(version.youtube_options.get("title", "")))
     if version.link_url:
         parts.append(version.link_url)
     parts += [str(m.get("alt_text") or "") for m in version.media]

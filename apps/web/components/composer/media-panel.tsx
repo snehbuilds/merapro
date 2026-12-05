@@ -76,6 +76,7 @@ function loadPlatforms(): Promise<PlatformOut[]> {
 export function MediaPanel({ workspaceId, platform, media, contentItemId, variantId, editable, onSave }: MediaPanelProps) {
   const id = useId();
   const fileRef = useRef<HTMLInputElement>(null);
+  const youtube = platform === "youtube";
   const [spec, setSpec] = useState<PlatformOut | null>(null);
   const [items, setItems] = useState<AttachedMedia[]>(() => readMedia(media));
   const [busy, setBusy] = useState<string | null>(null);
@@ -179,7 +180,7 @@ export function MediaPanel({ workspaceId, platform, media, contentItemId, varian
   }, [platform]);
 
   const aspects: MediaAspectOut[] = spec?.media_aspects ?? [];
-  const max = spec?.max_media ?? 4;
+  const max = youtube ? 1 : (spec?.max_media ?? 4);
   const saved = readMedia(media);
   const dirty =
     items.length !== saved.length ||
@@ -349,8 +350,8 @@ export function MediaPanel({ workspaceId, platform, media, contentItemId, varian
           <input
             ref={fileRef}
             type="file"
-            accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,application/pdf"
-            multiple
+            accept={youtube ? "video/mp4,video/quicktime,.mp4,.mov" : "image/jpeg,image/png,image/webp,video/mp4,video/quicktime,application/pdf"}
+            multiple={!youtube}
             className="sr-only"
             tabIndex={-1}
             aria-hidden="true"
@@ -364,16 +365,16 @@ export function MediaPanel({ workspaceId, platform, media, contentItemId, varian
             <Icon name="upload" size="sm" />
             {busy === "upload" ? (uploadProgress !== null ? `Uploading ${uploadProgress}%…` : "Uploading…") : "Upload"}
           </Button>
-          {contentItemId ? (
+          {!youtube && contentItemId ? (
             <Button size="sm" disabled={!editable || full || busy !== null} onClick={() => void fromArticle()}>
               <Icon name="image" size="sm" />
               {busy === "article" ? "Fetching…" : "Article image"}
             </Button>
           ) : null}
-          <Button size="sm" aria-expanded={genOpen} disabled={!editable || full} onClick={() => setGenOpen((o) => !o)}>
+          {!youtube ? <Button size="sm" aria-expanded={genOpen} disabled={!editable || full} onClick={() => setGenOpen((o) => !o)}>
             <Icon name="bolt" size="sm" />
             Generate
-          </Button>
+          </Button> : null}
         </div>
       </div>
 
@@ -466,7 +467,7 @@ export function MediaPanel({ workspaceId, platform, media, contentItemId, varian
 
       {items.length === 0 ? (
         <p className="text-caption text-fg-subtle">
-          {spec?.requires_media
+          {youtube ? "Attach one MP4 or MOV video (up to 200 MB)." : spec?.requires_media
             ? "This platform cannot post without media. Upload an image or video where supported."
             : "Upload JPEG, PNG or WebP images (select several for a carousel), or one MP4, MOV or PDF up to 200 MB. Images are cropped per platform."}
         </p>

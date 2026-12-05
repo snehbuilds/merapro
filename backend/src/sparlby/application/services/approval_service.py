@@ -71,6 +71,7 @@ from sparlby.domain.value_objects.posts import (
     GuardrailOutcome,
     PostSetState,
 )
+from sparlby.domain.value_objects.youtube import YouTubeOptions
 from sparlby.infrastructure.db.models import (
     ApprovalDecision,
     ApprovalRequest,
@@ -122,6 +123,7 @@ class ApprovalVariantView:
     hashtags: list[str]
     link_url: str | None
     first_comment: str | None
+    youtube_options: YouTubeOptions | None
     media: list[dict[str, Any]]
     confidence_score: float | None
     compliance_flags: list[dict[str, Any]]
@@ -1362,6 +1364,9 @@ class ApprovalService(WorkspaceScopedService):
                     hashtags=list(ver.hashtags),
                     link_url=ver.link_url,
                     first_comment=ver.first_comment,
+                    youtube_options=YouTubeOptions.model_validate(ver.youtube_options)
+                    if ver.youtube_options
+                    else None,
                     media=list(ver.media),
                     confidence_score=ver.confidence_score,
                     compliance_flags=list(ver.compliance_flags),

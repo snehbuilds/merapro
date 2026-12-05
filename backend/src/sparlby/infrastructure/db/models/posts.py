@@ -127,6 +127,7 @@ class PostVersion(UUIDPrimaryKey, TenantScoped, Base):
     hashtags: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False, server_default="{}")
     link_url: Mapped[str | None] = mapped_column(Text)
     first_comment: Mapped[str | None] = mapped_column(Text)
+    youtube_options: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
     media: Mapped[list[dict[str, Any]]] = _jsonb("'[]'::jsonb")
     confidence_score: Mapped[float | None] = mapped_column(Double)
     compliance_flags: Mapped[list[dict[str, Any]]] = _jsonb("'[]'::jsonb")

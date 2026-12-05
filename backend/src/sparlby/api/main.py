@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 
 import structlog
 from fastapi import FastAPI
@@ -49,6 +49,7 @@ from sparlby.application.services.media_service import MediaService
 from sparlby.application.services.meta_compliance_service import MetaComplianceService
 from sparlby.application.services.oauth_service import OAuthService
 from sparlby.application.services.orchestration_service import OrchestrationService
+from sparlby.application.services.platform_admin import PlatformAdminService
 from sparlby.application.services.post_service import PostService
 from sparlby.application.services.privacy_service import PrivacyService
 from sparlby.application.services.publishing_service import PublishingService
@@ -269,9 +270,26 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             public_url=settings.mera_public_url,
             hash_secret=settings.mera_secret_key.get_secret_value(),
         )
+        platform_admin = PlatformAdminService(
+            sessionmaker,
+            security,
+            app.state.auth_service,
+            settings.platform_admin_user_ids,
+            settings.mera_secret_key.get_secret_value(),
+        )
+        app.state.platform_admin_service = platform_admin
+        rollup_task = (
+            asyncio.create_task(platform_admin.run_rollup_worker(), name="platform-admin-rollup")
+            if settings.platform_admin_user_ids
+            else None
+        )
         try:
             yield
         finally:
+            if rollup_task is not None:
+                rollup_task.cancel()
+                with suppress(asyncio.CancelledError):
+                    await rollup_task
             deferrer.close()
             await engine.dispose()
 
