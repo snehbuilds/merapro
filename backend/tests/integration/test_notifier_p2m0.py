@@ -47,7 +47,7 @@ async def test_verification_link_is_emailed_not_returned(
         assert len(sink.messages) == 1
         msg = sink.messages[0]
         assert msg["To"] == s["email"]
-        assert msg["Subject"] == "Confirm your email for Mera"
+        assert msg["Subject"] == "Confirm your email for Sparlby"
         assert msg["From"] == "Mera <mera@example.com>"
         body = sink.bodies()[0]
         link = next(w for w in body.split() if "/verify-email/" in w)
