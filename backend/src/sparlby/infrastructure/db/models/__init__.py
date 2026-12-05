@@ -65,6 +65,7 @@ from sparlby.infrastructure.db.models.mcp_registry import (
     McpToolCall,
 )
 from sparlby.infrastructure.db.models.media import DataExport, MediaAsset, MediaJob
+from sparlby.infrastructure.db.models.password_reset import PasswordReset
 from sparlby.infrastructure.db.models.posts import (
     BrandVoice,
     GuardrailResult,
@@ -150,6 +151,7 @@ __all__ = [
     "OAuthFlow",
     "OAuthIdentity",
     "PairingCode",
+    "PasswordReset",
     "PostSet",
     "PostTemplate",
     "PostVariant",

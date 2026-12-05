@@ -12,7 +12,7 @@ For POST, PUT, PATCH and DELETE carrying ``Idempotency-Key``, from an authentica
   abandoned for over ``STALE_CLAIM`` by a crashed worker is taken over).
 
 What is never cached (Sprint 3 security review H3, M1):
-- ``/api/v1/auth/*``: those responses are session tokens;
+- Auth and platform-admin responses: these contain tokens or require a fresh step-up;
 - unauthenticated callers: there is no principal to bind a cached response to;
 - 5xx (so the client can retry) and 401/403/429 (so a stale credential cannot poison a key
   its owner will later use).
@@ -46,7 +46,7 @@ STALE_CLAIM = timedelta(minutes=2)
 MAX_BODY = 1024 * 1024  # requests above this are not eligible for idempotent replay
 _KEY = re.compile(r"^[A-Za-z0-9._:-]{8,255}$")
 _METHODS = {"POST", "PUT", "PATCH", "DELETE"}
-_NEVER_CACHED_PREFIXES = ("/api/v1/auth/",)
+_NEVER_CACHED_PREFIXES = ("/api/v1/auth/", "/api/v1/platform-admin/")
 _UNCACHEABLE_STATUS = {401, 403, 429}
 _REPLAY_HEADERS = {"content-type", "location", "etag"}
 _PURPOSE = "idempotency"

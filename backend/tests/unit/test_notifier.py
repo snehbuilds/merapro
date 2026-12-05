@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from sparlby.application.emails import invitation_email, verification_email
+from sparlby.application.emails import invitation_email, password_reset_email, verification_email
 from sparlby.config import Settings, get_settings
 from sparlby.domain.ports.notifier import EmailMessage, NotifierError
 from sparlby.infrastructure.notify import CapturingNotifier, SmtpNotifier, build_notifier
@@ -125,3 +125,18 @@ def test_copy_states_expiry_and_escapes_html() -> None:
     assert "<Acme>" not in i.html
     assert 'href="https://m/invite/x?a=1&amp;b=2"' in i.html
     assert "7 days" in i.text
+
+
+async def test_reset_message_has_a_valid_id_and_preserves_the_sender(
+    fake_smtp: type[_FakeSMTP],
+) -> None:
+    notifier = SmtpNotifier(host="relay", port=587, sender="Sparlby <no-reply@sparlby.com>")
+    message = password_reset_email(
+        "a@example.com", "https://sparlby.com/reset-password#token=test", minutes=30
+    )
+    await notifier.send(message)
+    mime = next(value for name, value in fake_smtp.calls if name == "send")
+    assert mime["From"] == "Sparlby <no-reply@sparlby.com>"
+    assert str(mime["Message-ID"]).endswith("@sparlby.com>")
+    assert str(mime["Message-ID"]).count(">") == 1
+    assert "30 minutes" in mime.get_body(preferencelist=("plain",)).get_content()

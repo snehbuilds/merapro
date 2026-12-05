@@ -6,7 +6,7 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Query, Request, status
+from fastapi import APIRouter, BackgroundTasks, Query, Request, status
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, EmailStr, Field
 
@@ -131,6 +131,31 @@ async def request_email_verification(
 @router.post("/email/verify", status_code=status.HTTP_204_NO_CONTENT)
 async def verify_email(body: VerifyEmailIn, auth: Auth, meta: Meta) -> None:
     await auth.verify_email(body.token, meta)
+
+
+# ---- password recovery ----
+
+
+class PasswordResetRequestIn(BaseModel):
+    email: EmailStr
+
+
+class PasswordResetIn(BaseModel):
+    token: str = Field(min_length=10, max_length=128)
+    password: str = Field(min_length=1, max_length=1024)
+
+
+@router.post("/password/reset-request", status_code=status.HTTP_202_ACCEPTED)
+async def request_password_reset(
+    body: PasswordResetRequestIn, auth: Auth, meta: Meta, background_tasks: BackgroundTasks
+) -> None:
+    # Match both the response and response timing for real and absent accounts.
+    background_tasks.add_task(auth.request_password_reset, str(body.email), meta)
+
+
+@router.post("/password/reset", status_code=status.HTTP_204_NO_CONTENT)
+async def reset_password(body: PasswordResetIn, auth: Auth, meta: Meta) -> None:
+    await auth.reset_password(body.token, body.password, meta)
 
 
 # ---- OAuth (docs/04 §2.2) ----

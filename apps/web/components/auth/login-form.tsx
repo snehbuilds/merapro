@@ -247,6 +247,9 @@ export function LoginForm({
               </button>
             </div>
           </Field>
+          <Link href="/forgot-password" className="justify-self-end text-sm font-semibold text-[#a51d35] underline-offset-4 hover:underline">
+            Forgot password?
+          </Link>
           <Button
             type="submit"
             variant="primary"
