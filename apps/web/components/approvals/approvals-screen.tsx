@@ -281,6 +281,15 @@ function VariantRow({
         <span className="flex-1" />
         {v.confidence_score !== null ? <span className="font-mono text-caption text-fg-subtle">confidence {v.confidence_score.toFixed(2)}</span> : null}
       </div>
+      {v.youtube_options ? (
+        <div className="rounded-sm border border-border px-3 py-2">
+          <p className="text-sm font-semibold">{v.youtube_options.title}</p>
+          <p className="text-caption text-fg-muted">
+            YouTube · {v.youtube_options.privacy} · {v.youtube_options.made_for_kids ? "Made for kids" : "Not made for kids"}
+            {" · "}{v.youtube_options.altered_or_synthetic ? "Altered or synthetic" : "No altered or synthetic content"}
+          </p>
+        </div>
+      ) : null}
       <p className="text-sm whitespace-pre-wrap">
         {v.thread_parts?.length ? v.thread_parts.join("\n\n—\n\n") : v.body}
         {v.hashtags.length ? <span className="text-accent"> {v.hashtags.map((t) => `#${t}`).join(" ")}</span> : null}

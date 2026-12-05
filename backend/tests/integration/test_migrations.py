@@ -49,3 +49,22 @@ def test_0013_downgrade_keeps_every_audit_row(
     with psycopg.connect(libpq, autocommit=True) as conn:
         # Next month now has a row in the default partition, so it is skipped, not broken.
         assert conn.execute("SELECT count(*) FROM audit_log").fetchone() == before
+
+
+@pytest.mark.parametrize("current_revision", ["0038", "0039", "0040"])
+def test_admin_and_youtube_upgrade_to_one_head(
+    migration_postgres_urls: tuple[str, str], current_revision: str
+) -> None:
+    owner_url, app_url = migration_postgres_urls
+    migrate(owner_url, "upgrade", current_revision)
+    migrate(owner_url, "upgrade", "head")
+    libpq = make_url(app_url).set(drivername="postgresql").render_as_string(hide_password=False)
+    with psycopg.connect(libpq) as conn:
+        assert conn.execute("SELECT version_num FROM alembic_version").fetchall() == [("0041",)]
+        assert conn.execute("SELECT user_id FROM password_reset LIMIT 0").fetchall() == []
+        assert conn.execute('SELECT suspended_at FROM "user" LIMIT 0').fetchall() == []
+        assert conn.execute("SELECT youtube_options FROM post_version LIMIT 0").fetchall() == []
+        assert (
+            conn.execute("SELECT platform_upload_session_ct FROM scheduled_post LIMIT 0").fetchall()
+            == []
+        )

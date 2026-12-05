@@ -87,6 +87,9 @@ class Settings(BaseSettings):
     linkedin_client_secret: SecretStr | None = None
     meta_app_id: str | None = None
     meta_app_secret: SecretStr | None = None
+    youtube_client_id: str | None = None
+    youtube_client_secret: SecretStr | None = None
+
     threads_app_id: str | None = None
     threads_app_secret: SecretStr | None = None
     x_client_id: str | None = None

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from urllib.parse import parse_qs, urlsplit
+from uuid import uuid4
 
 import httpx
 import pytest
@@ -274,7 +275,28 @@ async def test_purge_removes_expired_operational_rows(
 ) -> None:
     from sparlby.workers.tasks.system import purge
 
+    user_id, expired_id, live_id = uuid4(), uuid4(), uuid4()
+    email = f"{_uniq('purge-reset')}@example.test"
     async with owner_engine.begin() as conn:
+        await conn.execute(
+            text('INSERT INTO "user" (id, email, display_name) VALUES (:id, :email, :label)'),
+            {"id": user_id, "email": email, "label": "Purge test"},
+        )
+        await conn.execute(
+            text(
+                "INSERT INTO password_reset (id, user_id, email, token_hash, expires_at) VALUES "
+                "(:expired, :user, :email, :expired_hash, now() - interval '1 hour'), "
+                "(:live, :user, :email, :live_hash, now() + interval '1 hour')"
+            ),
+            {
+                "expired": expired_id,
+                "live": live_id,
+                "user": user_id,
+                "email": email,
+                "expired_hash": uuid4().hex,
+                "live_hash": uuid4().hex,
+            },
+        )
         await conn.execute(
             text(
                 "INSERT INTO rate_limit_bucket (key, tokens, refilled_at) "
@@ -284,9 +306,16 @@ async def test_purge_removes_expired_operational_rows(
         )
     counts = await purge(postgres_urls[1])
     assert counts["rate_limit_bucket"] >= 1
+    assert counts["password_reset"] >= 1
     assert set(counts) == {
         "rate_limit_bucket",
         "idempotency_key",
         "oauth_flow",
         "email_verification",
+        "password_reset",
     }
+    async with owner_engine.connect() as conn:
+        remaining = await conn.execute(
+            text("SELECT id FROM password_reset WHERE user_id = :id"), {"id": user_id}
+        )
+        assert remaining.scalars().all() == [live_id]

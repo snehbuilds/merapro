@@ -279,9 +279,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
         app.state.platform_admin_service = platform_admin
         rollup_task = (
-            asyncio.create_task(
-                platform_admin.run_rollup_worker(), name="platform-admin-rollup"
-            )
+            asyncio.create_task(platform_admin.run_rollup_worker(), name="platform-admin-rollup")
             if settings.platform_admin_user_ids
             else None
         )

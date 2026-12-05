@@ -621,7 +621,9 @@ class BotRuntime:
             ws = await s.get(Workspace, workspace_id)
             user = await s.get(User, user_id)
             if (
-                ws is None or user is None or user.deleted_at is not None
+                ws is None
+                or user is None
+                or user.deleted_at is not None
                 or user.suspended_at is not None
             ):
                 return None
@@ -809,7 +811,9 @@ class BotRuntime:
                     else None
                 )
                 if (
-                    user is None or binding is None or user.deleted_at is not None
+                    user is None
+                    or binding is None
+                    or user.deleted_at is not None
                     or user.suspended_at is not None
                 ):
                     continue
@@ -1573,8 +1577,11 @@ class BotRuntime:
                 else None
             )
             if (
-                req is None or user is None or binding is None
-                or user.deleted_at is not None or user.suspended_at is not None
+                req is None
+                or user is None
+                or binding is None
+                or user.deleted_at is not None
+                or user.suspended_at is not None
             ):
                 return
             msg = await self._summary(s, req, Recipient(user, binding), cm)

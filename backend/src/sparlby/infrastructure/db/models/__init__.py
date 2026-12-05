@@ -65,6 +65,7 @@ from sparlby.infrastructure.db.models.mcp_registry import (
     McpToolCall,
 )
 from sparlby.infrastructure.db.models.media import DataExport, MediaAsset, MediaJob
+from sparlby.infrastructure.db.models.password_reset import PasswordReset
 from sparlby.infrastructure.db.models.posts import (
     BrandVoice,
     GuardrailResult,
@@ -72,7 +73,6 @@ from sparlby.infrastructure.db.models.posts import (
     PostVariant,
     PostVersion,
 )
-from sparlby.infrastructure.db.models.password_reset import PasswordReset
 from sparlby.infrastructure.db.models.publishing import (
     ApprovalChannel,
     ApproverBinding,

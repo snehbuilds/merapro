@@ -172,7 +172,10 @@ class FakeConnector:
                 display_name=handle.replace("_", " ").title(),
                 avatar_url=None,
                 account_type=account_type,
-                credentials=self._issue(handle),
+                credentials={
+                    **self._issue(handle),
+                    **({"channel_id": account_id} if self.platform == Platform.YOUTUBE else {}),
+                },
                 granted_scopes=["read", "write"],
                 expires_at=datetime.now(UTC) + self.token_lifetime,
             )
@@ -245,6 +248,14 @@ def build_connectors(settings: Settings) -> dict[Platform, PlatformConnector]:
         out[Platform.THREADS] = ThreadsConnector(
             ClientCredentials(
                 settings.threads_app_id, settings.threads_app_secret.get_secret_value()
+            )
+        )
+    if settings.youtube_client_id and settings.youtube_client_secret:
+        from sparlby.infrastructure.platforms.youtube_connector import YouTubeConnector
+
+        out[Platform.YOUTUBE] = YouTubeConnector(
+            ClientCredentials(
+                settings.youtube_client_id, settings.youtube_client_secret.get_secret_value()
             )
         )
     if settings.x_client_id and settings.x_client_secret:

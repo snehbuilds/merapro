@@ -23,6 +23,7 @@ def build_adapters(settings: Settings) -> dict[str, PlatformAdapter]:
     from sparlby.infrastructure.platforms.adapters.meta import FacebookPageAdapter, InstagramAdapter
     from sparlby.infrastructure.platforms.adapters.threads import ThreadsAdapter
     from sparlby.infrastructure.platforms.adapters.x import XAdapter
+    from sparlby.infrastructure.platforms.adapters.youtube import YouTubeAdapter
 
     guard = guarded_transport(system_trust_store=settings.http_system_trust_store)
 
@@ -33,6 +34,7 @@ def build_adapters(settings: Settings) -> dict[str, PlatformAdapter]:
         Platform.INSTAGRAM.value: InstagramAdapter(),
         Platform.THREADS.value: ThreadsAdapter(),
         Platform.X.value: XAdapter(),
+        Platform.YOUTUBE.value: YouTubeAdapter(),
         # User-chosen hosts (a PDS, a Mastodon instance): the guarded transport.
         Platform.BLUESKY.value: BlueskyAdapter(transport=guard),
         Platform.MASTODON.value: MastodonAdapter(transport=guard),
