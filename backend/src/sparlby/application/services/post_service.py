@@ -47,6 +47,7 @@ from sparlby.domain.principal import Principal
 from sparlby.domain.value_objects.ids import uuid7
 from sparlby.domain.value_objects.platform import AccountStatus
 from sparlby.domain.value_objects.posts import GenerationStatus, PostOrigin, PostSetState
+from sparlby.domain.value_objects.youtube import YouTubeOptions
 from sparlby.infrastructure.db.models import (
     AccountGroup,
     AccountGroupMember,
@@ -95,6 +96,7 @@ class VersionView:
     hashtags: list[str]
     link_url: str | None
     first_comment: str | None
+    youtube_options: YouTubeOptions | None
     media: list[dict[str, Any]]
     content_hash: str
     confidence_score: float | None
@@ -801,7 +803,7 @@ class PostService(WorkspaceScopedService):
                 )
             if v.current_version_id != based_on_version_id:
                 raise ConflictError(VERSION_CONFLICT, code="version_conflict")
-            if not content.body.strip() and not content.thread_parts:
+            if v.platform != "youtube" and not content.body.strip() and not content.thread_parts:
                 raise InvalidInput("The post is empty.", code="empty_post", field="body")
             if content.link_url and validate_public_url(content.link_url.strip()) is not None:
                 raise InvalidInput(
@@ -820,6 +822,7 @@ class PostService(WorkspaceScopedService):
                 content.link_url,
                 prior_media,
                 content.first_comment,
+                content.youtube_options,
             )
         )
         embedding = await self._embed(
@@ -1194,6 +1197,9 @@ def _version_view(v: PostVersion, platform: str) -> VersionView:
         hashtags=list(v.hashtags),
         link_url=v.link_url,
         first_comment=v.first_comment,
+        youtube_options=YouTubeOptions.model_validate(v.youtube_options)
+        if v.youtube_options
+        else None,
         media=list(v.media),
         content_hash=v.content_hash.hex(),
         confidence_score=v.confidence_score,

@@ -735,6 +735,10 @@ class MediaService(WorkspaceScopedService):
             plans: list[tuple[MediaAsset, MediaAspect | None, str | None]] = []
             for c in choices:
                 master = await _master(s, c.asset_id)
+                if v.platform == Platform.YOUTUBE and master.media_type != "video":
+                    raise InvalidInput(
+                        "Attach an MP4 or MOV video for YouTube.", code="platform_media_unsupported"
+                    )
                 if master.media_type != "image" and choices != [c]:
                     raise InvalidInput(
                         "Videos and documents must be attached alone.", code="mixed_media"

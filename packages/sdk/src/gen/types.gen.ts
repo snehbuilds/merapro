@@ -505,6 +505,7 @@ export type ApprovalVariantOut = {
      * First Comment
      */
     first_comment: string | null;
+    youtube_options?: YouTubeOptions | null;
     /**
      * Media
      */
@@ -3631,7 +3632,7 @@ export type PinIn = {
 /**
  * Platform
  */
-export type Platform = 'bluesky' | 'mastodon' | 'linkedin_member' | 'linkedin_organization' | 'x' | 'threads' | 'instagram' | 'facebook';
+export type Platform = 'bluesky' | 'mastodon' | 'linkedin_member' | 'linkedin_organization' | 'x' | 'threads' | 'instagram' | 'facebook' | 'youtube';
 
 /**
  * PlatformCapabilities
@@ -6365,6 +6366,7 @@ export type VersionIn = {
      * Optional comment published only after the main post succeeds
      */
     first_comment?: string | null;
+    youtube_options?: YouTubeOptions | null;
     /**
      * Based On Version Id
      *
@@ -6415,6 +6417,7 @@ export type VersionOut = {
      * First Comment
      */
     first_comment: string | null;
+    youtube_options?: YouTubeOptions | null;
     /**
      * Media
      */
@@ -6861,6 +6864,28 @@ export type WorkspacePatch = {
  * WorkspaceType
  */
 export type WorkspaceType = 'personal' | 'team' | 'agency';
+
+/**
+ * YouTubeOptions
+ */
+export type YouTubeOptions = {
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Privacy
+     */
+    privacy: 'private' | 'unlisted' | 'public';
+    /**
+     * Made For Kids
+     */
+    made_for_kids: boolean;
+    /**
+     * Altered Or Synthetic
+     */
+    altered_or_synthetic: boolean;
+};
 
 /**
  * EditIn

@@ -19,7 +19,8 @@ from sparlby.application.drafting import core as drafting
 from sparlby.application.hashtags import banned_tags_in, registry_tags
 from sparlby.domain.policies import text_checks
 from sparlby.domain.state_machines.approval import Quorum, VariantApproval
-from sparlby.domain.value_objects.platform import AccountStatus
+from sparlby.domain.value_objects.platform import AccountStatus, Platform
+from sparlby.domain.value_objects.youtube import YouTubeOptions
 from sparlby.infrastructure.db.models import (
     ApprovalRequest,
     ApprovalVariantState,
@@ -71,6 +72,9 @@ async def assert_publishable(
             version.link_url,
             list(version.media),
             version.first_comment,
+            YouTubeOptions.model_validate(version.youtube_options)
+            if version.youtube_options
+            else None,
         ),
     )
     if recomputed != version.content_hash:
@@ -150,6 +154,10 @@ async def assert_publishable(
 
     auth = await autopilot.live_authorization(s, state)
     if auth is not None:
+        if variant.platform == Platform.YOUTUBE:
+            raise NotPublishable(
+                12, "youtube_manual_approval_required", "YouTube requires human approval."
+            )
         why = await autopilot.still_permitted(s, auth)
         if why is not None or auth.content_hash != version.content_hash:
             raise NotPublishable(12, "autopilot_withdrawn", why or "The post changed.")
