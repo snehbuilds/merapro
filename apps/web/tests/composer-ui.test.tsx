@@ -423,11 +423,11 @@ describe("Composer: post set editor", () => {
     expect(screen.getByRole("combobox", { name: "Visibility" })).toHaveValue("private");
     expect(screen.queryByLabelText("First comment (optional)")).toBeNull();
     await u.type(screen.getByRole("textbox", { name: "Video title" }), "My YouTube tutorial");
-    expect(screen.getByRole("button", { name: "Save", exact: true })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
     await u.selectOptions(screen.getByLabelText("Visibility"), "unlisted");
     await u.selectOptions(screen.getByLabelText("Made for kids?"), "false");
     await u.selectOptions(screen.getByLabelText("Realistic altered or synthetic content?"), "true");
-    await u.click(screen.getByRole("button", { name: "Save", exact: true }));
+    await u.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(sdk.createVersion).toHaveBeenCalledTimes(1));
     expect(sdk.createVersion.mock.calls[0]![0].body).toMatchObject({
       based_on_version_id: "ver-v-yt",
