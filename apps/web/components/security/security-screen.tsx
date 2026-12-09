@@ -139,7 +139,7 @@ function TwoStep({ status, workspaceSlug }: { status: SecurityOut; workspaceSlug
           <Notice tone="warn" role="status">
             This server requires two-step sign-in for Admins and Owners. Until you turn it on, your access is limited to an Editor&apos;s. You can still open{" "}
             <Link className="font-medium text-accent underline" href={`/w/${workspaceSlug}/settings`}>
-              Workspace settings
+              Settings
             </Link>
             ; admin-only controls will appear after you enable two-step sign-in.
           </Notice>

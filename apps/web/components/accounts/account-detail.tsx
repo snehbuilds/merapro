@@ -12,7 +12,7 @@ import {
 } from "@sparlby/sdk";
 import { useSecondFactor } from "@/components/sparlby/second-factor";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { CapabilityTags } from "@/components/sparlby/capability-tags";
 import { Button } from "@/components/ui/button";
 import { DescriptionList } from "@/components/ui/description-list";
@@ -46,7 +46,7 @@ export interface AccountDetailProps {
   /** Opens the platform to reconnect (reauthorize) this account. */
   onReconnect: (accountId: string) => void;
   reconnecting: boolean;
-  onDisconnected: () => void;
+  onRemoved: () => void;
   /** The heading id, so the screen can move focus here when a row is chosen. */
   headingId: string;
 }
@@ -335,22 +335,23 @@ function DefaultsForm({ account, workspaceId, tz, canEdit }: { account: AccountO
 function DisconnectRow({
   account,
   workspaceId,
-  onDisconnected,
+  onRemoved,
 }: {
   account: AccountOut;
   workspaceId: string;
-  onDisconnected: () => void;
+  onRemoved: () => void;
 }) {
   const router = useRouter();
   const { withSecondFactor } = useSecondFactor();
   const [confirming, setConfirming] = useState(false);
-  const [pending, setPending] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [refreshing, startRefresh] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const platform = platformLabel(account.platform);
+  const pending = submitting || refreshing;
   const isDisconnected = account.status === "disconnected";
 
   async function handleAction() {
-    setPending(true);
+    setSubmitting(true);
     setError(null);
     const r = await withSecondFactor((headers) =>
       settle(
@@ -358,26 +359,26 @@ function DisconnectRow({
           client: browserApi,
           headers,
           path: { workspace_id: workspaceId, account_id: account.id },
-          ...(isDisconnected ? { query: { purge: true } as never } : {}),
+          ...(isDisconnected ? { query: { purge: true } } : {}),
         }),
       ),
     );
-    setPending(false);
+    setSubmitting(false);
     if (!r.ok) {
       setError(errorText(r.error));
       return;
     }
     setConfirming(false);
-    onDisconnected();
-    router.refresh();
+    if (isDisconnected) onRemoved();
+    startRefresh(() => router.refresh());
   }
 
   if (isDisconnected) {
     return (
       <div className="grid gap-2.5">
-        <SettingRow danger title="Remove this account" hint={`Permanently removes this disconnected ${platform} account from the workspace.`}>
+        <SettingRow danger title="Remove this account" hint="Permanently removes the account from this workspace.">
           {confirming ? null : (
-            <Button size="sm" variant="danger" onClick={() => setConfirming(true)}>
+            <Button size="sm" variant="danger" onClick={() => setConfirming(true)} disabled={pending}>
               Remove
             </Button>
           )}
@@ -397,7 +398,7 @@ function DisconnectRow({
               </>
             }
           >
-            This permanently removes {account.nickname} from this workspace. You can connect it again at any time.
+            This permanently removes {account.nickname} and can delete associated post history.
           </Notice>
         ) : null}
         {error ? (
@@ -411,9 +412,9 @@ function DisconnectRow({
 
   return (
     <div className="grid gap-2.5">
-      <SettingRow danger title="Disconnect this account" hint={`Revokes Sparlby's access at ${platform} first, then marks it disconnected.`}>
+      <SettingRow danger title="Disconnect this account" hint="Stops publishing and removes the account’s saved credentials.">
         {confirming ? null : (
-          <Button size="sm" variant="danger" onClick={() => setConfirming(true)}>
+          <Button size="sm" variant="danger" onClick={() => setConfirming(true)} disabled={pending}>
             Disconnect
           </Button>
         )}
@@ -433,7 +434,7 @@ function DisconnectRow({
             </>
           }
         >
-          Sparlby revokes its token at {platform} first. Posts scheduled for it won&apos;t publish. You can reconnect it or remove it afterwards.
+          Scheduled posts for {account.nickname} won&apos;t publish. You can reconnect or remove this account afterward.
         </Notice>
       ) : null}
       {error ? (
@@ -517,13 +518,13 @@ function HealthActions({
 
 /* ---- panels ---- */
 
-export function AccountDetail({ account, workspaceId, tz, canEdit, onReconnect, reconnecting, onDisconnected, headingId }: AccountDetailProps) {
+export function AccountDetail({ account, workspaceId, tz, canEdit, onReconnect, reconnecting, onRemoved, headingId }: AccountDetailProps) {
   const health = describeAccountHealth(account.status, account.health);
   const lastError = typeof account.health.last_error === "string" ? account.health.last_error : null;
   const empty = <span className="text-fg-subtle">—</span>;
 
   return (
-    <div className="grid grid-cols-2 gap-3.5 max-wide:grid-cols-1">
+    <div id="account-details" className="grid scroll-mt-16 grid-cols-2 gap-3.5 max-wide:grid-cols-1">
       <Panel aria-labelledby={headingId}>
         <PanelHead
           title={
@@ -538,6 +539,15 @@ export function AccountDetail({ account, workspaceId, tz, canEdit, onReconnect, 
           {account.status_reason || lastError ? (
             <Notice tone={health.tone === "danger" ? "danger" : "warn"}>{account.status_reason ?? lastError}</Notice>
           ) : null}
+          <HealthActions
+            account={account}
+            workspaceId={workspaceId}
+            canEdit={canEdit}
+            onReconnect={onReconnect}
+            reconnecting={reconnecting}
+          />
+          {canEdit ? <DisconnectRow account={account} workspaceId={workspaceId} onRemoved={onRemoved} /> : null}
+          {canEdit ? <Divider /> : null}
           <DescriptionList
             items={[
               { term: "Nickname", detail: canEdit ? <NicknameEditor key={account.nickname} account={account} workspaceId={workspaceId} /> : account.nickname },
@@ -557,13 +567,6 @@ export function AccountDetail({ account, workspaceId, tz, canEdit, onReconnect, 
               },
             ]}
           />
-          <HealthActions
-            account={account}
-            workspaceId={workspaceId}
-            canEdit={canEdit}
-            onReconnect={onReconnect}
-            reconnecting={reconnecting}
-          />
           <Divider />
           <Capabilities
             workspaceId={workspaceId}
@@ -582,12 +585,6 @@ export function AccountDetail({ account, workspaceId, tz, canEdit, onReconnect, 
           <SettingRow title="Autopilot" hint="Assisted and Full Autopilot arrive in Phase 3. Resolves to the strictest of account, group and workspace.">
             <Tag tone="outline">Manual</Tag>
           </SettingRow>
-          {canEdit ? (
-            <>
-              <Divider />
-              <DisconnectRow account={account} workspaceId={workspaceId} onDisconnected={onDisconnected} />
-            </>
-          ) : null}
         </PanelBody>
       </Panel>
     </div>

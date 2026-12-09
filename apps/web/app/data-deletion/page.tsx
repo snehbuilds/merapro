@@ -115,7 +115,7 @@ const SECTIONS: readonly PolicySection[] = [
             <tr>
               <td className="px-4 py-3 font-medium text-[#292323]">Disconnect a Social Account</td>
               <td className="px-4 py-3">
-                Revokes the platform grant where supported, clears encrypted OAuth tokens, and marks the channel disconnected in Workspace Settings.
+                Revokes the platform grant where supported, clears encrypted OAuth tokens, and marks the channel disconnected in Settings.
               </td>
               <td className="px-4 py-3">
                 Workspace drafts, post history, media assets, analytics snapshots, and other connected channels remain intact.

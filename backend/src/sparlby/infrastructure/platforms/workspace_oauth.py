@@ -14,6 +14,7 @@ from sparlby.infrastructure.platforms.oauth_connectors import (
     ThreadsConnector,
     XConnector,
 )
+from sparlby.infrastructure.platforms.youtube_connector import YouTubeConnector
 
 
 class OAuthProvider(StrEnum):
@@ -21,6 +22,7 @@ class OAuthProvider(StrEnum):
     META = "meta"
     THREADS = "threads"
     X = "x"
+    YOUTUBE = "youtube"
 
 
 PROVIDER_PLATFORMS = {
@@ -28,6 +30,7 @@ PROVIDER_PLATFORMS = {
     OAuthProvider.META: (Platform.FACEBOOK, Platform.INSTAGRAM),
     OAuthProvider.THREADS: (Platform.THREADS,),
     OAuthProvider.X: (Platform.X,),
+    OAuthProvider.YOUTUBE: (Platform.YOUTUBE,),
 }
 PLATFORM_PROVIDER = {
     platform: provider
@@ -64,3 +67,5 @@ def connector_for_app(
             return ThreadsConnector(client)
         case OAuthProvider.X:
             return XConnector(client)
+        case OAuthProvider.YOUTUBE:
+            return YouTubeConnector(client)

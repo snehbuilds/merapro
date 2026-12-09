@@ -11,7 +11,7 @@ import { platformLabel, type AttentionItem } from "@/lib/accounts";
  */
 export function AttentionNotices({ items, slug }: { items: readonly AttentionItem[]; slug: string }) {
   if (items.length === 0) return null;
-  const accountsHref = (id?: string | null) => `/w/${slug}/accounts${id ? `?account=${encodeURIComponent(id)}` : ""}`;
+  const accountsHref = (id?: string | null) => `/w/${slug}/accounts${id ? `?account=${encodeURIComponent(id)}#account-details` : ""}`;
   return (
     <section aria-label="Needs attention" className="grid gap-2.5">
       {items.map((item) =>
@@ -22,7 +22,7 @@ export function AttentionNotices({ items, slug }: { items: readonly AttentionIte
             title={`${item.account.nickname} needs reconnecting.`}
             actions={
               <Button asChild size="sm">
-                <Link href={accountsHref(item.account.id)}>Reconnect</Link>
+                <Link href={accountsHref(item.account.id)}>Manage account</Link>
               </Button>
             }
           >

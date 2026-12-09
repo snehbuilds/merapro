@@ -13,14 +13,15 @@ Shorts API endpoint.
 1. Enable YouTube Data API v3 in a Google Cloud project. Set up the OAuth consent
    screen and create a **Web application** OAuth client for YouTube publishing.
    Keep these credentials separate from the Google sign-in client.
-2. Add the precise OAuth redirect URI where the API is deployed:
-   `https://<api-host>/api/v1/social-accounts/oauth/youtube/callback`.
-   Use a separate staging OAuth client and add a controlled test channel owner.
-3. Apply the database migration and set `YOUTUBE_CLIENT_ID` and
-   `YOUTUBE_CLIENT_SECRET` in the backend **and publishing worker** secret stores.
-   Use live provider connectors on staging only for the authorized smoke test.
-   The two scopes are `youtube.upload` (upload) and `youtube.readonly` (resolve
-   and verify the channel selected in Google).
+2. In Sparlby, open **Settings → Integrations → Social OAuth apps → YouTube**.
+   Copy the callback URL into the client's **Authorized redirect URIs** in Google
+   Cloud. Use a separate staging OAuth client and add a controlled test channel
+   owner if the Google app is in Testing.
+3. Apply the database migration and save the Google Client ID and Client secret
+   in YouTube's settings in Sparlby. The settings include the Google Cloud setup
+   steps. For a deployment-wide default, set `YOUTUBE_CLIENT_ID` and
+   `YOUTUBE_CLIENT_SECRET` in the backend and publishing worker environments.
+   The two scopes are `youtube.upload` and `youtube.readonly`.
 4. On Sparlby, go to **Accounts → Connect → YouTube**, select the intended channel
    in Google's consent flow, then confirm the connected channel name in Sparlby.
 5. Create a YouTube variant, enter the video details, save, attach the video, and
@@ -28,6 +29,22 @@ Shorts API endpoint.
    and returned watch link. Verify processing and visibility in YouTube Studio
    before expanding access. Complete any applicable Google OAuth consent
    verification before making the integration available to customers.
+
+## Deploy on Coolify
+
+Leave the API resource's **Pre-deployment Command** blank when using
+`docker-compose.api.yml` or `docker-compose.backend.yml`. Coolify runs that hook
+inside the outgoing container. The Compose `migrate` service runs Alembic from
+the incoming release and must exit successfully before the new API starts.
+
+If the hook fails with `Can't locate revision identified by '0041'`, clear the
+hook and redeploy the release that contains `0041`. A standalone Dockerfile API
+resource needs a separate one-off migration run from the same release's `migrate`
+target, with the API's database network and migration environment.
+
+Confirm the API's `/readyz` reports revision `0041` for this release and that its
+OpenAPI schema lists `youtube` in the `Platform` enum. Deploy the matching web
+and worker builds, then verify **Accounts → Connect account → YouTube**.
 
 A successful upload is acceptance by YouTube, not a confirmation of transcoding,
 copyright checks, or public availability. If an existing resumable session is

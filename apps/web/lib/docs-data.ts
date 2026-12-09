@@ -79,7 +79,7 @@ export const DOC_PAGES: DocPage[] = [
         id: "connect-social-accounts",
         title: "2. Connect social apps & accounts",
         body: [
-          "In Workspace Settings → Social app credentials, add your OAuth Client ID and Client Secret for each platform (LinkedIn, X, Facebook, Instagram, Threads, Bluesky, or Mastodon) using the exact callback URL displayed by Sparlby.",
+          "To use your own OAuth app for LinkedIn, X, Facebook, Instagram, Threads, or YouTube, open Settings → Integrations → Social OAuth apps. Save the Client ID and Client Secret and register the exact callback URL shown by Sparlby.",
           "Then open Accounts to authorize and connect individual social profiles, and organize them into Account Groups for staggered publishing.",
         ],
       },

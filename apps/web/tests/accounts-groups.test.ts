@@ -204,9 +204,13 @@ describe("accounts", () => {
       ...over,
     });
     const items = dashboardAttention(
-      [account(), reauth],
+      [account(), reauth, account({ id: "acc-d", status: "disconnected" })],
       [
         n({ id: "dup", social_account_id: "acc-r" }),
+        n({ id: "current", kind: "account.needs_reauth", social_account_id: "acc-r" }),
+        n({ id: "reconnected", kind: "account.needs_reauth", social_account_id: "acc-1" }),
+        n({ id: "disconnected", kind: "account.needs_reauth", social_account_id: "acc-d" }),
+        n({ id: "removed", kind: "account.needs_reauth", social_account_id: "acc-removed" }),
         n({ id: "crit", social_account_id: "acc-1" }),
         n({ id: "warn", severity: "warning" }),
         n({ id: "read", read_at: "2026-11-08T01:00:00Z" }),

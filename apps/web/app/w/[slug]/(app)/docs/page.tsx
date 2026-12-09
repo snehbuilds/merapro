@@ -16,7 +16,7 @@ const guides: { id: ScreenId; steps: string[] }[] = [
   { id: "discovery", steps: ["Choose a group to see scored stories and trending topics.", "Open a candidate to inspect its source and relevance, then use it to start a draft."] },
   { id: "voice", steps: ["Create a writing profile with tone, audience, examples and rules.", "Assign profiles to groups or accounts, then update them as you review drafts."] },
   { id: "library", steps: ["Manage saved templates, hashtags and reusable content.", "Open an item to edit it or use it when composing a post."] },
-  { id: "accounts", steps: ["Select a platform and connect its account through the provider sign-in flow.", "If you use your own platform app, first enter its client ID and secret in Workspace settings. Copy the callback URL shown there into the platform's developer console.", "Use Test or Reconnect when a token expires; disconnect accounts that should no longer publish."] },
+  { id: "accounts", steps: ["Select a platform and connect its account through the provider sign-in flow.", "If you use your own platform app, first enter its client ID and secret in Settings → Integrations. Copy the callback URL shown there into the platform's developer console.", "Use Test or Reconnect when a token expires; disconnect accounts that should no longer publish."] },
   { id: "groups", steps: ["Create groups for a brand, topic or campaign and add social accounts.", "Set group-level voice and automation rules, then review the assigned accounts before publishing."] },
   { id: "agents", steps: ["Inspect agent runs, drafts, decisions and errors.", "Open a run to see what it did; use its available controls to retry or stop it."] },
   { id: "automation", steps: ["Set the workspace's autopilot mode and review any group or account overrides.", "Use the kill switch to stop automated actions immediately; inspect the current mode before re-enabling."] },
@@ -58,7 +58,7 @@ export default async function DocsPage({ params }: { params: Promise<{ slug: str
       <section id="platform-keys" className="max-w-5xl scroll-mt-6 rounded-lg border border-border bg-surface p-5">
         <h2 className="text-lg font-semibold">Social platform client keys</h2>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-fg-muted">
-          <li>Open <Link className="underline" href={`/w/${slug}/settings`}>Workspace settings</Link> → Social app credentials and choose the platform. Copy the callback URL shown by Sparlby.</li>
+          <li>Open <Link className="underline" href={`/w/${slug}/settings/integrations`}>Settings → Integrations</Link>. Find your platform under Social OAuth apps and copy the callback URL shown by Sparlby.</li>
           <li>In that platform&apos;s official developer console, create an app for the appropriate product, enable its sign-in or publishing permissions, and add the Sparlby callback URL exactly.</li>
           <li>Copy its client ID (sometimes called App ID or Key) and client secret (sometimes App Secret). Paste both in Sparlby and save. Keep the secret private.</li>
           <li>Open Accounts, connect a social account, complete the provider consent screen, and verify the connection in Sparlby. If approval or review is required by the platform, complete that in its console.</li>

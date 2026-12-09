@@ -246,9 +246,9 @@ export function AccountsScreen({ workspace, accounts, groups, canManage, connect
   const canEdit = canManage && !workspace.archived;
   const [filter, setFilter] = useState<AccountFilter>(ALL_ACCOUNTS);
   const [selectedId, setSelectedId] = useState<string | undefined>(() => {
+    if (initialAccountId) return accounts.find((a) => a.id === initialAccountId)?.id;
     const fromRedirect = connectReturn?.kind === "error" ? connectReturn.accountId : undefined;
-    const wanted = [initialAccountId, fromRedirect].find((id) => id && accounts.some((a) => a.id === id));
-    return wanted ?? accounts.find((a) => needsAttention(a))?.id ?? accounts[0]?.id;
+    return accounts.find((a) => a.id === fromRedirect)?.id ?? accounts.find(needsAttention)?.id ?? accounts[0]?.id;
   });
   const [connectResult, setConnectResult] = useConnectReturn(connectReturn, setSelectedId);
   const notice = connectResult ? connectNotice(connectResult, accounts) : null;
@@ -339,6 +339,9 @@ export function AccountsScreen({ workspace, accounts, groups, canManage, connect
                   <Button size="sm" onClick={() => reconnect(a.id)} disabled={pendingId !== null}>
                     {pendingId === a.id ? "Opening…" : "Reconnect"}
                   </Button>
+                  <Button size="sm" variant="ghost" aria-label={`Manage ${a.nickname}`} onClick={() => select(a.id)}>
+                    Manage account
+                  </Button>
                   {reconnectError?.id === a.id ? (
                     <span role="alert" className="text-caption text-danger">
                       {reconnectError.message}
@@ -350,7 +353,7 @@ export function AccountsScreen({ workspace, accounts, groups, canManage, connect
           >
             {a.status_reason ? `${a.status_reason} ` : `${platformLabel(a.platform)} stopped accepting its token. `}
             Its scheduled posts are held; other accounts publish normally.
-            {canEdit ? null : " Ask an owner or admin to reconnect it."}
+            {canEdit ? null : " An owner or admin can reconnect or disconnect this account."}
           </Notice>
         ))}
 
@@ -452,9 +455,11 @@ export function AccountsScreen({ workspace, accounts, groups, canManage, connect
             canEdit={canEdit}
             onReconnect={reconnect}
             reconnecting={pendingId === selected.id}
-            onDisconnected={() => setSelectedId(undefined)}
+            onRemoved={() => setSelectedId(undefined)}
             headingId={detailHeadingId}
           />
+        ) : initialAccountId && !accounts.some((account) => account.id === initialAccountId) ? (
+          <Notice id="account-details" tone="default" title="This account is no longer available." />
         ) : null}
       </main>
     </>

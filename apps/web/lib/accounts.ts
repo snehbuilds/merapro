@@ -319,7 +319,7 @@ export function connectNotice(
 
 /** Messages for API errors from connect / reauthorize / disconnect / update / health check. */
 export const ACCOUNT_ERROR_TEXT: Readonly<Record<string, string>> = {
-  platform_unavailable: "That platform isn’t configured. Ask a workspace admin to check Settings → Social OAuth apps.",
+  platform_unavailable: "That platform isn’t configured. Ask a workspace admin to check Settings → Integrations → Social OAuth apps.",
   instance_required: "Enter the server the account lives on, like mastodon.social.",
   invalid_instance: "That doesn't look like a public Mastodon server. Use its address, like mastodon.social.",
   instance_unavailable: "That server didn't let Sparlby register. Check the address, or try again later.",
@@ -379,9 +379,8 @@ export type AttentionItem =
   | { kind: "notification"; key: string; notification: NotificationOut };
 
 /**
- * Account health comes first on the dashboard: a dead token silently stops
- * publishing. Accounts needing reauth, then unread critical notifications
- * that are not about one of those accounts (no saying the same thing twice).
+ * Use current account status for reconnect warnings. Historical reconnect
+ * notifications can outlive a reconnection, disconnection, or removal.
  */
 export function dashboardAttention(
   accounts: readonly AccountOut[],
@@ -390,7 +389,11 @@ export function dashboardAttention(
   const reauth = accounts.filter((a) => a.status === "needs_reauth");
   const covered = new Set(reauth.map((a) => a.id));
   const critical = notifications.filter(
-    (n) => n.severity === "critical" && n.read_at === null && !(n.social_account_id && covered.has(n.social_account_id)),
+    (n) =>
+      n.severity === "critical" &&
+      n.read_at === null &&
+      n.kind !== "account.needs_reauth" &&
+      !(n.social_account_id && covered.has(n.social_account_id)),
   );
   return [
     ...reauth.map((account) => ({ kind: "account" as const, key: `a:${account.id}`, account })),

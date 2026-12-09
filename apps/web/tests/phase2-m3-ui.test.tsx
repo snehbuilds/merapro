@@ -39,6 +39,21 @@ describe("Connect menu (P2-M3)", () => {
     expect(within(group).queryByText("Phase 2")).toBeNull();
   });
 
+  it("starts the YouTube OAuth flow from the account menu", async () => {
+    sdk.connectAccount.mockReturnValueOnce(fail(404, "platform_unavailable"));
+    await open();
+    const youtube = screen.getByRole("button", { name: "YouTube" });
+    expect(youtube).toBeEnabled();
+    await userEvent.click(youtube);
+    expect(sdk.connectAccount).toHaveBeenCalledWith(
+      expect.objectContaining({
+        path: { workspace_id: "ws-1", platform: "youtube" },
+        body: { return_path: "/w/acme/accounts" },
+      }),
+    );
+    expect(await screen.findByRole("alert")).toBeVisible();
+  });
+
   it("connects Bluesky with a handle and an app password, then hands the code over", async () => {
     sdk.signInAccount.mockReturnValueOnce(fail(422, "sign_in_failed", "Use an app password (xxxx-xxxx-xxxx-xxxx), not your account password."));
     sdk.signInAccount.mockReturnValue(ok({ connect_code: "code-abc-123" }));

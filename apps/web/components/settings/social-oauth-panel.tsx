@@ -14,6 +14,7 @@ const PROVIDERS = {
   meta: "Facebook and Instagram",
   threads: "Threads",
   x: "X",
+  youtube: "YouTube",
 };
 
 const PROVIDER_HELP = {
@@ -40,6 +41,13 @@ const PROVIDER_HELP = {
     "Enable OAuth 2.0 user authentication and set the app permissions required to publish.",
     "Add every Sparlby redirect URL shown below as an app callback URL.",
     "Copy the OAuth 2.0 Client ID and Client Secret into Sparlby below, save, then connect the account in Social Accounts.",
+  ] },
+  youtube: { url: "https://console.cloud.google.com/auth/clients", steps: [
+    "In Google Cloud Console, create or select a project. In APIs & Services → Library, enable YouTube Data API v3.",
+    "In Google Auth Platform, set up Branding and Audience for the consent screen. If your app is in Testing, add the Google account that manages the YouTube channel as a test user.",
+    "Under Data Access, add the YouTube scopes youtube.readonly and youtube.upload.",
+    "In Clients, select Create client → Web application. Paste the callback URL shown above into Authorized redirect URIs and create the client.",
+    "Copy the Client ID and Client secret into the fields below and save. Then go to Accounts → Connect account → YouTube, choose the channel, and grant both permissions.",
   ] },
 };
 
@@ -86,6 +94,8 @@ function OAuthAppForm({ app, workspaceId, archived }: { app: OAuthAppOut; worksp
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<"saved" | "error">();
   const isMetaApp = app.provider === "meta" || app.provider === "threads";
+  const isYouTube = app.provider === "youtube";
+  const titleId = `${app.provider}-oauth-title`;
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -113,20 +123,22 @@ function OAuthAppForm({ app, workspaceId, archived }: { app: OAuthAppOut; worksp
   }
 
   return (
-    <form method="post" onSubmit={(event) => void save(event)} className="grid gap-3 border-t border-border pt-3">
+    <form method="post" aria-labelledby={titleId} onSubmit={(event) => void save(event)} className="grid gap-3 border-t border-border pt-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="font-semibold">{PROVIDERS[app.provider]}</h3>
+        <h3 id={titleId} className="font-semibold">{PROVIDERS[app.provider]}</h3>
         <span className="text-caption text-fg-muted">
           {source === "workspace" ? "Workspace credentials saved" : source === "server" ? "Using server default" : "Setup required"}
         </span>
       </div>
-      <ul className="grid gap-1">
+      <ul aria-label="Authorized redirect URLs" className="grid gap-1">
         {app.redirect_uris.map((uri) => <li key={uri}><code className="break-all text-caption">{uri}</code></li>)}
       </ul>
       <details className="text-sm text-fg-muted">
-        <summary className="cursor-pointer font-semibold">How to find these credentials</summary>
+        <summary className="cursor-pointer font-semibold">{isYouTube ? "How to get YouTube credentials" : "How to find these credentials"}</summary>
         <ol className="mt-2 list-decimal space-y-1 pl-5">{PROVIDER_HELP[app.provider].steps.map((step) => <li key={step}>{step}</li>)}</ol>
-        <a className="underline" href={PROVIDER_HELP[app.provider].url} target="_blank" rel="noreferrer">Open {PROVIDERS[app.provider]} developer portal</a>
+        <a className="underline" href={PROVIDER_HELP[app.provider].url} target="_blank" rel="noreferrer">
+          {isYouTube ? "Open Google Cloud Console" : `Open ${PROVIDERS[app.provider]} developer portal`}
+        </a>
       </details>
       {archived ? null : (
         <>

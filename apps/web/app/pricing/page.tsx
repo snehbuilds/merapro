@@ -20,7 +20,7 @@ const FAQS = [
   },
   {
     q: "Can I switch plans or cancel anytime?",
-    a: "Yes. Upgrade, downgrade, or cancel at any time from Workspace Settings. Annual plans save 20% compared to monthly billing.",
+    a: "Yes. Upgrade, downgrade, or cancel at any time from Settings. Annual plans save 20% compared to monthly billing.",
   },
   {
     q: "How is workspace data isolated?",

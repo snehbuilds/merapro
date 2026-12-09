@@ -110,7 +110,7 @@ const SECTIONS: readonly PolicySection[] = [
         </p>
         <p>
           Paid subscriptions renew according to your chosen monthly or annual billing cadence and may be upgraded,
-          downgraded, or canceled from Workspace Settings before the next renewal date.
+          downgraded, or canceled from Settings before the next renewal date.
         </p>
       </>
     ),

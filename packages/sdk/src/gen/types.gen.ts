@@ -3337,7 +3337,7 @@ export type OAuthExchangeIn = {
 /**
  * OAuthProvider
  */
-export type OAuthProvider = 'linkedin' | 'meta' | 'threads' | 'x';
+export type OAuthProvider = 'linkedin' | 'meta' | 'threads' | 'x' | 'youtube';
 
 /**
  * OAuthStartOut

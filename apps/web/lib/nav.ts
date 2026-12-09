@@ -217,7 +217,7 @@ export const SCREENS: Readonly<Record<ScreenId, Screen>> = {
   },
   settings: {
     id: "settings",
-    navLabel: "Workspace settings",
+    navLabel: "Settings",
     icon: "settings",
     title: "Settings",
     sub: "Acme workspace",

@@ -17,6 +17,7 @@ const sdk = {
   groupSettings: vi.fn(),
   accountCapabilities: vi.fn(),
   completeConnect: vi.fn(),
+  disconnectAccount: vi.fn(),
 };
 vi.mock("@sparlby/sdk", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@sparlby/sdk")>()),
@@ -25,6 +26,7 @@ vi.mock("@sparlby/sdk", async (importOriginal) => ({
   groupSettings: (...a: unknown[]) => sdk.groupSettings(...a),
   accountCapabilities: (...a: unknown[]) => sdk.accountCapabilities(...a),
   completeConnect: (...a: unknown[]) => sdk.completeConnect(...a),
+  disconnectAccount: (...a: unknown[]) => sdk.disconnectAccount(...a),
 }));
 
 // lib/theme reads prefers-color-scheme through the topbar's theme toggle.
@@ -190,14 +192,20 @@ describe("AccountsScreen connect return", () => {
     connected_at: null,
   };
 
-  function renderScreen(connectReturn: Parameters<typeof AccountsScreen>[0]["connectReturn"]) {
+  function renderScreen(connectReturn: Parameters<typeof AccountsScreen>[0]["connectReturn"], initialAccountId?: string) {
     sdk.accountCapabilities.mockReturnValue(new Promise(() => {}));
     return render(
       <ShellProvider workspace={shellWs} workspaces={[shellWs]} user={user}>
-        <AccountsScreen workspace={ws} accounts={[acct]} groups={[]} canManage connectReturn={connectReturn} />
+        <AccountsScreen workspace={ws} accounts={[acct]} groups={[]} canManage connectReturn={connectReturn} initialAccountId={initialAccountId} />
       </ShellProvider>,
     );
   }
+
+  it("does not select another account when a dashboard link points to a removed account", () => {
+    renderScreen(null, "acc-removed");
+    expect(screen.getByText("This account is no longer available.")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Disconnect" })).toBeNull();
+  });
 
   it("strips the code from the URL before redeeming it, then reports the outcome", async () => {
     window.history.replaceState(null, "", "/w/acme/accounts?connect_code=one-time&x=1");
@@ -238,7 +246,7 @@ describe("AccountsScreen connect return", () => {
     expect(sdk.completeConnect).not.toHaveBeenCalled();
   });
 
-  it("offers Reconnect and Remove for a disconnected account", () => {
+  it("disconnects an expired account and requires a separate confirmation to remove it", async () => {
     const disconnectedAcct: AccountOut = {
       id: "acc-disc",
       platform: "facebook",
@@ -261,25 +269,33 @@ describe("AccountsScreen connect return", () => {
       settings: {},
     };
 
-    render(
-      <AccountDetail
-        account={disconnectedAcct}
-        workspaceId="ws-1"
-        tz="UTC"
-        canEdit={true}
-        onReconnect={vi.fn()}
-        reconnecting={false}
-        onDisconnected={vi.fn()}
-        headingId="detail-heading"
-      />,
-    );
+    const props = {
+      workspaceId: "ws-1",
+      tz: "UTC",
+      canEdit: true,
+      onReconnect: vi.fn(),
+      reconnecting: false,
+      onRemoved: vi.fn(),
+      headingId: "detail-heading",
+    };
+    sdk.disconnectAccount.mockImplementation(() => ok(undefined, 204));
+    const { rerender } = render(<AccountDetail {...props} account={{ ...disconnectedAcct, status: "needs_reauth" }} />);
+    await userEvent.click(screen.getByRole("button", { name: "Disconnect" }));
+    await userEvent.click(screen.getByRole("button", { name: "Disconnect FB Page" }));
+    expect(sdk.disconnectAccount).toHaveBeenCalledWith(expect.objectContaining({
+      path: { workspace_id: "ws-1", account_id: "acc-disc" },
+    }));
+    expect(sdk.disconnectAccount.mock.calls[0]?.[0]).not.toHaveProperty("query");
+    await waitFor(() => expect(router.refresh).toHaveBeenCalled());
+    expect(props.onRemoved).not.toHaveBeenCalled();
 
-    // Reconnect button should be present
+    rerender(<AccountDetail {...props} account={disconnectedAcct} />);
     expect(screen.getByRole("button", { name: "Reconnect" })).toBeInTheDocument();
-    // "Check now" should not be rendered for disconnected accounts
     expect(screen.queryByRole("button", { name: "Check now" })).toBeNull();
-    // "Remove" button should be present instead of "Disconnect"
-    expect(screen.getByRole("button", { name: "Remove" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Disconnect" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Remove" }));
+    expect(sdk.disconnectAccount).toHaveBeenCalledTimes(1);
+    await userEvent.click(screen.getByRole("button", { name: "Remove FB Page" }));
+    expect(sdk.disconnectAccount).toHaveBeenLastCalledWith(expect.objectContaining({ query: { purge: true } }));
+    await waitFor(() => expect(props.onRemoved).toHaveBeenCalledOnce());
   });
 });

@@ -128,7 +128,7 @@ const SECTIONS: readonly PolicySection[] = [
         <ul className="list-disc space-y-2 pl-5">
           <li>
             <strong className="text-[#292323]">AI Model Providers:</strong> Research, Writer, Editor, and Hashtag
-            agents call the LLM provider keys you configure in Workspace Settings. Prompts and drafts are sent only to
+            agents call the LLM provider keys you configure in Settings. Prompts and drafts are sent only to
             those configured providers.
           </li>
           <li>
@@ -150,7 +150,7 @@ const SECTIONS: readonly PolicySection[] = [
       <>
         <p>
           We retain account and workspace data for as long as your workspace remains active. You may disconnect social
-          accounts, revoke API keys or MCP clients, or remove workspace content at any time from Workspace Settings.
+          accounts, revoke API keys or MCP clients, or remove workspace content at any time from Settings.
         </p>
         <div className="rounded-xl border border-[#e5dac8] bg-[#f4ece0]/65 p-4 text-sm text-[#292323]">
           <strong>Need an export, Meta platform data deletion, or full account deletion?</strong> Review our{" "}
