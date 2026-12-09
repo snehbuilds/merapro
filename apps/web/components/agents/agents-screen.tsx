@@ -4,12 +4,12 @@ import { abortAgentRun, getAgentRun, getPostSet, resumeOrchestration, retryAgent
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { Timeline, type TimelineItem } from "@/components/sparlby/timeline";
 import { Topbar } from "@/components/shell/topbar";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Notice } from "@/components/ui/notice";
 import { Panel, PanelBody, PanelFoot, PanelHead } from "@/components/ui/panel";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SkeletonRows } from "@/components/ui/skeleton";
 import { StatusPill } from "@/components/ui/status-pill";
 import { Tag } from "@/components/ui/tag";
@@ -29,7 +29,7 @@ import {
 } from "@/lib/agents";
 import { browserApi, settle } from "@/lib/api/browser";
 import { displayMessage, type ApiError } from "@/lib/api/errors";
-import type { Agent, AgentRun, AgentStep, CostReport, CostRow } from "@/lib/api/models";
+import type { Agent, AgentRun, CostReport, CostRow } from "@/lib/api/models";
 import { composerHref } from "@/lib/composer";
 import { SCREENS } from "@/lib/nav";
 import { cn } from "@/lib/utils";
@@ -117,9 +117,9 @@ export function AgentsScreen({ workspace, agents, runs, initialRun, costs, scope
   return (
     <>
       <Topbar title={SCREENS.agents.title} sub={sub || undefined} />
-      <main id="main" tabIndex={-1} className="grid flex-1 content-start gap-3.5 p-6 outline-none max-rail:p-4">
-        <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-3.5 max-wide:grid-cols-1">
-          <div className="grid min-w-0 gap-3.5">
+      <main id="main" tabIndex={-1} className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] content-start p-6 outline-none max-rail:p-4">
+        <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-3.5 max-wide:grid-cols-[minmax(0,1fr)]">
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3.5">
             {error ? (
               <Notice tone="danger" role="alert">
                 Couldn&apos;t load that run. {error}
@@ -147,7 +147,7 @@ export function AgentsScreen({ workspace, agents, runs, initialRun, costs, scope
             <AgentTable agents={agents} showCost={!scoped} workspaceId={workspace.id} canManage={canManage && !workspace.archived} />
           </div>
 
-          <div className="grid min-w-0 gap-3.5">
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3.5">
             <CostPanel costs={costs} tz={workspace.timezone} scoped={scoped} />
             <Panel aria-labelledby={`${id}-runs`}>
               <PanelHead>
@@ -166,7 +166,7 @@ export function AgentsScreen({ workspace, agents, runs, initialRun, costs, scope
                   <p className="text-sm text-fg-muted">No runs yet.</p>
                 </PanelBody>
               ) : (
-                <ul aria-labelledby={`${id}-runs`}>
+                <ul aria-labelledby={`${id}-runs`} className="max-h-96 overflow-y-auto">
                   {runs.map((r) => {
                     const ms = runDuration(r);
                     return (
@@ -175,17 +175,18 @@ export function AgentsScreen({ workspace, agents, runs, initialRun, costs, scope
                           type="button"
                           aria-current={r.id === selectedId ? "true" : undefined}
                           onClick={() => void select(r.id)}
-                          className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2.5 border-b border-border px-3.5 py-2.5 text-left hover:bg-surface-hover aria-[current=true]:bg-accent-soft"
+                          className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-2.5 gap-y-1 border-b border-border px-3.5 py-2.5 text-left hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 aria-[current=true]:bg-accent-soft"
                         >
-                          <span className="min-w-0">
-                            <span className="block truncate font-mono text-xs">{r.workflow_key}</span>
-                            <span className="block truncate text-xs text-fg-subtle">
-                              {r.step_count} {r.step_count === 1 ? "step" : "steps"} · {formatUsd(r.cost_usd)}
-                              {ms !== null ? ` · ${formatDuration(ms)}` : ""} ·{" "}
-                              <Time value={r.started_at} tz={workspace.timezone} format="datetime" className="text-xs" />
-                            </span>
+                          <span title={r.workflow_key} className="text-sm font-medium wrap-anywhere">
+                            {workflowName(r.workflow_key)}
                           </span>
                           <RunStatus state={r.state} />
+                          <span className="col-span-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-caption text-fg-muted tabular-nums">
+                            <Time value={r.started_at} tz={workspace.timezone} format="datetime" className="text-caption whitespace-normal" />
+                            <span>{formatTokens(r.step_count)} {r.step_count === 1 ? "step" : "steps"}</span>
+                            {ms !== null ? <span>{formatDuration(ms)}</span> : null}
+                            <span className="font-mono wrap-anywhere">{formatUsd(r.cost_usd)}</span>
+                          </span>
                         </button>
                       </li>
                     );
@@ -220,27 +221,60 @@ function useVariantNames(workspaceId: string, run: AgentRun): Map<string, string
   return names;
 }
 
-function stepDetail(step: AgentStep, names: Map<string, string>): string {
-  const parts: string[] = [];
-  if (step.post_variant_id) parts.push(`→ ${names.get(step.post_variant_id) ?? `account ${step.post_variant_id.slice(0, 8)}`}`);
-  parts.push(step.model ? `${step.model} · ${stepTypeLabel(step.step_type)}` : stepTypeLabel(step.step_type));
-  if (step.fallback_from) parts.push(`fell back from ${step.fallback_from}`);
-  if (step.tokens_in || step.tokens_out) parts.push(`${formatTokens(step.tokens_in)} in / ${formatTokens(step.tokens_out)} out`);
-  parts.push(formatDuration(step.latency_ms));
-  if (step.state !== "succeeded") parts.push(step.state.replace(/_/g, " "));
-  if (step.error) parts.push(step.error);
-  return parts.join(" · ");
-}
-
 function workflowName(workflow: string): string {
-  return workflow === "manual_edit" ? "Manual edit" : workflow;
+  const words = workflow.replaceAll("_", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-function runNote(run: AgentRun): string {
-  if (run.workflow_key === "manual_edit") {
-    return "A person edited a post. Sparlby refreshed its similarity index for duplicate checks; it did not generate, publish, or bill for text.";
-  }
-  return "Every step records its target account, so cost and failures can be traced to the right post. Fallback models are shown when used.";
+function RunSteps({ run, names }: { run: AgentRun; names: Map<string, string> }) {
+  return (
+    <ol aria-label={`Steps of run ${shortRunId(run.id)}`} className="grid min-w-0 grid-cols-[minmax(0,1fr)]">
+      {[...run.steps].sort((a, b) => a.seq - b.seq).map((step) => {
+        const variant = step.post_variant_id;
+        const account = variant ? names.get(variant) : undefined;
+        const tone = stepTone(step);
+        return (
+          <li
+            key={step.id}
+            data-tone={tone}
+            className={cn(
+              "grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,35%)] items-baseline gap-x-4 gap-y-1.5 border-t border-border px-4 py-3",
+              tone === "warn" && "bg-warn-bg",
+              tone === "ok" && "bg-ok-bg",
+              tone === "danger" && "bg-danger-bg",
+            )}
+          >
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <span className="text-sm font-semibold wrap-anywhere">
+                {run.workflow_key === "manual_edit" && step.step_type === "embedding" ? "Similarity index" : step.agent_key}
+              </span>
+              <span className="text-caption text-fg-muted">{stepTypeLabel(step.step_type)}</span>
+              {step.state !== "succeeded" ? <RunStatus state={step.state} /> : null}
+            </div>
+            <span className="text-right font-mono text-caption tabular-nums wrap-anywhere">
+              <span className="sr-only">Step cost </span>
+              {formatUsd(step.cost_usd)}
+            </span>
+            <div className="col-span-2 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 text-caption text-fg-muted">
+              {variant ? <span className="wrap-anywhere" title={variant}>{account ? `Account · ${account}` : `Post variant · ${variant.slice(0, 8)}`}</span> : null}
+              {step.model ? <span className="font-mono wrap-anywhere">{step.model}</span> : null}
+              {step.fallback_from ? <span className="wrap-anywhere">Fallback from {step.fallback_from}</span> : null}
+              <div className="flex flex-wrap gap-x-3 gap-y-0.5 tabular-nums">
+                {step.tokens_in || step.tokens_out ? (
+                  <>
+                    <span>{formatTokens(step.tokens_in)} input tokens</span>
+                    <span>{formatTokens(step.tokens_out)} output tokens</span>
+                  </>
+                ) : null}
+                <span>{formatDuration(step.latency_ms)}</span>
+              </div>
+              {step.error ? <span className="text-danger wrap-anywhere">{step.error}</span> : null}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
 }
 
 /* P2-M1.7: stop a queued or running run (the account in progress finishes first),
@@ -274,7 +308,7 @@ function RunControls({ workspace, run }: { workspace: AgentsScreenProps["workspa
   }
 
   return (
-    <span className="flex items-center gap-2">
+    <span className="flex min-w-0 flex-wrap items-center gap-2">
       <Button size="sm" variant={active ? "ghost" : "primary"} disabled={busy} onClick={() => void act()}>
         {busy ? (active ? "Stopping…" : "Queuing…") : active ? "Stop run" : orchestration ? "Resume" : "Retry"}
       </Button>
@@ -301,66 +335,70 @@ function RunDetail({
   const names = useVariantNames(workspace.id, run);
   const id = useId();
   const ms = runDuration(run);
-  const steps = [...run.steps].sort((a, b) => a.seq - b.seq);
-  const items: TimelineItem[] = steps.map((s) => ({
-    id: s.id,
-    kind: <span className="text-sm">{run.workflow_key === "manual_edit" && s.step_type === "embedding" ? "Similarity index" : s.agent_key}</span>,
-    detail: <span title={stepDetail(s, names)}>{stepDetail(s, names)}</span>,
-    meta: <span className="text-xs">{formatUsd(s.cost_usd)}</span>,
-    tone: stepTone(s),
-  }));
+  const manualEdit = run.workflow_key === "manual_edit";
+  const sandbox = run.steps.some((step) => step.model?.startsWith("sandbox/"));
+  const metrics = [
+    { label: "Duration", value: ms === null ? "—" : formatDuration(ms) },
+    { label: "Input tokens", value: formatTokens(run.tokens_in) },
+    { label: "Output tokens", value: formatTokens(run.tokens_out) },
+    { label: "Cost", value: formatUsd(run.cost_usd) },
+  ];
   return (
-    <Panel aria-labelledby={`${id}-title`} aria-busy={loading} className={cn("overflow-hidden", loading && "opacity-60")}>
-      <PanelHead className="flex-wrap gap-x-3 gap-y-2">
-        <h2 id={`${id}-title`} className="min-w-0 text-md font-semibold">
-          Run <span className="font-mono">{shortRunId(run.id)}</span>
-        </h2>
-        <Tag tone="outline" title={run.workflow_key} className="max-w-full truncate">
-          {workflowName(run.workflow_key)}
-        </Tag>
-        <div className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1 max-narrow:ml-0 max-narrow:w-full max-narrow:justify-start">
-          <RunStatus state={run.state} />
-          {canControl ? <RunControls workspace={workspace} run={run} /> : null}
-          {ms !== null ? <span className="tabular text-caption text-fg-subtle">{formatDuration(ms)}</span> : null}
-          <span className="font-mono text-caption">{formatUsd(run.cost_usd)}</span>
+    <Panel aria-labelledby={`${id}-run`} aria-busy={loading} className={cn("@container overflow-hidden", loading && "opacity-60")}>
+      <PanelBody className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 px-4 py-4">
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+          <div className="min-w-0">
+            <p id={`${id}-run`} className="font-mono text-caption text-fg-muted">Run {shortRunId(run.id)}</p>
+            <h2 title={run.workflow_key} className="mt-0.5 text-lg font-semibold wrap-anywhere">{workflowName(run.workflow_key)}</h2>
+          </div>
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <RunStatus state={run.state} />
+            {canControl ? <RunControls workspace={workspace} run={run} /> : null}
+          </div>
         </div>
-      </PanelHead>
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-border px-3.5 py-2.5 text-caption text-fg-muted">
-        <span>Started</span>
-        <Time value={run.started_at} tz={workspace.timezone} format="datetime" />
-        <span aria-hidden="true">·</span>
-        <span>{run.trigger.replace(/_/g, " ")}</span>
-        <span aria-hidden="true">·</span>
-        <span className="tabular">
-          {formatTokens(run.tokens_in)} tokens in / {formatTokens(run.tokens_out)} out
-        </span>
-        {run.subject_type === "post_set" && run.subject_id ? (
-          <>
-            <span aria-hidden="true">·</span>
+        {manualEdit ? (
+          <p className="max-w-prose text-sm text-fg-muted text-pretty">
+            {run.state === "failed"
+              ? "The duplicate check for this edit didn’t complete."
+              : run.state === "succeeded"
+                ? "Sparlby refreshed the post’s similarity index after an edit so it can check for duplicates."
+                : "This run refreshes the post’s similarity index for duplicate checks after an edit."}
+            {sandbox ? " Sandbox embeddings cost $0." : ""}
+          </p>
+        ) : null}
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg border border-border bg-surface px-3 py-2.5 @min-[32rem]:grid-cols-4">
+          {metrics.map(({ label, value }) => (
+            <div key={label} className="min-w-0">
+              <dt className="text-caption text-fg-muted">{label}</dt>
+              <dd className="font-mono text-sm font-medium tabular-nums wrap-anywhere">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-caption text-fg-muted">
+          <span>Started <Time value={run.started_at} tz={workspace.timezone} format="datetime" /></span>
+          {!manualEdit ? <span className="wrap-anywhere">Trigger · {run.trigger.replaceAll("_", " ")}</span> : null}
+          {run.subject_type === "post_set" && run.subject_id ? (
             <Link href={composerHref(workspace.slug, { set: run.subject_id })} className="font-medium text-accent hover:underline">
               Open the post set
             </Link>
-          </>
-        ) : null}
-      </div>
+          ) : null}
+        </div>
+      </PanelBody>
       {run.error ? (
-        <Notice tone="danger" className="m-3.5">
+        <Notice tone="danger" className="m-3.5 wrap-anywhere">
           {run.error}
         </Notice>
       ) : null}
       {loading ? (
         <SkeletonRows rows={3} label="Loading run" />
-      ) : steps.length === 0 ? (
-        <PanelBody>
+      ) : run.steps.length === 0 ? (
+        <PanelBody className="border-t border-border">
           <p className="text-sm text-fg-muted">No steps recorded{run.state === "queued" ? " yet — the run is queued" : ""}.</p>
         </PanelBody>
       ) : (
-        <Timeline items={items} aria-label={`Steps of run ${shortRunId(run.id)}`} />
+        <RunSteps run={run} names={names} />
       )}
       {run.children && run.children.length > 0 ? <RunGraph runs={run.children} names={names} /> : null}
-      <PanelFoot className="grid gap-1">
-        <p>{runNote(run)}</p>
-      </PanelFoot>
     </Panel>
   );
 }
@@ -371,33 +409,19 @@ function RunGraph({ runs, names }: { runs: AgentRun[]; names: Map<string, string
   const total = runs.reduce((sum, r) => sum + Number(r.cost_usd), 0);
   return (
     <section aria-label="Run graph" className="border-t border-border px-3.5 py-3">
-      <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold">
-        Run graph <span className="font-mono text-caption font-normal text-fg-subtle">{formatUsd(String(total))} across {runs.length} runs</span>
+      <h3 className="mb-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm font-semibold">
+        Run graph <span className="font-mono text-caption font-normal text-fg-muted tabular-nums wrap-anywhere">{formatUsd(String(total))} across {runs.length} runs</span>
       </h3>
       <ol className="grid gap-2">
         {runs.map((r) => (
-          <li key={r.id} className="rounded-md border border-border p-2.5">
-            <div className="flex flex-wrap items-center gap-2 text-sm">
-              <Tag tone="outline">{r.workflow_key}</Tag>
+          <li key={r.id} className="min-w-0 overflow-hidden rounded-md border border-border">
+            <div className="flex flex-wrap items-center gap-2 px-4 py-2.5 text-sm">
+              <Tag tone="outline" title={r.workflow_key} className="max-w-full truncate">{workflowName(r.workflow_key)}</Tag>
               <RunStatus state={r.state} />
               <span className="flex-1" />
-              <span className="font-mono text-caption">{formatUsd(r.cost_usd)}</span>
+              <span className="font-mono text-caption tabular-nums wrap-anywhere">{formatUsd(r.cost_usd)}</span>
             </div>
-            {r.steps.length > 0 ? (
-              <ul className="mt-1.5 grid gap-0.5 text-caption text-fg-muted">
-                {[...r.steps]
-                  .sort((a, b) => a.seq - b.seq)
-                  .map((st) => (
-                    <li key={st.id} className="flex gap-2">
-                      <span className="min-w-24 font-medium text-fg">{st.agent_key}</span>
-                      <span className="min-w-0 flex-1 truncate" title={stepDetail(st, names)}>
-                        {stepDetail(st, names)}
-                      </span>
-                      <span className="font-mono">{formatUsd(st.cost_usd)}</span>
-                    </li>
-                  ))}
-              </ul>
-            ) : null}
+            {r.steps.length > 0 ? <RunSteps run={r} names={names} /> : null}
           </li>
         ))}
       </ol>
@@ -432,14 +456,15 @@ function ModelSelector({
 
   if (customMode) {
     return (
-      <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-1.5">
         <input
           type="text"
+          aria-label={`Custom model for ${agent.name}`}
           placeholder="provider/model"
           value={customValue}
           disabled={disabled}
           onChange={(e) => setCustomValue(e.target.value)}
-          className="h-7 w-48 rounded-sm border border-border-strong bg-surface px-1.5 font-mono text-xs"
+          className="h-8 w-40 min-w-0 flex-auto rounded-sm border border-border-strong bg-surface px-1.5 font-mono text-xs"
         />
         <Button
           size="sm"
@@ -452,7 +477,7 @@ function ModelSelector({
           Save
         </Button>
         <Button size="sm" variant="ghost" disabled={disabled} onClick={() => setCustomMode(false)}>
-          ✕
+          Cancel
         </Button>
       </div>
     );
@@ -471,7 +496,7 @@ function ModelSelector({
           void onChoose(agent, e.target.value);
         }
       }}
-      className="h-7 max-w-full rounded-sm border border-border-strong bg-surface px-1.5 font-mono text-xs"
+      className="h-9 w-full min-w-0 rounded-sm border border-border-strong bg-surface px-2 font-mono text-xs"
     >
       {gemini.length > 0 ? (
         <optgroup label="Google Gemini">
@@ -563,7 +588,7 @@ function AgentTable({
     setAgents((list) => list?.map((x) => (x.agent_key === a.agent_key ? r.data : x)) ?? list);
   }
   return (
-    <Panel aria-labelledby={`${id}-config`}>
+    <Panel aria-labelledby={`${id}-config`} className="@container">
       <PanelHead>
         <PanelTitle id={`${id}-config`}>Agent configuration</PanelTitle>
       </PanelHead>
@@ -572,60 +597,42 @@ function AgentTable({
           <p className="text-sm text-fg-muted">Couldn&apos;t load the agents. Reload to try again.</p>
         </PanelBody>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-sm">
-            <caption className="sr-only">Agents, their models and 30-day cost</caption>
-            <thead>
-              <tr className="border-b border-border text-left text-caption text-fg-muted">
-                <th scope="col" className="px-3.5 py-2 font-semibold">
-                  Agent
-                </th>
-                <th scope="col" className="px-3.5 py-2 font-semibold">
-                  Model
-                </th>
-                <th scope="col" className="px-3.5 py-2 font-semibold">
-                  Fallback
-                </th>
-                <th scope="col" className="px-3.5 py-2 text-right font-semibold">
-                  Temp
-                </th>
-                <th scope="col" className="px-3.5 py-2 text-right font-semibold">
-                  30-day cost
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {agents.map((a) => (
-                <tr key={a.agent_key} className="border-b border-border last:border-b-0">
-                  <th scope="row" className="px-3.5 py-2 text-left font-semibold">
-                    {a.name}
-                  </th>
-                  <td className="px-3.5 py-2 font-mono text-xs">
-                    {editable && a.editable ? (
-                      <ModelSelector agent={a} disabled={saving !== null} onChoose={choose} />
-                    ) : (
-                      a.model
-                    )}
-                  </td>
-                  <td className="px-3.5 py-2 font-mono text-xs text-fg-subtle">
-                    {a.fallback_models.length ? a.fallback_models.join(", ") : <span className="font-sans">none</span>}
-                  </td>
-                  <td className="tabular px-3.5 py-2 text-right">{a.temperature.toFixed(1)}</td>
-                  <td className="tabular px-3.5 py-2 text-right font-mono">
-                    {showCost ? (
-                      formatUsd(a.cost_30d_usd)
-                    ) : (
-                      <span className="text-fg-subtle">
+        <ul aria-label="Agents, their models and 30-day cost" className="divide-y divide-border">
+          {agents.map((a) => (
+            <li key={a.agent_key} className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-x-4 gap-y-2.5 px-4 py-3 @min-[26rem]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] @min-[44rem]:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)_minmax(0,1.5fr)]">
+              <h3 className="text-sm font-semibold wrap-anywhere @min-[26rem]:pt-0.5">{a.name}</h3>
+              <div className="min-w-0">
+                <p className="mb-0.5 text-caption text-fg-muted">Model</p>
+                {editable && a.editable ? (
+                  <ModelSelector agent={a} disabled={saving !== null} onChoose={choose} />
+                ) : (
+                  <p className="font-mono text-xs wrap-anywhere">{a.model}</p>
+                )}
+              </div>
+              <dl className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-1.5 @min-[26rem]:col-span-2 @min-[44rem]:col-span-1">
+                <div className="col-span-2 min-w-0">
+                  <dt className="text-caption text-fg-muted">Fallback</dt>
+                  <dd className="font-mono text-xs wrap-anywhere">{a.fallback_models.length ? a.fallback_models.join(", ") : "None"}</dd>
+                </div>
+                <div className="min-w-0">
+                  <dt className="text-caption text-fg-muted">Temperature</dt>
+                  <dd className="font-mono text-xs tabular-nums">{a.temperature.toFixed(1)}</dd>
+                </div>
+                <div className="min-w-0">
+                  <dt className="text-caption text-fg-muted">30-day cost</dt>
+                  <dd className="font-mono text-xs tabular-nums wrap-anywhere">
+                    {showCost ? formatUsd(a.cost_30d_usd) : (
+                      <>
                         <span aria-hidden="true">—</span>
                         <span className="sr-only">Not shown at your scope</span>
-                      </span>
+                      </>
                     )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                  </dd>
+                </div>
+              </dl>
+            </li>
+          ))}
+        </ul>
       )}
       {error ? (
         <PanelBody>
@@ -634,33 +641,38 @@ function AgentTable({
           </p>
         </PanelBody>
       ) : null}
-      <PanelFoot>
-        {editable ? "Only models with a known price can be chosen, so the cost caps stay meaningful. The next call uses the new model. " : ""}
-        Every call routes through LiteLLM, so the provider is this string and nothing else.
-        {editable ? "" : " Editing models arrives with agent definitions next sprint; until then this is the configuration in code."}
-      </PanelFoot>
+      {editable ? <PanelFoot>Model changes apply to the next call. Models need a known price to enforce cost caps.</PanelFoot> : null}
     </Panel>
   );
 }
 
-function CostRows({ title, rows }: { title: string; rows: CostRow[] }) {
+const COST_GROUPS = [
+  { value: "by_agent", label: "Agent" },
+  { value: "by_model", label: "Model" },
+  { value: "by_workflow", label: "Workflow" },
+  { value: "by_account", label: "Account" },
+] as const;
+
+function CostRows({ group, rows }: { group: (typeof COST_GROUPS)[number]; rows: CostRow[] }) {
   const id = useId();
   return (
-    <section aria-labelledby={id}>
-      <h3 id={id} className="mb-1 text-caption font-semibold text-fg-muted">
-        {title}
-      </h3>
+    <section aria-labelledby={id} className="min-w-0">
+      <h3 id={id} className="sr-only">By {group.label.toLowerCase()}</h3>
       {rows.length === 0 ? (
-        <p className="text-caption text-fg-subtle">Nothing spent.</p>
+        <p className="text-caption text-fg-muted">No calls in this period.</p>
       ) : (
-        <ul className="grid">
+        <ul className="divide-y divide-border">
           {byCost(rows).map((r) => (
-            <li key={r.key} className="flex items-baseline gap-2 border-b border-dotted border-border-strong py-1 text-sm last:border-b-0">
-              <span className="min-w-0 flex-1 truncate">{r.label}</span>
-              <span className="tabular text-xs text-fg-subtle">
-                {r.calls} {r.calls === 1 ? "call" : "calls"}
-              </span>
-              <span className="tabular w-16 text-right font-mono text-xs">{formatUsd(r.cost_usd)}</span>
+            <li key={r.key} className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,38%)] items-baseline gap-x-3 py-2 first:pt-0 last:pb-0">
+              <div className="min-w-0">
+                <p className="text-sm leading-snug wrap-anywhere" title={r.label}>
+                  {group.value === "by_workflow" ? workflowName(r.label) : r.label}
+                </p>
+                <p className="mt-0.5 text-caption text-fg-muted tabular-nums wrap-anywhere">
+                  {formatTokens(r.calls)} {r.calls === 1 ? "call" : "calls"}
+                </p>
+              </div>
+              <span className="text-right font-mono text-caption tabular-nums wrap-anywhere">{formatUsd(r.cost_usd)}</span>
             </li>
           ))}
         </ul>
@@ -671,6 +683,8 @@ function CostRows({ title, rows }: { title: string; rows: CostRow[] }) {
 
 function CostPanel({ costs, tz, scoped }: { costs: CostReport | null; tz: string; scoped: boolean }) {
   const id = useId();
+  const [group, setGroup] = useState<(typeof COST_GROUPS)[number]["value"]>("by_agent");
+  const selected = COST_GROUPS.find((option) => option.value === group) ?? COST_GROUPS[0];
   return (
     <Panel aria-labelledby={`${id}-cost`}>
       <PanelHead>
@@ -685,20 +699,23 @@ function CostPanel({ costs, tz, scoped }: { costs: CostReport | null; tz: string
           <p className="text-sm text-fg-muted">Couldn&apos;t load costs. Reload to try again.</p>
         </PanelBody>
       ) : (
-        <PanelBody className="grid gap-3">
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="text-sm">Last 30 days</span>
-            <span className="font-mono text-md">{formatUsd(costs.total_usd)}</span>
+        <PanelBody className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3.5">
+          <div className="min-w-0">
+            <p className="text-caption text-fg-muted">Last 30 days</p>
+            <p className="font-mono text-2xl font-semibold tabular-nums wrap-anywhere">{formatUsd(costs.total_usd)}</p>
+            <p className="mt-1 text-caption text-fg-muted">
+              <Time value={costs.since} tz={tz} format="date" showZone={false} className="font-sans text-caption" /> to{" "}
+              <Time value={costs.until} tz={tz} format="date" showZone={false} className="font-sans text-caption" />
+            </p>
           </div>
-          <p className="text-caption text-fg-subtle">
-            <Time value={costs.since} tz={tz} format="date" showZone={false} className="font-sans text-caption" /> to{" "}
-            <Time value={costs.until} tz={tz} format="date" showZone={false} className="font-sans text-caption" />. Sandbox runs cost $0, and
-            are counted as such.
-          </p>
-          <CostRows title="By agent" rows={costs.by_agent} />
-          <CostRows title="By model" rows={costs.by_model} />
-          <CostRows title="By workflow" rows={costs.by_workflow} />
-          <CostRows title="By account" rows={costs.by_account} />
+          <SegmentedControl
+            aria-label="Group costs by"
+            options={COST_GROUPS}
+            value={group}
+            onValueChange={setGroup}
+            className="grid min-w-0 grid-cols-4 [&>button]:h-10 [&>button]:min-w-0 [&>button]:px-0.5 [&>button]:wrap-anywhere"
+          />
+          <CostRows group={selected} rows={costs[group]} />
         </PanelBody>
       )}
     </Panel>
@@ -715,9 +732,9 @@ function GuardrailsPanel() {
       <PanelBody className="grid gap-2">
         <dl className="grid gap-2">
           {GUARDRAIL_THRESHOLDS.map((g) => (
-            <div key={g.label} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-2 gap-y-0.5">
+            <div key={g.label} className="grid grid-cols-[minmax(0,1fr)_minmax(0,54%)] items-baseline gap-x-2 gap-y-0.5">
               <dt className="text-sm">{g.label}</dt>
-              <dd className="text-right font-mono text-xs">{g.value}</dd>
+              <dd className="text-right font-mono text-xs tabular-nums wrap-anywhere">{g.value}</dd>
               {g.note ? <dd className="col-span-2 text-caption text-fg-subtle">{g.note}</dd> : null}
             </div>
           ))}

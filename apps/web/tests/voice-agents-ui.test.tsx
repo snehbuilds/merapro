@@ -366,21 +366,50 @@ describe("Agents", () => {
     renderAgents();
     expect(screen.getByText("2 agents · $31.20 in 30 days")).toBeInTheDocument();
     const detail = screen.getByRole("region", { name: "Run 0193A4F2" });
-    expect(within(detail).getByText("draft_from_content")).toBeInTheDocument();
+    expect(within(detail).getByRole("heading", { name: "Draft from content" })).toBeInTheDocument();
     expect(within(detail).getByText("Succeeded")).toBeInTheDocument();
     expect(within(detail).getByText("38.1s")).toBeInTheDocument();
     expect(within(detail).getByText("$0.1623")).toBeInTheDocument();
     const steps = within(detail).getByRole("list", { name: "Steps of run 0193A4F2" });
-    await waitFor(() => expect(within(steps).getAllByText(/→ Work LinkedIn/)).not.toHaveLength(0));
+    expect(await within(steps).findByText("Account · Work LinkedIn")).toBeVisible();
     const rows = within(steps).getAllByRole("listitem");
     expect(rows).toHaveLength(4);
     expect(rows[0]).toHaveTextContent("research");
     expect(rows[0]).toHaveTextContent("$0.0008");
-    expect(rows[2]).toHaveTextContent("→ X @tech · openai/gpt-5 · model call · fell back from anthropic/claude-sonnet-4-5");
+    expect(within(steps).getByText("Account · X @tech")).toBeVisible();
+    expect(within(steps).getByText("openai/gpt-5")).toBeVisible();
+    expect(within(steps).getByText("Fallback from anthropic/claude-sonnet-4-5")).toBeVisible();
     expect(rows[2]).toHaveAttribute("data-tone", "warn");
     expect(rows[3]).toHaveTextContent("$0");
     expect(within(detail).getByRole("link", { name: "Open the post set" })).toHaveAttribute("href", "/w/acme/composer?set=ps-1");
     expect(sdk.getPostSet).toHaveBeenCalledWith(expect.objectContaining({ path: { workspace_id: "ws-1", set_id: "ps-1" } }));
+  });
+
+  it("explains a manual edit and labels its sandbox embedding totals", () => {
+    const edit = run("01a25b6c-aaaa-7bbb-8ccc-000000000001", {
+      workflow_key: "manual_edit",
+      subject_type: "post_variant",
+      tokens_in: 85,
+      tokens_out: 0,
+      cost_usd: "0",
+      steps: [step(1, {
+        step_type: "embedding",
+        model: "sandbox/openai/text-embedding-3-small",
+        post_variant_id: "01a25b6c-aaaa-7bbb-8ccc-000000000002",
+        tokens_in: 85,
+        tokens_out: 0,
+        cost_usd: "0",
+      })],
+    });
+    renderAgents({ runs: [edit], initialRun: edit });
+    const detail = within(screen.getByRole("region", { name: "Run 01A25B6C" }));
+    expect(detail.getByRole("heading", { name: "Manual edit" })).toBeVisible();
+    expect(detail.getByText(/similarity index after an edit.*Sandbox embeddings cost \$0/)).toBeVisible();
+    expect(detail.getByText("Input tokens")).toBeVisible();
+    expect(detail.getByText("85")).toBeVisible();
+    expect(detail.getByText("85 input tokens")).toBeVisible();
+    expect(detail.getByText("sandbox/openai/text-embedding-3-small")).toBeVisible();
+    expect(detail.getByText("Post variant · 01a25b6c")).toBeVisible();
   });
 
   it("shows an orchestration's run graph with each child's steps and cost (P2-M7.4)", () => {
@@ -396,7 +425,7 @@ describe("Agents", () => {
     } as Partial<AgentRun>);
     renderAgents({ runs: [orch], initialRun: orch, canManage: true });
     const graph = screen.getByRole("region", { name: "Run graph" });
-    expect(within(graph).getByText("draft_from_content")).toBeInTheDocument();
+    expect(within(graph).getByText("Draft from content")).toBeInTheDocument();
     expect(within(graph).getByText("writer")).toBeInTheDocument();
     expect(within(graph).getAllByText(/^\$0\.03/).length).toBeGreaterThan(0);
     expect(screen.queryByRole("button", { name: "Retry from step" })).toBeNull();
@@ -404,23 +433,29 @@ describe("Agents", () => {
 
   it("lists the agent configuration read-only", () => {
     renderAgents();
-    const table = screen.getByRole("table", { name: "Agents, their models and 30-day cost" });
-    const writer = within(table).getByRole("row", { name: /Writer/ });
+    const list = screen.getByRole("list", { name: "Agents, their models and 30-day cost" });
+    const [writer, hashtag] = within(list).getAllByRole("listitem");
+    expect(within(list).getByRole("heading", { name: "Writer" }).closest("li")).toBe(writer);
     expect(writer).toHaveTextContent("anthropic/claude-sonnet-4-5");
     expect(writer).toHaveTextContent("openai/gpt-5");
     expect(writer).toHaveTextContent("0.8");
     expect(writer).toHaveTextContent("$18.40");
-    expect(within(table).getByRole("row", { name: /Hashtag/ })).toHaveTextContent("none");
-    expect(within(table).getByRole("row", { name: /Hashtag/ })).toHaveTextContent("$0");
-    expect(screen.getByText(/Editing models arrives with agent definitions next sprint/)).toBeInTheDocument();
+    expect(hashtag).toHaveTextContent("None");
+    expect(hashtag).toHaveTextContent("$0");
   });
 
-  it("breaks cost down by agent, model, workflow and account", () => {
+  it("switches cost breakdowns by agent, model, workflow and account", async () => {
     renderAgents();
     const cost = screen.getByRole("region", { name: "Cost" });
     expect(within(cost).getByText("$31.20")).toBeInTheDocument();
     const byAgent = within(cost).getByRole("region", { name: "By agent" });
     expect(within(byAgent).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Writer120 calls$18.40", "Hashtag12 calls$0"]);
+    const switcher = within(within(cost).getByRole("radiogroup", { name: "Group costs by" }));
+    await userEvent.click(switcher.getByRole("radio", { name: "Model" }));
+    expect(within(within(cost).getByRole("region", { name: "By model" })).getByText("anthropic/claude-sonnet-4-5")).toBeVisible();
+    await userEvent.click(switcher.getByRole("radio", { name: "Workflow" }));
+    expect(within(within(cost).getByRole("region", { name: "By workflow" })).getByText("Draft from content")).toBeVisible();
+    await userEvent.click(switcher.getByRole("radio", { name: "Account" }));
     expect(within(within(cost).getByRole("region", { name: "By account" })).getByText("X @tech")).toBeInTheDocument();
     expect(within(cost).getByText("$0.0612")).toBeInTheDocument();
   });
@@ -430,12 +465,12 @@ describe("Agents", () => {
     sdk.getAgentRun.mockReturnValue(ok({ ...sample, steps: [step(1, { state: "failed", error: "timeout: Writer timed out", cost_usd: "0" })] }));
     renderAgents();
     const list = screen.getByRole("list", { name: "Recent runs" });
-    await u.click(within(list).getByRole("button", { name: /voice_sample/ }));
+    await u.click(within(list).getByRole("button", { name: /Voice sample/ }));
     const detail = await screen.findByRole("region", { name: "Run 0193A4F2" });
-    await waitFor(() => expect(within(detail).getByText("voice_sample")).toBeInTheDocument());
+    await waitFor(() => expect(within(detail).getByText("Voice sample")).toBeInTheDocument());
     expect(within(detail).getByText("Writer timed out.")).toBeInTheDocument();
     expect(within(detail).getByRole("listitem")).toHaveAttribute("data-tone", "danger");
-    expect(within(list).getByRole("button", { name: /voice_sample/ })).toHaveAttribute("aria-current", "true");
+    expect(within(list).getByRole("button", { name: /Voice sample/ })).toHaveAttribute("aria-current", "true");
   });
 
   it("explains why a scoped member sees no runs or costs", () => {
@@ -443,9 +478,10 @@ describe("Agents", () => {
     expect(screen.getByText("Runs aren't shown at your scope")).toBeInTheDocument();
     expect(screen.getByText("Not shown at your scope.")).toBeInTheDocument();
     expect(screen.getByText("2 agents")).toBeInTheDocument();
-    const writer = screen.getByRole("row", { name: /Writer/ });
+    const list = screen.getByRole("list", { name: "Agents, their models and 30-day cost" });
+    const [writer] = within(list).getAllByRole("listitem");
     expect(writer).not.toHaveTextContent("$");
-    expect(within(writer).getByText("Not shown at your scope")).toBeInTheDocument();
+    expect(writer).toHaveTextContent("Not shown at your scope");
   });
 
   it("says so when there are no runs yet", () => {
@@ -455,7 +491,7 @@ describe("Agents", () => {
 
   it("has no axe violations", async () => {
     const { container } = renderAgents();
-    await waitFor(() => expect(screen.getAllByText(/→ Work LinkedIn/)).not.toHaveLength(0));
+    expect(await screen.findByText("Account · Work LinkedIn")).toBeVisible();
     expect((await axe.run(container)).violations).toEqual([]);
   });
 });
