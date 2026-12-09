@@ -36,6 +36,7 @@ class ApiKey(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    mcp_direct_publish_since: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class WorkspaceInvitation(UUIDPrimaryKey, TenantScoped, Timestamps, Base):

@@ -45,7 +45,7 @@ granted as asked; a client that later needs more (say `drafts:write`) gets an
     "mera": {
       "command": "python",
       "args": ["-m", "mera.mcp"],
-      "env": { "MERA_API_URL": "https://mera.example.com", "MERA_API_KEY": "mera_sk_live_…" }
+      "env": { "MERA_API_URL": "https://mera.example.com", "MERA_API_KEY": "sparlby_sk_live_…" }
     }
   }
 }

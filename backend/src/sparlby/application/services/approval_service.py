@@ -1,6 +1,6 @@
 """Approval requests: submit, decide, cancel, read (M6.5, M6.11; docs/07, ADR-0014).
 
-One path for every surface. The web (and API keys) decide with the content hashes the
+One path for every surface. The web decides with the content hashes the
 approver was shown; a bot decides with a single-use token whose row names its scope and
 hash. Both arrive at ``_apply``, under a ``FOR UPDATE`` lock on the request, so two
 approvers acting at once serialise across the whole set.
@@ -34,6 +34,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from sparlby.application import autopilot, second_factor
 from sparlby.application.approvals import core as approvals
+from sparlby.application.approvals import mcp_publishing
 from sparlby.application.approvals.card import card_extras
 from sparlby.application.context import AuthenticatedUser, RequestMeta
 from sparlby.application.drafting import core as drafting
@@ -402,11 +403,23 @@ class ApprovalService(WorkspaceScopedService):
             # without a person get an authorization bound to its hash, and the approval it
             # stands for is a system decision. Everything else waits for a person.
             auto_rows: list[ApprovalVariantState] = []
+            direct_rows: list[ApprovalVariantState] = []
+            key = await mcp_publishing.submission_key(s, user, meta, now)
             for row in await approvals.variant_states(s, req.id):
                 v = next(x for x in variants if x.id == row.post_variant_id)
                 ver = versions[v.id]
                 if ver is None:
                     raise AssertionError
+                if (
+                    key is not None
+                    and await mcp_publishing.eligible(s, principal, req, v)
+                    and not await approvals.kill_switch_scope(
+                        s, [v.social_account_id], approvals.snapshot_groups(req, v.id)
+                    )
+                ):
+                    approvals.store_tally(row, vote(approvals.tally_of(row), "approve"), now)
+                    direct_rows.append(row)
+                    continue
                 if await autopilot.authorize(s, req, row, v, ver, now) is not None:
                     approvals.store_tally(
                         row,
@@ -434,11 +447,48 @@ class ApprovalService(WorkspaceScopedService):
                         variant_scope=[r.post_variant_id for r in auto_rows],
                     )
                 )
+            if direct_rows and key is not None and key.mcp_direct_publish_since is not None:
+                variant_ids = [r.post_variant_id for r in direct_rows]
+                req.policy_snapshot = {
+                    **req.policy_snapshot,
+                    mcp_publishing.SNAPSHOT_KEY: {
+                        "key_id": str(key.id),
+                        "enabled_since": key.mcp_direct_publish_since.isoformat(),
+                        "variants": [str(vid) for vid in variant_ids],
+                    },
+                }
+                s.add(
+                    ApprovalDecision(
+                        id=uuid7(),
+                        workspace_id=workspace_id,
+                        approval_request_id=req.id,
+                        approver_user_id=None,
+                        channel_type="system",
+                        external_id=f"{mcp_publishing.DECISION_PREFIX}{key.id}",
+                        action="approve",
+                        reason="Direct MCP publishing authorized for this API key",
+                        variant_scope=variant_ids,
+                    )
+                )
+                await record(
+                    s,
+                    self._actor_entry(
+                        user,
+                        meta,
+                        "approval.mcp_direct_publish",
+                        workspace_id=workspace_id,
+                        subject_type="approval_request",
+                        subject_id=req.id,
+                        subject_content_hash=composite,
+                        after={"variants": [str(vid) for vid in variant_ids]},
+                    ),
+                )
+            if auto_rows or direct_rows:
                 await s.flush()
             await approvals.settle(s, req, await approvals.variant_states(s, req.id), now)
-            if auto_rows:
-                await schedule_approved(s, req, auto_rows, now=now, user_id=None)
-                for r in auto_rows:
+            if auto_rows or direct_rows:
+                await schedule_approved(s, req, [*auto_rows, *direct_rows], now=now, user_id=None)
+                for r in [*auto_rows, *direct_rows]:
                     await emit(
                         s,
                         workspace_id,
@@ -446,7 +496,10 @@ class ApprovalService(WorkspaceScopedService):
                         subject_type="approval_request",
                         subject_id=req.id,
                         social_account_id=r.social_account_id,
-                        payload={"post_variant_id": str(r.post_variant_id), "surface": "autopilot"},
+                        payload={
+                            "post_variant_id": str(r.post_variant_id),
+                            "surface": "mcp" if r in direct_rows else "autopilot",
+                        },
                     )
             await record(
                 s,

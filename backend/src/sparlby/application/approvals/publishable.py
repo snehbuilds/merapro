@@ -14,6 +14,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from sparlby.application.approvals import mcp_publishing
 from sparlby.application.approvals.core import kill_switch_scope, snapshot_groups
 from sparlby.application.drafting import core as drafting
 from sparlby.application.hashtags import banned_tags_in, registry_tags
@@ -148,6 +149,17 @@ async def assert_publishable(
     # An expired access token is refreshed by the adapter (M8); no credentials at all is not.
     if account.credentials_ct is None:
         raise NotPublishable(10, "credentials_missing", "The account has no stored sign-in.")
+    delegated = req.policy_snapshot.get(mcp_publishing.SNAPSHOT_KEY)
+    if (
+        delegated
+        and str(variant.id) in delegated["variants"]
+        and not await mcp_publishing.still_permitted(s, req, variant, delegated, now)
+    ):
+        raise NotPublishable(
+            12,
+            "mcp_publishing_withdrawn",
+            "This API key can no longer publish this version directly.",
+        )
     # 12. Autopilot (P3-M3): an unattended approval holds only while its authorization is
     # live and the account's mode still allows it. Turning autopilot down stops the queue.
     from sparlby.application import autopilot

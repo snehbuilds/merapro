@@ -1,8 +1,8 @@
 "use client";
 
-import { createApiKey, revokeApiKey, type ApiKeyOut } from "@sparlby/sdk";
+import { createApiKey, revokeApiKey, setApiKeyPublishing, type ApiKeyOut } from "@sparlby/sdk";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 import { DataTable, dataTableColumns } from "@/components/sparlby/data-table";
 import { SecretReveal } from "@/components/sparlby/secret-reveal";
 import { Button } from "@/components/ui/button";
@@ -34,6 +34,13 @@ const FIELDS = ["name", "scopes", "expires_in_days"] as const;
 type KeyField = (typeof FIELDS)[number];
 
 const col = dataTableColumns<ApiKeyRow>();
+
+function canPublishDirectly(scopes: readonly string[]) {
+  return scopes.includes("drafts:write") && scopes.includes("publishing:write");
+}
+
+const DIRECT_PUBLISH_HELP =
+  "Eligible posts from this key skip Sparlby’s approval queue and Telegram card. Only enable it for a connector you trust to review posts.";
 
 function when(value: string | null, tz: string, empty: string) {
   return value ? <Time value={value} tz={tz} format="date" /> : <span className="text-sm text-fg-subtle">{empty}</span>;
@@ -81,6 +88,61 @@ function RevokeButton({ row }: { row: ApiKeyRow }) {
           {error}
         </span>
       ) : null}
+    </div>
+  );
+}
+
+function McpPublishingButton({ row }: { row: ApiKeyRow }) {
+  const router = useRouter();
+  const [confirming, setConfirming] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [refreshing, startRefresh] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const enabled = row.mcp_direct_publish === true;
+  const pending = submitting || refreshing;
+
+  async function save(next: boolean) {
+    setSubmitting(true);
+    setError(null);
+    const result = await settle(setApiKeyPublishing({
+      client: browserApi,
+      path: { workspace_id: row.workspaceId, key_id: row.id },
+      body: { mcp_direct_publish: next },
+    }));
+    setSubmitting(false);
+    if (!result.ok) {
+      setError(displayMessage(result.error));
+      return;
+    }
+    setConfirming(false);
+    startRefresh(() => router.refresh());
+  }
+
+  if (row.state !== "active") return null;
+  if (!enabled && !canPublishDirectly(row.scopes)) {
+    return <span className="text-caption text-fg-subtle">Requires drafts:write and publishing:write</span>;
+  }
+  return (
+    <div className="grid justify-items-start gap-1.5">
+      {confirming ? (
+        <Notice tone="warn" title={`Enable direct MCP publishing for ${row.name}?`}>
+          {DIRECT_PUBLISH_HELP}
+          <div className="mt-2 flex gap-1.5">
+            <Button size="sm" onClick={() => void save(true)} disabled={pending}>Enable</Button>
+            <Button size="sm" variant="ghost" onClick={() => setConfirming(false)} disabled={pending}>Cancel</Button>
+          </div>
+        </Notice>
+      ) : (
+        <Button
+          size="sm"
+          disabled={row.readOnly || pending}
+          aria-label={`${enabled ? "Disable" : "Enable"} direct MCP publishing for ${row.name}`}
+          onClick={() => enabled ? void save(false) : setConfirming(true)}
+        >
+          {enabled ? "Enabled · Disable" : "Enable"}
+        </Button>
+      )}
+      {error ? <span role="alert" className="text-caption text-danger">{error}</span> : null}
     </div>
   );
 }
@@ -136,6 +198,11 @@ const columns = [
       },
     }),
     col.display({
+      id: "mcp_publishing",
+      header: "Direct MCP publishing",
+      cell: ({ row }) => <McpPublishingButton row={row.original} />,
+    }),
+    col.display({
       id: "actions",
       header: () => <span className="sr-only">Actions</span>,
       meta: { align: "end" },
@@ -146,6 +213,7 @@ const columns = [
 function CreateKeyForm({ workspaceId, onCreated }: { workspaceId: string; onCreated: (secret: string, name: string) => void }) {
   const [name, setName] = useState("");
   const [scopes, setScopes] = useState<string[]>([]);
+  const [directPublish, setDirectPublish] = useState(false);
   const [expiry, setExpiry] = useState("90");
   const [pending, setPending] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<KeyField, string>>>({});
@@ -169,7 +237,12 @@ function CreateKeyForm({ workspaceId, onCreated }: { workspaceId: string; onCrea
         client: browserApi,
         headers: idempotencyHeaders(),
         path: { workspace_id: workspaceId },
-        body: { name: name.trim(), scopes, expires_in_days: expiry === "never" ? null : Number(expiry) },
+        body: {
+          name: name.trim(),
+          scopes,
+          expires_in_days: expiry === "never" ? null : Number(expiry),
+          mcp_direct_publish: canPublishDirectly(scopes) && directPublish,
+        },
       }),
     );
     setPending(false);
@@ -236,6 +309,21 @@ function CreateKeyForm({ workspaceId, onCreated }: { workspaceId: string; onCrea
           </p>
         ) : null}
       </fieldset>
+      {canPublishDirectly(scopes) ? (
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="mt-1 accent-accent"
+            checked={directPublish}
+            onChange={(event) => setDirectPublish(event.target.checked)}
+            disabled={pending}
+          />
+          <span>
+            <strong>Enable direct MCP publishing for this key</strong>
+            <span className="block text-caption text-fg-subtle">{DIRECT_PUBLISH_HELP}</span>
+          </span>
+        </label>
+      ) : null}
       <div>
         <Button type="submit" variant="primary" disabled={pending || !name.trim()}>
           {pending ? "Creating key…" : "Create key"}
@@ -319,7 +407,8 @@ export function ApiKeysPanel({
         )}
       </PanelBody>
       <PanelFoot>
-        A key acts with its scopes and never more than its creator&apos;s role. Revoking is immediate and cannot be undone.
+        A key acts within its creator&apos;s role and the scopes listed above. YouTube, named approvers,
+        multi-person approvals, and required company-page second factors still need review.
       </PanelFoot>
     </Panel>
   );

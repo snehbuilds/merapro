@@ -10,6 +10,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import httpx
 import pytest
+from pydantic import SecretStr
 from sqlalchemy import select, text
 from sqlalchemy.exc import InvalidRequestError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
@@ -20,6 +21,7 @@ from sparlby.domain.ports.key_provider import DecryptionError
 from sparlby.domain.value_objects.platform import Platform
 from sparlby.infrastructure.db.models import Workspace, WorkspaceMember
 from sparlby.infrastructure.db.session import set_workspace, workspace_transaction
+from sparlby.infrastructure.platforms.connectors import build_connectors
 from sparlby.workers.tasks.accounts import sweep
 from tests.integration.conftest import make_api
 from tests.integration.test_identity_m2 import (
@@ -186,6 +188,27 @@ async def test_workspace_oauth_app_is_private_and_used_for_new_connections(
         assert query["client_id"] == [payload["client_id"]]
         assert query["redirect_uri"] == oauth_app["redirect_uris"]
         assert "client_secret" not in query
+        settings = _app(api).state.settings.model_copy(
+            update={
+                "sandbox_mode": False,
+                f"{platform}_client_id": "shared-client",
+                f"{platform}_client_secret": SecretStr("shared-secret"),
+            }
+        )
+        connectors[platform] = build_connectors(settings)[platform]
+        with_override = await api.post(f"{_acc(ws)}/connect/{platform}", headers=_h(owner), json={})
+        assert with_override.status_code == 200, with_override.text
+        qs = parse_qs(urlsplit(with_override.json()["authorize_url"]).query)
+        assert qs["client_id"] == [payload["client_id"]]
+
+        assert (await api.delete(provider_url, headers=_h(editor))).status_code == 403
+        removed = await api.delete(provider_url, headers=_h(owner))
+        assert removed.status_code == 200, removed.text
+        assert removed.json() == {**oauth_app, "source": "server"}
+        shared = await api.post(f"{_acc(ws)}/connect/{platform}", headers=_h(owner), json={})
+        assert shared.status_code == 200, shared.text
+        qs = parse_qs(urlsplit(shared.json()["authorize_url"]).query)
+        assert qs["client_id"] == ["shared-client"]
     finally:
         connectors[platform] = fake
 

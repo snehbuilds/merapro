@@ -39,6 +39,7 @@ PLATFORM_APPS: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "Meta (Facebook, Instagram)": ("meta_app_id", "meta_app_secret", ("facebook", "instagram")),
     "Threads": ("threads_app_id", "threads_app_secret", ("threads",)),
     "X": ("x_client_id", "x_client_secret", ("x",)),
+    "YouTube": ("youtube_client_id", "youtube_client_secret", ("youtube",)),
 }
 
 # LiteLLM reads provider keys from the environment by model prefix.
@@ -196,7 +197,7 @@ def config_checks(settings: Settings, environ: Mapping[str, str] | None = None) 
     any_platform = False
     for label, (id_field, secret_field, platforms) in PLATFORM_APPS.items():
         has_id = bool(getattr(settings, id_field))
-        has_secret = getattr(settings, secret_field) is not None
+        has_secret = bool(getattr(settings, secret_field))
         urls = " ; ".join(callback_url(settings, p) for p in platforms)
         if has_id and has_secret:
             any_platform = True
@@ -205,13 +206,13 @@ def config_checks(settings: Settings, environ: Mapping[str, str] | None = None) 
             absent = secret_field if has_id else id_field
             add("platforms", label, "fail", f"{absent.upper()} is missing.")
         else:
-            add("platforms", label, "warn", "Not configured: these accounts cannot be connected.")
+            add("platforms", label, "warn", "No shared app. A workspace can supply its own.")
     if not any_platform:
         add(
             "platforms",
             "any",
-            "fail" if not settings.sandbox_mode else "warn",
-            "No platform app is configured, so nothing can post for real.",
+            "warn",
+            "No shared OAuth apps are configured. Workspaces can supply their own.",
         )
 
     # ---- Telegram ----

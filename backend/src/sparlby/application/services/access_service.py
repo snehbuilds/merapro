@@ -60,6 +60,7 @@ class ApiKeyView:
     expires_at: datetime | None
     last_used_at: datetime | None
     revoked_at: datetime | None
+    mcp_direct_publish: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -111,6 +112,7 @@ class AccessService(WorkspaceScopedService):
         name: str,
         scopes: list[str],
         expires_in_days: int | None,
+        mcp_direct_publish: bool = False,
     ) -> CreatedApiKey:
         self._require_human(user)
         unknown = sorted(set(scopes) - KNOWN_SCOPES)
@@ -128,6 +130,8 @@ class AccessService(WorkspaceScopedService):
                 code="invalid_expiry",
                 field="expires_in_days",
             )
+        if mcp_direct_publish:
+            _require_direct_publish_scopes(scopes)
         secret = api_keys.new_key(sandbox=self._sandbox)
         async with self._tx(user, workspace_id, meta) as s:
             principal = await load_user_principal(s, user, workspace_id)
@@ -144,6 +148,7 @@ class AccessService(WorkspaceScopedService):
                 created_by=user.user_id,
                 expires_at=now + timedelta(days=expires_in_days) if expires_in_days else None,
                 created_at=now,
+                mcp_direct_publish_since=now if mcp_direct_publish else None,
             )
             s.add(key)
             await s.flush()
@@ -156,7 +161,12 @@ class AccessService(WorkspaceScopedService):
                     workspace_id=workspace_id,
                     subject_type="api_key",
                     subject_id=key.id,
-                    after={"name": key.name, "scopes": key.scopes, "prefix": key.key_prefix},
+                    after={
+                        "name": key.name,
+                        "scopes": key.scopes,
+                        "prefix": key.key_prefix,
+                        "mcp_direct_publish": mcp_direct_publish,
+                    },
                 ),
             )
             view = _key_view(key)
@@ -176,6 +186,46 @@ class AccessService(WorkspaceScopedService):
                 )
             ).scalars()
             return [_key_view(k) for k in rows]
+
+    async def set_api_key_publishing(
+        self,
+        user: AuthenticatedUser,
+        workspace_id: uuid.UUID,
+        key_id: uuid.UUID,
+        meta: RequestMeta,
+        *,
+        enabled: bool,
+    ) -> ApiKeyView:
+        self._require_human(user)
+        async with self._tx(user, workspace_id, meta) as s:
+            principal = await load_user_principal(s, user, workspace_id)
+            rbac.require(principal, Permission.MANAGE_MEMBERS, workspace_id)
+            self._ensure_writable(await _workspace(s, workspace_id))
+            key = await s.get(ApiKey, key_id, with_for_update=True)
+            if key is None or key.workspace_id != workspace_id:
+                raise NotFoundError("API key not found.")
+            now = datetime.now(UTC)
+            if enabled:
+                _require_direct_publish_scopes(key.scopes)
+                if key.revoked_at is not None or (
+                    key.expires_at is not None and key.expires_at <= now
+                ):
+                    raise ConflictError("This API key is inactive.", code="api_key_inactive")
+            if enabled != (key.mcp_direct_publish_since is not None):
+                key.mcp_direct_publish_since = now if enabled else None
+                await record(
+                    s,
+                    self._actor_entry(
+                        user,
+                        meta,
+                        "api_key.mcp_direct_publish_changed",
+                        workspace_id=workspace_id,
+                        subject_type="api_key",
+                        subject_id=key_id,
+                        after={"mcp_direct_publish": enabled},
+                    ),
+                )
+            return _key_view(key)
 
     async def revoke_api_key(
         self, user: AuthenticatedUser, workspace_id: uuid.UUID, key_id: uuid.UUID, meta: RequestMeta
@@ -492,7 +542,17 @@ def _key_view(k: ApiKey) -> ApiKeyView:
         k.expires_at,
         k.last_used_at,
         k.revoked_at,
+        k.mcp_direct_publish_since is not None,
     )
+
+
+def _require_direct_publish_scopes(scopes: list[str]) -> None:
+    if not rbac.MCP_DIRECT_PUBLISH_SCOPES.issubset(scopes):
+        raise InvalidInput(
+            "Direct MCP publishing requires drafts:write and publishing:write.",
+            code="invalid_scopes",
+            field="scopes",
+        )
 
 
 def _invite_view(i: WorkspaceInvitation) -> InvitationView:

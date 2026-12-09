@@ -281,6 +281,22 @@ async def save_oauth_app(
     )
 
 
+@router.delete(f"{WS}/social-oauth-apps/{{provider}}", response_model=OAuthAppOut)
+async def clear_oauth_app(
+    workspace_id: uuid.UUID,
+    provider: OAuthProvider,
+    user: HumanUser,
+    svc: Accounts,
+    meta: Meta,
+) -> OAuthAppOut:
+    source = await svc.clear_oauth_app(user, workspace_id, provider, meta)
+    return OAuthAppOut(
+        provider=provider,
+        source=source,
+        redirect_uris=[svc.callback_uri(platform) for platform in PROVIDER_PLATFORMS[provider]],
+    )
+
+
 # ---------------------------------------------------------------- accounts
 
 

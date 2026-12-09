@@ -115,6 +115,7 @@ SCOPE_GRANTS: Final[dict[str, frozenset[Permission]]] = {
 }
 
 KNOWN_SCOPES: Final[frozenset[str]] = frozenset(SCOPE_GRANTS)
+MCP_DIRECT_PUBLISH_SCOPES: Final = frozenset({"drafts:write", "publishing:write"})
 
 
 def role_allows(role: Role, permission: Permission) -> bool:

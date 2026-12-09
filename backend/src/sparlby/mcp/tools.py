@@ -2,8 +2,9 @@
 
 Each tool is a REST call made as the caller. Three rules shape the list:
 
-- **No tool approves, resumes a kill switch or reveals a credential.** Approval happens on
-  the approver's phone or in the web app; resuming automation and credentials need a
+- **No tool casts a human approval, resumes a kill switch or reveals a credential.**
+  A workspace can delegate direct publishing to an API key for eligible posts.
+  Human approvals happen on the approver's phone or in the web app. Resuming automation needs a
   second factor that never passes through a model. A test enumerates this list.
 - **Targets are never guessed.** Writing tools take explicit group or account ids; there
   is no default account and no "everywhere".
@@ -339,12 +340,15 @@ async def create_post(api: MeraApi, ws: str, a: dict[str, Any]) -> dict[str, Any
         "state": ps.get("state"),
         "accounts": [v.get("nickname") for v in ps.get("variants") or []],
         "approval_request_id": approval.get("id") if approval else None,
+        "approval_state": approval.get("state") if approval else None,
         "next": (
-            "Draft created with your text. Call get_post_set to review or "
-            "request_approval to send for human approval."
+            _after_submission(approval)
+            if approval
+            else "Draft created with your text. Call get_post_set to review or "
+            "request_approval to submit it for publishing."
             if content_to_save
             else "Drafting is queued. Call get_post_set to read the drafts, then "
-            "request_approval. Nothing is published without an approval."
+            "request_approval when ready to submit it for publishing."
         ),
     }
 
@@ -509,9 +513,16 @@ async def request_approval(api: MeraApi, ws: str, a: dict[str, Any]) -> dict[str
         "approval_request_id": req["id"],
         "state": req.get("state"),
         "accounts": len(req.get("variants") or []),
-        "next": "Approvers get a card on their phone and in the web queue. This tool cannot "
-        "approve; a person does.",
+        "next": _after_submission(req),
     }
+
+
+def _after_submission(req: dict[str, Any]) -> str:
+    if req.get("state") == "approved":
+        return "The post is queued for publishing. Call get_post_status to check delivery."
+    if any(v.get("state") == "approved" for v in req.get("variants") or []):
+        return "Eligible accounts are queued. The remaining accounts are waiting for approval."
+    return "The post is waiting for approval on the phone or in the web queue."
 
 
 async def draft_reply(api: MeraApi, ws: str, a: dict[str, Any]) -> dict[str, Any]:
@@ -683,7 +694,8 @@ TOOLS: tuple[Tool, ...] = (
         "Sparlby saves it directly. To publish a Reel or video, first upload or generate the video "
         "to get its asset id, then pass it alone in media_ids (1 video per post). "
         "If 'body' is omitted, Sparlby queues its internal Writer agent. "
-        "Targets are required; nothing is published without human approval.",
+        "Targets are required. Immediate and scheduled posts go to the approval queue unless "
+        "the workspace authorized direct publishing for this MCP key and the post is eligible.",
         _obj(
             {
                 **WS_ARG,
@@ -729,9 +741,17 @@ TOOLS: tuple[Tool, ...] = (
         create_post,
         "drafts:write",
         mutating=True,
-        annotations=dict(WRITE),
+        annotations={**WRITE, "openWorldHint": True},
         output_schema=_obj(
-            {"post_set_id": {"type": "string"}, "state": {"type": "string"}}, ["post_set_id"]
+            {
+                "post_set_id": UUID,
+                "state": {"type": ["string", "null"]},
+                "accounts": {"type": "array", "items": {"type": ["string", "null"]}},
+                "approval_request_id": {"type": ["string", "null"]},
+                "approval_state": {"type": ["string", "null"]},
+                "next": {"type": "string"},
+            },
+            ["post_set_id"],
         ),
     ),
     Tool(
@@ -905,15 +925,23 @@ TOOLS: tuple[Tool, ...] = (
     ),
     Tool(
         "request_approval",
-        "Send for approval",
-        "Ask the approvers to decide on a drafted post set. Cards go to their phones. "
-        "This does not approve and does not publish.",
+        "Submit for publishing",
+        "Submit a drafted post set for publishing. Approvers get a card unless the workspace "
+        "authorized direct publishing for this MCP key and the post is eligible.",
         _obj({**WS_ARG, "post_set_id": UUID}, ["post_set_id"]),
         request_approval,
         "drafts:write",
         mutating=True,
-        annotations=dict(WRITE),
-        output_schema=_obj({"approval_request_id": {"type": "string"}}, ["approval_request_id"]),
+        annotations={**WRITE, "openWorldHint": True},
+        output_schema=_obj(
+            {
+                "approval_request_id": UUID,
+                "state": {"type": ["string", "null"]},
+                "accounts": {"type": "integer"},
+                "next": {"type": "string"},
+            },
+            ["approval_request_id"],
+        ),
     ),
     Tool(
         "draft_reply",

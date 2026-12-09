@@ -30,11 +30,12 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any, Final
 
-from sqlalchemy import func, select
+from sqlalchemy import any_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sparlby.application import second_factor
 from sparlby.application.approvals import core as approvals
+from sparlby.application.approvals.mcp_publishing import DECISION_PREFIX
 from sparlby.application.context import AuthenticatedUser, RequestMeta
 from sparlby.application.errors import ConflictError, Forbidden
 from sparlby.domain.policies.calibration import calibrate
@@ -134,6 +135,15 @@ async def earned(
                 ApprovalVariantState.social_account_id.in_(account_ids),
                 ApprovalVariantState.decided_at >= since,
                 ApprovalVariantState.state.in_(("approved", "rejected", "expired", "superseded")),
+                ~select(ApprovalDecision.id)
+                .where(
+                    ApprovalDecision.approval_request_id
+                    == ApprovalVariantState.approval_request_id,
+                    ApprovalDecision.channel_type == "system",
+                    ApprovalDecision.external_id.startswith(DECISION_PREFIX, autoescape=True),
+                    ApprovalVariantState.post_variant_id == any_(ApprovalDecision.variant_scope),
+                )
+                .exists(),
                 ~ApprovalVariantState.id.in_(
                     select(ApprovalVariantState.id).join(
                         AutopilotAuthorization,

@@ -1,6 +1,7 @@
 "use client";
 
-import { listOauthApps, saveOauthApp, type OAuthAppOut } from "@sparlby/sdk";
+import { clearOauthApp, listOauthApps, saveOauthApp, type OAuthAppOut } from "@sparlby/sdk";
+import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
@@ -76,8 +77,9 @@ export function SocialOAuthPanel({ workspaceId, archived }: { workspaceId: strin
       <PanelHead title="Social OAuth apps" />
       <PanelBody className="grid gap-4">
         <p className="text-sm text-fg-muted">
-          Add the OAuth credentials from your developer app, then connect accounts from Social Accounts.
-          Add the redirect URLs below to the provider’s developer settings.
+          Connect accounts directly from Accounts when a shared Sparlby app is available.
+          An owner or admin can optionally use a different developer app for this workspace.{" "}
+          <Link className="font-medium underline" href="/docs/social-oauth">OAuth setup guide</Link>
         </p>
         {loadFailed ? <Notice tone="danger">Could not load social app settings. Refresh to retry.</Notice> : null}
         {!apps && !loadFailed ? <SkeletonRows rows={4} label="Loading social app settings" /> : null}
@@ -92,10 +94,12 @@ export function SocialOAuthPanel({ workspaceId, archived }: { workspaceId: strin
 function OAuthAppForm({ app, workspaceId, archived }: { app: OAuthAppOut; workspaceId: string; archived: boolean }) {
   const [source, setSource] = useState(app.source);
   const [busy, setBusy] = useState(false);
-  const [feedback, setFeedback] = useState<"saved" | "error">();
+  const [confirmingRemoval, setConfirmingRemoval] = useState(false);
+  const [feedback, setFeedback] = useState<{ message: string; error?: boolean }>();
   const isMetaApp = app.provider === "meta" || app.provider === "threads";
   const isYouTube = app.provider === "youtube";
   const titleId = `${app.provider}-oauth-title`;
+  const path = { workspace_id: workspaceId, provider: app.provider };
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -106,7 +110,7 @@ function OAuthAppForm({ app, workspaceId, archived }: { app: OAuthAppOut; worksp
     setFeedback(undefined);
     const result = await settle(saveOauthApp({
       client: browserApi,
-      path: { workspace_id: workspaceId, provider: app.provider },
+      path,
       body: {
         client_id: String(values.get("client_id") ?? "").trim(),
         client_secret: String(values.get("client_secret") ?? "").trim(),
@@ -115,48 +119,95 @@ function OAuthAppForm({ app, workspaceId, archived }: { app: OAuthAppOut; worksp
     if (result.ok) {
       form.reset();
       setSource("workspace");
-      setFeedback("saved");
+      setFeedback({ message: "Saved. Connect a new account or reconnect an existing one to use this app." });
     } else {
-      setFeedback("error");
+      setFeedback({ message: "Could not save credentials. Check your access and try again.", error: true });
+    }
+    setBusy(false);
+  }
+
+  async function remove(form: HTMLFormElement | null) {
+    if (busy || archived) return;
+    setBusy(true);
+    setFeedback(undefined);
+    const result = await settle(clearOauthApp({ client: browserApi, path }));
+    if (result.ok) {
+      form?.reset();
+      setSource(result.data.source);
+      setConfirmingRemoval(false);
+      setFeedback({
+        message: result.data.source === "server"
+          ? "Custom credentials removed. New connections will use the shared Sparlby app."
+          : "Custom credentials removed. New connections need a shared or custom app.",
+      });
+    } else {
+      setFeedback({ message: "Could not remove the custom app. Try again.", error: true });
     }
     setBusy(false);
   }
 
   return (
-    <form method="post" aria-labelledby={titleId} onSubmit={(event) => void save(event)} className="grid gap-3 border-t border-border pt-3">
+    <div className="grid gap-2.5 border-t border-border pt-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 id={titleId} className="font-semibold">{PROVIDERS[app.provider]}</h3>
         <span className="text-caption text-fg-muted">
-          {source === "workspace" ? "Workspace credentials saved" : source === "server" ? "Using server default" : "Setup required"}
+          {source === "workspace" ? "Using your workspace app" : source === "server" ? "Using the shared Sparlby app" : "No shared app configured"}
         </span>
       </div>
-      <ul aria-label="Authorized redirect URLs" className="grid gap-1">
-        {app.redirect_uris.map((uri) => <li key={uri}><code className="break-all text-caption">{uri}</code></li>)}
-      </ul>
-      <details className="text-sm text-fg-muted">
-        <summary className="cursor-pointer font-semibold">{isYouTube ? "How to get YouTube credentials" : "How to find these credentials"}</summary>
-        <ol className="mt-2 list-decimal space-y-1 pl-5">{PROVIDER_HELP[app.provider].steps.map((step) => <li key={step}>{step}</li>)}</ol>
-        <a className="underline" href={PROVIDER_HELP[app.provider].url} target="_blank" rel="noreferrer">
-          {isYouTube ? "Open Google Cloud Console" : `Open ${PROVIDERS[app.provider]} developer portal`}
-        </a>
-      </details>
-      {archived ? null : (
-        <>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label={isMetaApp ? "App ID" : "Client ID"}>
-              <Input name="client_id" required maxLength={512} autoComplete="off" disabled={busy} />
-            </Field>
-            <Field label={isMetaApp ? "App secret" : "Client secret"}>
-              <Input type="password" name="client_secret" required maxLength={4096} autoComplete="new-password" disabled={busy} />
-            </Field>
+      <details open={source !== "server"} className="text-sm">
+        <summary className="cursor-pointer font-medium text-fg-muted">
+          {source === "workspace" ? "Manage your workspace app" : "Use your own app"}
+          {source === "server" ? " (optional)" : ""}
+        </summary>
+        <form method="post" aria-labelledby={titleId} onSubmit={(event) => void save(event)} className="mt-3 grid gap-3">
+          <div className="grid gap-1.5">
+            <p className="text-caption font-medium">Authorized redirect URLs</p>
+            <ul aria-label="Authorized redirect URLs" className="grid gap-1">
+              {app.redirect_uris.map((uri) => <li key={uri}><code className="break-all text-caption">{uri}</code></li>)}
+            </ul>
           </div>
-          <Button type="submit" className="justify-self-start" disabled={busy}>
-            {busy ? "Saving…" : source === "workspace" ? "Replace credentials" : "Save credentials"}
-          </Button>
-          {feedback === "saved" ? <Notice role="status">Saved. Reconnect accounts you want to move to this app.</Notice> : null}
-          {feedback === "error" ? <Notice tone="danger" role="alert">Could not save credentials. Check your access and try again.</Notice> : null}
-        </>
-      )}
-    </form>
+          <details className="text-fg-muted">
+            <summary className="cursor-pointer font-semibold">{isYouTube ? "How to get YouTube credentials" : "How to find these credentials"}</summary>
+            <ol className="mt-2 list-decimal space-y-1 pl-5">{PROVIDER_HELP[app.provider].steps.map((step) => <li key={step}>{step}</li>)}</ol>
+            <a className="underline" href={PROVIDER_HELP[app.provider].url} target="_blank" rel="noreferrer">
+              {isYouTube ? "Open Google Cloud Console" : `Open ${PROVIDERS[app.provider]} developer portal`}
+            </a>
+          </details>
+          {archived ? null : (
+            <>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label={isMetaApp ? "App ID" : "Client ID"}>
+                  <Input name="client_id" required maxLength={512} autoComplete="off" disabled={busy} />
+                </Field>
+                <Field label={isMetaApp ? "App secret" : "Client secret"}>
+                  <Input type="password" name="client_secret" required maxLength={4096} autoComplete="new-password" disabled={busy} />
+                </Field>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button type="submit" disabled={busy}>
+                  {source === "workspace" ? "Replace credentials" : "Save credentials"}
+                </Button>
+                {source === "workspace" && !confirmingRemoval ? (
+                  <Button type="button" variant="ghost" onClick={() => setConfirmingRemoval(true)} disabled={busy}>
+                    Remove custom credentials
+                  </Button>
+                ) : null}
+              </div>
+              {confirmingRemoval ? (
+                <Notice tone="warn" title="Remove this workspace app?" actions={
+                  <>
+                    <Button type="button" variant="danger" onClick={(event) => void remove(event.currentTarget.form)} disabled={busy}>Remove</Button>
+                    <Button type="button" variant="ghost" onClick={() => setConfirmingRemoval(false)} disabled={busy}>Cancel</Button>
+                  </>
+                }>
+                  New connections use the shared Sparlby app when available. Existing accounts keep their current app until you reconnect them.
+                </Notice>
+              ) : null}
+            </>
+          )}
+        </form>
+      </details>
+      {feedback ? <Notice tone={feedback.error ? "danger" : "info"} role={feedback.error ? "alert" : "status"}>{feedback.message}</Notice> : null}
+    </div>
   );
 }

@@ -1,21 +1,35 @@
-# Runbook: connecting social accounts (Phase 1 platforms)
+# Connect social accounts
 
-Phase 1 publishes to LinkedIn (profiles and Pages), Facebook Pages, Instagram (business),
-Threads, then X (product decision 2026-11-08). Bluesky and Mastodon are Phase 2.
+Workspace owners and admins can go straight to **Accounts → Connect account**
+when the deployment provides a shared Sparlby app for that platform.
 
-Each platform needs **one developer app per deployment**. Several accounts on one
-platform connect through the same app; each account keeps its own encrypted grant
-(`social_account.credentials_ct`, bound to the workspace, purpose and row).
+To use a custom app, open **Settings → Integrations → Social OAuth apps**.
+Expand **Use your own app**, register the displayed callback URLs with the
+provider, then save the Client ID and secret. **Remove custom credentials**
+returns future connections to the shared app when one is available. Each
+connected account keeps its encrypted grant and the app it was authorized with.
+Reconnect the account to switch apps.
 
-Set the app credentials in `.env`, restart the API and workers, then connect from
-**Connected Accounts**. In sandbox mode the fake connector is used whatever is set.
+![Sparlby's optional YouTube OAuth credentials form](../../apps/web/public/docs/social-oauth-settings.png)
+
+## Shared app configuration
+
+Set the pairs you want in the API and publishing worker runtime environments
+and redeploy. For a local Compose deployment, put the credentials in `.env`.
+Leave a pair unset if workspaces should supply their own app for that platform.
+Development sandbox mode uses fake connectors.
+
+Set `MERA_PUBLIC_API_URL` to the public API origin. Copy the exact callback
+URLs shown in Settings into your developer app. Paths below are relative to
+that origin.
 
 | Platform | Variables | Redirect URI to register |
 | --- | --- | --- |
-| LinkedIn (profile, Page) | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | `{MERA_API_URL}/api/v1/social-accounts/oauth/linkedin_member/callback` and `…/linkedin_organization/callback` |
+| LinkedIn (profile, Page) | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | `/api/v1/social-accounts/oauth/linkedin_member/callback` and `…/linkedin_organization/callback` |
 | Facebook Page, Instagram | `META_APP_ID`, `META_APP_SECRET` | `…/oauth/facebook/callback`, `…/oauth/instagram/callback` |
 | Threads | `THREADS_APP_ID`, `THREADS_APP_SECRET` | `…/oauth/threads/callback` |
 | X | `X_CLIENT_ID`, `X_CLIENT_SECRET` | `…/oauth/x/callback` |
+| YouTube | `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` | `…/oauth/youtube/callback` |
 
 ## Scopes Mera asks for
 
@@ -39,6 +53,8 @@ Set the app credentials in `.env`, restart the API and workers, then connect fro
   accounts sweep.
 - **X:** OAuth 2.0 with PKCE, `tweet.read tweet.write users.read media.write
   offline.access`. The posting quota is **shared by every account on the app's tier**.
+- **YouTube:** `youtube.readonly` resolves the selected channel and `youtube.upload`
+  allows approved video uploads. [YouTube setup](youtube-publishing.md)
 
 ## Several Pages under one login
 

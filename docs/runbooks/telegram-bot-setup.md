@@ -1,5 +1,18 @@
 # Runbook: Telegram approval bot
 
+## Direct publishing for a trusted MCP API key
+
+In Sparlby, open **Settings → Developer → API keys** and enable **Direct MCP
+publishing** for the connector's key. The key must have `drafts:write` and
+`publishing:write`. Eligible posts submitted through MCP are queued without a
+Telegram card. Only enable this for a connector you trust to review posts.
+
+YouTube, named approvers, multiple required approvers, and company-page policies
+that require a second factor still use regular approval. Disabling the option
+or revoking the key also stops its direct authorizations that are still queued.
+Apply database migration `0042` and update the publishing worker before enabling
+this option on the new API.
+
 One bot serves every workspace on a deployment (docs/07 §6). A person pairs a chat once,
 and that pairing covers every workspace they belong to.
 

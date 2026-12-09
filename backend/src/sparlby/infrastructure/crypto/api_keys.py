@@ -1,6 +1,6 @@
 """API key and invitation secrets (M2.6, M2.8; docs/04 §2.4).
 
-``mera_sk_live_<random>`` in normal operation, ``mera_sk_test_`` in sandbox mode, so a key
+``sparlby_sk_live_<random>`` in normal operation, ``sparlby_sk_test_`` in sandbox mode, so a key
 is greppable by secret scanners and a sandbox key is recognisable at a glance. Only the
 SHA-256 is stored: 256-bit random secrets need no slow hash.
 """
@@ -11,14 +11,19 @@ import hashlib
 import secrets
 from datetime import timedelta
 
-KEY_PREFIX = "mera_sk_"
+KEY_PREFIX = "sparlby_sk_"
+LEGACY_KEY_PREFIX = "mera_sk_"
 INVITE_PREFIX = "mera_inv_"
-DISPLAY_PREFIX_LEN = 16
+DISPLAY_PREFIX_LEN = len(f"{KEY_PREFIX}live_") + 3
 LAST_USED_RESOLUTION = timedelta(minutes=1)
 
 
 def new_key(*, sandbox: bool) -> str:
     return f"{KEY_PREFIX}{'test' if sandbox else 'live'}_{secrets.token_urlsafe(32)}"
+
+
+def has_api_key_prefix(raw: str) -> bool:
+    return raw.startswith((KEY_PREFIX, LEGACY_KEY_PREFIX))
 
 
 def new_invitation_token() -> str:

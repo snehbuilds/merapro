@@ -204,7 +204,34 @@ export function DocsShell({
                   {section.body.map((paragraph, i) => (
                     <p key={i}>{paragraph}</p>
                   ))}
+                  {section.steps ? (
+                    <ol className="list-decimal space-y-2 pl-5">
+                      {section.steps.map((step) => <li key={step}>{step}</li>)}
+                    </ol>
+                  ) : null}
                 </div>
+
+                {section.figure ? (
+                  <figure className="mt-4">
+                    <Image
+                      src={section.figure.src}
+                      alt={section.figure.alt}
+                      width={section.figure.width}
+                      height={section.figure.height}
+                      unoptimized
+                      className="h-auto w-full rounded-xl border border-border"
+                    />
+                    <figcaption className="mt-2 text-sm text-muted-foreground">{section.figure.caption}</figcaption>
+                  </figure>
+                ) : null}
+
+                {section.links ? (
+                  <ul className="mt-3 space-y-1 text-sm">
+                    {section.links.map((link) => (
+                      <li key={link.href}><Link className="font-medium underline" href={link.href}>{link.label}</Link></li>
+                    ))}
+                  </ul>
+                ) : null}
 
                 {section.callout ? (
                   <div

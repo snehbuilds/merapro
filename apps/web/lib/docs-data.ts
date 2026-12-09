@@ -6,6 +6,9 @@ export interface DocSection {
   code?: { lang: string; filename?: string; content: string };
   endpoints?: { method: "GET" | "POST" | "PATCH" | "DELETE"; path: string; summary: string }[];
   table?: { headers: string[]; rows: string[][] };
+  steps?: string[];
+  links?: { label: string; href: string }[];
+  figure?: { src: string; alt: string; caption: string; width: number; height: number };
 }
 
 export interface DocPage {
@@ -79,9 +82,10 @@ export const DOC_PAGES: DocPage[] = [
         id: "connect-social-accounts",
         title: "2. Connect social apps & accounts",
         body: [
-          "To use your own OAuth app for LinkedIn, X, Facebook, Instagram, Threads, or YouTube, open Settings → Integrations → Social OAuth apps. Save the Client ID and Client Secret and register the exact callback URL shown by Sparlby.",
-          "Then open Accounts to authorize and connect individual social profiles, and organize them into Account Groups for staggered publishing.",
+          "Open Accounts → Connect account to use Sparlby's shared OAuth app where available. You can optionally supply a workspace app under Settings → Integrations → Social OAuth apps.",
+          "After connecting individual social profiles, organize them into Account Groups for staggered publishing.",
         ],
+        links: [{ label: "Social OAuth setup guide", href: "/docs/social-oauth" }],
       },
       {
         id: "pair-approval-channel",
@@ -95,6 +99,128 @@ export const DOC_PAGES: DocPage[] = [
         title: "4. Draft, approve, and fly",
         body: [
           "Open the Composer (or let the Research & Writer agents draft from your Discovery feeds), review each account's variant, and request approval. Once approved, the Scheduler staggers delivery across your accounts.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "social-oauth",
+    group: "Platform",
+    title: "Set up social OAuth apps",
+    description: "Connect with Sparlby’s shared developer apps, or register your own app for a workspace.",
+    sections: [
+      {
+        id: "shared-apps",
+        title: "Connect with a shared Sparlby app",
+        body: [
+          "When Sparlby provides a shared app for a platform, workspace owners and admins can go straight to Accounts → Connect account. Choose the platform, sign in with the account that manages the Page or channel, and grant the permissions you need.",
+          "Settings → Integrations → Social OAuth apps shows which app will be used for new connections and reconnections. A workspace app takes priority when you save one. Each connected account keeps its original grant until you reconnect it.",
+        ],
+        table: {
+          headers: ["Status", "What to do"],
+          rows: [
+            ["Using the shared Sparlby app", "Connect from Accounts. You can leave the optional credentials form blank."],
+            ["Using your workspace app", "Sparlby will use your saved app on the next connection or reconnection."],
+            ["No shared app configured", "A workspace owner or admin can add a custom app for this platform."],
+          ],
+        },
+      },
+      {
+        id: "workspace-app",
+        title: "Use your own developer app",
+        body: ["You need a workspace owner or admin account and access to the platform’s developer console."],
+        steps: [
+          "Open Settings → Integrations → Social OAuth apps. Find the platform and expand Use your own app.",
+          "Copy the authorized redirect URLs shown by Sparlby. Add each URL for the account types you plan to connect in your provider’s developer console. Keep the scheme, hostname, path, and trailing slash exactly as shown.",
+          "Configure the platform products and permissions described below. Copy the OAuth Client ID and Client secret, or the App ID and App secret for Meta and Threads.",
+          "Paste the two values into Sparlby and choose Save credentials. Sparlby encrypts the credentials for this workspace and clears the fields after saving.",
+          "Open Accounts → Connect account and authorize the profile, Page, or channel you intend to use. Confirm the account name on the Accounts page. Use Reconnect if an existing account should switch to the new app.",
+        ],
+        figure: {
+          src: "/docs/social-oauth-settings.png",
+          alt: "Sparlby shows a shared app for YouTube and an optional form with the callback URL, Client ID, and Client secret fields.",
+          caption: "Use your own app expands the optional fields. This example shows YouTube with a shared app already available.",
+          width: 980,
+          height: 572,
+        },
+      },
+      {
+        id: "youtube",
+        title: "YouTube",
+        body: [],
+        steps: [
+          "Create or select a Google Cloud project and enable YouTube Data API v3 in APIs & Services → Library.",
+          "Configure Branding and Audience in Google Auth Platform. For an external app in Testing, add the Google account that manages the channel as a test user.",
+          "In Data Access, add youtube.readonly and youtube.upload. In Clients, create a Web application OAuth client and add the YouTube callback from Sparlby under Authorized redirect URIs.",
+          "Save the Client ID and Client secret from that client in Sparlby. When connecting the channel, select the intended channel and grant both permissions.",
+        ],
+        links: [
+          { label: "Open Google Auth Platform", href: "https://console.cloud.google.com/auth/clients" },
+          { label: "YouTube OAuth authorization guide", href: "https://developers.google.com/youtube/data/guides/authentication" },
+        ],
+      },
+      {
+        id: "linkedin",
+        title: "LinkedIn profiles and Pages",
+        body: [
+          "Create an app in LinkedIn Developers and associate it with a LinkedIn Page you manage. In Products, request Sign In with LinkedIn using OpenID Connect and Share on LinkedIn for profile publishing. Request Community Management API access for Page publishing.",
+          "In the Auth tab, register the Sparlby URL for LinkedIn profiles, Pages, or both. Copy the Client ID and Client Secret into the LinkedIn form. Connect through an account with the required Page permissions if you publish as a Page.",
+        ],
+        links: [{ label: "Open LinkedIn Developers", href: "https://www.linkedin.com/developers/apps" }],
+      },
+      {
+        id: "meta",
+        title: "Facebook Pages and Instagram",
+        body: [
+          "Create a Meta app that supports Facebook Login and the relevant Pages and Instagram professional account APIs. For Instagram, link the professional account to a Facebook Page you manage. Sparlby connects Instagram through Facebook Login.",
+          "In Facebook Login’s Valid OAuth Redirect URIs, add the Facebook callback, the Instagram callback, or both. Copy the App ID and App secret from the Meta app settings into the Facebook and Instagram form.",
+          "Test with an account that has a role on the developer app and access to the Page. Complete Meta App Review for the requested permissions before people outside your app roles connect, where Meta requires it.",
+        ],
+        links: [{ label: "Open Meta for Developers", href: "https://developers.facebook.com/apps/" }],
+      },
+      {
+        id: "threads",
+        title: "Threads",
+        body: [
+          "In Meta for Developers, create an app with the Threads use case. Add the Sparlby Threads callback to the use case’s authorized callback URLs.",
+          "Copy the Threads App ID and Threads App Secret from that use case into Sparlby. Connect with an eligible Threads profile. Add a tester or complete app review as required by Meta.",
+        ],
+        links: [{ label: "Open the Threads API documentation", href: "https://developers.facebook.com/docs/threads/" }],
+      },
+      {
+        id: "x",
+        title: "X",
+        body: [
+          "Create an app in the X Developer Console with API access for publishing. In User authentication settings, enable OAuth 2.0 and read/write access. Choose the confidential web app option and register the callback shown by Sparlby.",
+          "Copy the OAuth 2.0 Client ID and Client Secret into the X form, then connect the X profile. Your app’s access tier and quotas apply to the accounts using it.",
+        ],
+        links: [{ label: "Open X Developer Console", href: "https://developer.x.com/en/portal/dashboard" }],
+      },
+      {
+        id: "self-hosting",
+        title: "Configure shared apps for a deployment",
+        body: [
+          "If you operate Sparlby, set the pairs below in the API and publishing worker runtime environments and redeploy both services. Set MERA_PUBLIC_API_URL to your public API origin and register the callback URLs shown in Settings with the matching developer app. Keep credentials in your server secret store.",
+          "A provider can be left unconfigured. Workspaces can add their own app for that provider, and the other platforms remain available independently.",
+        ],
+        table: {
+          headers: ["Platform", "ID variable", "Secret variable"],
+          rows: [
+            ["LinkedIn", "LINKEDIN_CLIENT_ID", "LINKEDIN_CLIENT_SECRET"],
+            ["Facebook and Instagram", "META_APP_ID", "META_APP_SECRET"],
+            ["Threads", "THREADS_APP_ID", "THREADS_APP_SECRET"],
+            ["X", "X_CLIENT_ID", "X_CLIENT_SECRET"],
+            ["YouTube", "YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET"],
+          ],
+        },
+      },
+      {
+        id: "switching-apps",
+        title: "Switch apps or troubleshoot",
+        body: [
+          "To return to the shared app, open Manage your workspace app and choose Remove custom credentials. New connections use the shared app when available. Reconnect any existing accounts you want to move to it.",
+          "If the provider reports a redirect mismatch, copy the full URL from Sparlby again and check the OAuth client you edited. If sign-in is denied, check the provider’s app mode, tester list, account roles, and requested permissions.",
+          "Bluesky uses an app password and Mastodon registers an app with your server when you connect. Configure both directly from Accounts.",
         ],
       },
     ],

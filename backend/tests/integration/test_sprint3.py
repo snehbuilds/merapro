@@ -54,16 +54,28 @@ async def _key(
 # ---------------------------------------------------------------- API keys
 
 
+@pytest.mark.parametrize("legacy", [False, True], ids=["sparlby-key", "existing-mera-key"])
 async def test_api_key_is_bound_to_workspace_scopes_and_users_only_endpoints(
-    api: httpx.AsyncClient,
+    api: httpx.AsyncClient, owner_engine: AsyncEngine, legacy: bool
 ) -> None:
     owner = await _register_login(api, "keyown")
     ws = await _create_ws(api, owner, "Keys")
     other = await _create_ws(api, owner, "Other")
     created = await _key(api, owner, ws, ["analytics:read"])
     secret = created["secret"]
-    assert secret.startswith("mera_sk_test_")  # sandbox mode
-    assert created["key"]["key_prefix"] == secret[:16]
+    assert secret.startswith("sparlby_sk_test_")  # sandbox mode
+    assert created["key"]["key_prefix"] == secret[:19]
+    if legacy:
+        secret = secret.replace("sparlby_sk_", "mera_sk_", 1)
+        async with owner_engine.begin() as conn:
+            await conn.execute(
+                text("UPDATE api_key SET key_hash = :hash, key_prefix = :prefix WHERE id = :id"),
+                {
+                    "hash": hashlib.sha256(secret.encode()).hexdigest(),
+                    "prefix": secret[:16],
+                    "id": created["key"]["id"],
+                },
+            )
 
     # Reads inside its workspace work; the listing shows only that workspace.
     assert (await api.get(f"/api/v1/workspaces/{ws}", headers=_kh(secret))).status_code == 200

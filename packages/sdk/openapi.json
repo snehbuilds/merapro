@@ -3264,6 +3264,74 @@
         }
       }
     },
+    "/api/v1/workspaces/{workspace_id}/api-keys/{key_id}/publishing": {
+      "patch": {
+        "tags": [
+          "workspaces"
+        ],
+        "summary": "Set Api Key Publishing",
+        "operationId": "set_api_key_publishing_api_v1_workspaces__workspace_id__api_keys__key_id__publishing_patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workspace Id"
+            }
+          },
+          {
+            "name": "key_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Key Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiKeyPublishingIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeyOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/workspaces/{workspace_id}/api-keys/{key_id}": {
       "delete": {
         "tags": [
@@ -4110,6 +4178,60 @@
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "default": {
+            "description": "Error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Clear Oauth App",
+        "operationId": "clear_oauth_app_api_v1_workspaces__workspace_id__social_oauth_apps__provider__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Workspace Id"
+            }
+          },
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/OAuthProvider"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthAppOut"
+                }
+              }
+            }
           },
           "default": {
             "description": "Error envelope",
@@ -18241,6 +18363,11 @@
               }
             ],
             "title": "Expires In Days"
+          },
+          "mcp_direct_publish": {
+            "type": "boolean",
+            "title": "Mcp Direct Publish",
+            "default": false
           }
         },
         "type": "object",
@@ -18317,6 +18444,11 @@
               }
             ],
             "title": "Revoked At"
+          },
+          "mcp_direct_publish": {
+            "type": "boolean",
+            "title": "Mcp Direct Publish",
+            "default": false
           }
         },
         "type": "object",
@@ -18332,6 +18464,19 @@
           "revoked_at"
         ],
         "title": "ApiKeyOut"
+      },
+      "ApiKeyPublishingIn": {
+        "properties": {
+          "mcp_direct_publish": {
+            "type": "boolean",
+            "title": "Mcp Direct Publish"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mcp_direct_publish"
+        ],
+        "title": "ApiKeyPublishingIn"
       },
       "ApprovalRequestList": {
         "properties": {

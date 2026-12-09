@@ -37,7 +37,7 @@ def bearer(scope: Scope) -> str | None:
 def principal_key(scope: Scope, *, secret: str) -> str:
     credential = bearer(scope)
     if credential:
-        if credential.startswith(api_keys.KEY_PREFIX):
+        if api_keys.has_api_key_prefix(credential):
             return "key:" + hashlib.sha256(credential.encode()).hexdigest()[:32]
         try:
             return f"user:{tokens.decode_access_token(credential, secret=secret).user_id}"

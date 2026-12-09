@@ -105,9 +105,16 @@ def test_production_findings(
     assert fragment in check.detail
 
 
-def test_no_platform_at_all_fails_outside_sandbox() -> None:
+def test_shared_platform_apps_are_optional() -> None:
     settings = make(**{**LIVE, "linkedin_client_id": None, "linkedin_client_secret": None})
-    assert by_name(config_checks(settings, KEYS))["platforms/any"].status == "fail"
+    assert by_name(config_checks(settings, KEYS))["platforms/any"].status == "warn"
+
+
+def test_youtube_shared_app_reports_its_callback() -> None:
+    settings = make(**{**LIVE, "youtube_client_id": "yt-id", "youtube_client_secret": "yt-secret"})
+    check = by_name(config_checks(settings, KEYS))["platforms/YouTube"]
+    assert check.status == "ok"
+    assert "/api/v1/social-accounts/oauth/youtube/callback" in check.detail
 
 
 # ---------------------------------------------------------------- live probes

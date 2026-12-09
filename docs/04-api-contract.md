@@ -71,12 +71,13 @@ POST /api/v1/auth/device/token       { device_code }       -> token pair, or 400
 For integrations, CI, and the MCP server's service-to-service path.
 
 ```
-Authorization: Bearer mera_sk_live_<random>
+Authorization: Bearer sparlby_sk_live_<random>
 ```
 
 Keys are workspace-scoped, carry an explicit scope list, are stored only as a hash, and
 are shown exactly once at creation. The prefix is deliberately greppable so a leaked key
 is findable in secret scanners.
+Previously issued `mera_sk_` keys continue to authenticate.
 
 ### 2.5 Scopes
 

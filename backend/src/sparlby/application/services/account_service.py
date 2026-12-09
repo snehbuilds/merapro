@@ -223,11 +223,12 @@ class AccountService(WorkspaceScopedService):
             return {
                 provider: "workspace"
                 if provider in workspace.oauth_apps_ct
-                else "server"
-                if platforms[0] in self._connectors
-                else "missing"
-                for provider, platforms in PROVIDER_PLATFORMS.items()
+                else self._default_oauth_app_source(provider)
+                for provider in PROVIDER_PLATFORMS
             }
+
+    def _default_oauth_app_source(self, provider: OAuthProvider) -> Literal["server", "missing"]:
+        return "server" if PROVIDER_PLATFORMS[provider][0] in self._connectors else "missing"
 
     async def save_oauth_app(
         self,
@@ -261,6 +262,38 @@ class AccountService(WorkspaceScopedService):
                     after={"provider": provider.value},
                 ),
             )
+
+    async def clear_oauth_app(
+        self,
+        user: AuthenticatedUser,
+        workspace_id: uuid.UUID,
+        provider: OAuthProvider,
+        meta: RequestMeta,
+    ) -> Literal["server", "missing"]:
+        self._require_human(user)
+        async with self._tx(user, workspace_id, meta) as session:
+            principal = await load_user_principal(session, user, workspace_id)
+            rbac.require(principal, Permission.MANAGE_WORKSPACE, workspace_id)
+            workspace = await session.get(Workspace, workspace_id, with_for_update=True)
+            if workspace is None:
+                raise AssertionError
+            self._ensure_writable(workspace)
+            apps = dict(workspace.oauth_apps_ct)
+            if apps.pop(provider, None) is not None:
+                workspace.oauth_apps_ct = apps
+                await record(
+                    session,
+                    self._actor_entry(
+                        user,
+                        meta,
+                        "workspace.oauth_app_cleared",
+                        workspace_id=workspace_id,
+                        subject_type="workspace",
+                        subject_id=workspace_id,
+                        after={"provider": provider.value},
+                    ),
+                )
+        return self._default_oauth_app_source(provider)
 
     # ------------------------------------------------------------------ connect
 

@@ -13,7 +13,7 @@ from typing import Annotated, Any, Generic, Literal, TypeVar
 from fastapi import APIRouter, Query, status
 from pydantic import BaseModel, EmailStr, Field
 
-from sparlby.api.deps import Access, CurrentUser, Meta, Security, Workspaces
+from sparlby.api.deps import Access, CurrentUser, HumanUser, Meta, Security, Workspaces
 from sparlby.application.services.principals import load_user_principal
 from sparlby.application.services.workspace_service import MemberView, WorkspaceView
 from sparlby.application.settings_model import LevelSettings
@@ -79,6 +79,11 @@ class ApiKeyIn(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     scopes: list[str] = Field(min_length=1, max_length=32)
     expires_in_days: int | None = None
+    mcp_direct_publish: bool = False
+
+
+class ApiKeyPublishingIn(BaseModel):
+    mcp_direct_publish: bool
 
 
 class ApiKeyOut(BaseModel):
@@ -91,6 +96,7 @@ class ApiKeyOut(BaseModel):
     expires_at: datetime | None
     last_used_at: datetime | None
     revoked_at: datetime | None
+    mcp_direct_publish: bool = False
 
 
 class ApiKeyCreatedOut(BaseModel):
@@ -351,10 +357,26 @@ async def create_api_key(
         name=body.name,
         scopes=body.scopes,
         expires_in_days=body.expires_in_days,
+        mcp_direct_publish=body.mcp_direct_publish,
     )
     return ApiKeyCreatedOut(
         key=ApiKeyOut.model_validate(created.key, from_attributes=True), secret=created.secret
     )
+
+
+@router.patch("/{workspace_id}/api-keys/{key_id}/publishing", response_model=ApiKeyOut)
+async def set_api_key_publishing(
+    workspace_id: uuid.UUID,
+    key_id: uuid.UUID,
+    body: ApiKeyPublishingIn,
+    user: HumanUser,
+    svc: Access,
+    meta: Meta,
+) -> ApiKeyOut:
+    key = await svc.set_api_key_publishing(
+        user, workspace_id, key_id, meta, enabled=body.mcp_direct_publish
+    )
+    return ApiKeyOut.model_validate(key, from_attributes=True)
 
 
 @router.delete("/{workspace_id}/api-keys/{key_id}", status_code=status.HTTP_204_NO_CONTENT)

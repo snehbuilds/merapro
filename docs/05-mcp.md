@@ -1133,7 +1133,7 @@ Claude Desktop, stdio:
       "args": ["mera-mcp"],
       "env": {
         "MERA_API_URL": "https://mera.example.com/api/v1",
-        "MERA_API_KEY": "mera_sk_live_...",
+        "MERA_API_KEY": "sparlby_sk_live_...",
         "MERA_DEFAULT_WORKSPACE_ID": "..."
       }
     }

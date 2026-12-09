@@ -24,7 +24,7 @@ const guides: { id: ScreenId; steps: string[] }[] = [
   { id: "mcp", steps: ["Create a client credential and copy it when shown; it cannot be recovered later.", "Configure the Sparlby MCP server URL and credential in your assistant, then test tool discovery.", "Review tool permissions and approval requests before allowing external actions; revoke unused clients."] },
   { id: "team", steps: ["Invite members and assign a role appropriate to their work.", "Review memberships and account access, then remove access when someone leaves."] },
   { id: "audit", steps: ["Filter events by action, actor or date.", "Open an event to inspect the recorded change and its source."] },
-  { id: "settings", steps: ["Update workspace name, time zone and other workspace defaults.", "In social app credentials, choose the platform, copy its client ID and secret from its developer console, and save them here. Use the callback URL displayed in Sparlby exactly.", "Create API keys for integrations, configure security settings, and review the danger zone before archiving a workspace."] },
+  { id: "settings", steps: ["Update workspace name, time zone and other workspace defaults.", "Use Integrations to add an optional custom OAuth app. If Sparlby has a shared app for the platform, you can connect directly from Accounts.", "Create API keys for integrations, configure security settings, and review the danger zone before archiving a workspace."] },
 ];
 
 export default async function DocsPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -57,12 +57,14 @@ export default async function DocsPage({ params }: { params: Promise<{ slug: str
       </section>
       <section id="platform-keys" className="max-w-5xl scroll-mt-6 rounded-lg border border-border bg-surface p-5">
         <h2 className="text-lg font-semibold">Social platform client keys</h2>
+        <p className="mt-3 text-sm text-fg-muted">Shared Sparlby apps are used by default when available. The workspace credentials below are optional.</p>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-fg-muted">
           <li>Open <Link className="underline" href={`/w/${slug}/settings/integrations`}>Settings → Integrations</Link>. Find your platform under Social OAuth apps and copy the callback URL shown by Sparlby.</li>
           <li>In that platform&apos;s official developer console, create an app for the appropriate product, enable its sign-in or publishing permissions, and add the Sparlby callback URL exactly.</li>
           <li>Copy its client ID (sometimes called App ID or Key) and client secret (sometimes App Secret). Paste both in Sparlby and save. Keep the secret private.</li>
           <li>Open Accounts, connect a social account, complete the provider consent screen, and verify the connection in Sparlby. If approval or review is required by the platform, complete that in its console.</li>
         </ol>
+        <Link className="mt-4 inline-block text-sm font-medium underline" href="/docs/social-oauth">See the illustrated OAuth setup guide</Link>
       </section>
     </main>
   </>;

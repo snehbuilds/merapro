@@ -34,6 +34,7 @@ from sparlby.mcp.server import MODERN
 from sparlby.mcp.stdio import serve
 from sparlby.mcp.tools import TOOLS
 from tests.integration.test_accounts_m3 import _app, _connect, _setup
+from tests.integration.test_approvals_m6 import _publishable
 from tests.integration.test_drafting_m5 import CapturingDeferrer, _group, _run_queued, deferrer  # noqa: F401
 from tests.integration.test_identity_m2 import PASSWORD, _h
 from tests.integration.test_ingest_m4 import _sm
@@ -124,6 +125,115 @@ def test_no_tool_approves_resumes_or_reveals() -> None:
         assert "pin" not in json.dumps(d["inputSchema"]).lower()
     stop = next(t for t in TOOLS if t.name == "stop_automation")
     assert "engaged" not in stop.input_schema["properties"]  # it can only stop
+
+
+async def test_direct_publishing_is_key_specific_and_can_be_withdrawn(
+    api: httpx.AsyncClient,
+    mcp: httpx.AsyncClient,
+    quiet: CapturingDeferrer,
+) -> None:
+    owner, ws = await _setup(api, "mcp-direct")
+    account = (await _connect(api, owner, ws, "x", handle=f"direct_{ws[-6:]}"))["connected"]
+    key_url = f"/api/v1/workspaces/{ws}/api-keys"
+    scopes = ["drafts:read", "drafts:write", "publishing:write"]
+    created = await api.post(key_url, headers=_h(owner), json={"name": "Muse.ai", "scopes": scopes})
+    assert created.status_code == 201, created.text
+    key = created.json()
+    assert key["key"]["mcp_direct_publish"] is False
+    settings_url = f"{key_url}/{key['key']['id']}/publishing"
+    change = {"mcp_direct_publish": True}
+    assert (
+        await api.patch(
+            settings_url,
+            headers={"Authorization": f"Bearer {key['secret']}"},
+            json=change,
+        )
+    ).status_code == 403
+    enabled = await api.patch(settings_url, headers=_h(owner), json=change)
+    assert enabled.status_code == 200, enabled.text
+    assert enabled.json()["mcp_direct_publish"] is True
+
+    secondary = await _key(api, owner, ws, scopes)
+    plain = await call(
+        mcp,
+        secondary,
+        "create_post",
+        {
+            "body": "Three reasons our community garden switched to drip irrigation this summer.",
+            "social_account_ids": [account],
+            "publish_mode": "immediate",
+        },
+    )
+    assert plain["isError"] is False, plain
+    assert plain["structuredContent"]["approval_state"] == "pending"
+    assert any(c["task"] == "approvals:dispatch" and c["kind"] == "card" for c in quiet.calls)
+    quiet.calls.clear()
+
+    direct = await call(
+        mcp,
+        key["secret"],
+        "create_post",
+        {
+            "body": "The summer reading club just opened registration at the town library.",
+            "social_account_ids": [account],
+            "publish_mode": "immediate",
+        },
+    )
+    assert direct["isError"] is False, direct
+    result = direct["structuredContent"]
+    assert result["approval_state"] == "approved"
+    assert not any(c["task"] == "approvals:dispatch" and c["kind"] == "card" for c in quiet.calls)
+    req = await api.get(
+        f"/api/v1/workspaces/{ws}/approval-requests/{result['approval_request_id']}",
+        headers=_h(owner),
+    )
+    assert req.json()["decisions"][0]["channel_type"] == "system"
+    variant_id = req.json()["variants"][0]["post_variant_id"]
+    assert await _publishable(api, ws, variant_id) is None
+    workspace_url = f"/api/v1/workspaces/{ws}"
+    stricter = await api.patch(
+        workspace_url, headers=_h(owner), json={"settings": {"required_approvers": 2}}
+    )
+    assert stricter.status_code == 200, stricter.text
+    assert await _publishable(api, ws, variant_id) == "mcp_publishing_withdrawn"
+    protected = await call(
+        mcp,
+        key["secret"],
+        "create_post",
+        {
+            "body": "Next week's neighborhood workshop will cover bicycle repairs.",
+            "social_account_ids": [account],
+            "publish_mode": "immediate",
+        },
+    )
+    assert protected["isError"] is False, protected
+    assert protected["structuredContent"]["approval_state"] == "pending"
+    relaxed = await api.patch(
+        workspace_url, headers=_h(owner), json={"settings": {"required_approvers": 1}}
+    )
+    assert relaxed.status_code == 200, relaxed.text
+
+    response = await api.patch(settings_url, headers=_h(owner), json={"mcp_direct_publish": False})
+    assert response.status_code == 200, response.text
+    assert await _publishable(api, ws, variant_id) == "mcp_publishing_withdrawn"
+    assert (await api.patch(settings_url, headers=_h(owner), json=change)).status_code == 200
+    assert await _publishable(api, ws, variant_id) == "mcp_publishing_withdrawn"
+
+    rest = await call(
+        mcp,
+        key["secret"],
+        "create_post",
+        {
+            "body": "We are adding an evening bus route from the station.",
+            "social_account_ids": [account],
+        },
+    )
+    path = f"/api/v1/workspaces/{ws}/post-sets/{rest['structuredContent']['post_set_id']}"
+    submitted = await api.post(
+        f"{path}/request-approval", headers={"Authorization": f"Bearer {key['secret']}"}
+    )
+    assert submitted.status_code == 201, submitted.text
+    assert submitted.json()["state"] == "pending"
 
 
 async def test_draft_from_a_link_and_send_for_approval(

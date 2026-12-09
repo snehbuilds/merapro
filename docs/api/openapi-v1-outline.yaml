@@ -1003,7 +1003,7 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: A user JWT access token, or a workspace API key prefixed `mera_sk_`.
+      description: A user JWT access token, or a workspace API key prefixed `sparlby_sk_`. Previously issued `mera_sk_` keys are also accepted.
     oauth2:
       type: oauth2
       description: Used by the MCP server. Scopes mirror API key scopes.

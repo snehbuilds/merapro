@@ -303,6 +303,10 @@ export type ApiKeyIn = {
      * Expires In Days
      */
     expires_in_days?: number | null;
+    /**
+     * Mcp Direct Publish
+     */
+    mcp_direct_publish?: boolean;
 };
 
 /**
@@ -345,6 +349,20 @@ export type ApiKeyOut = {
      * Revoked At
      */
     revoked_at: string | null;
+    /**
+     * Mcp Direct Publish
+     */
+    mcp_direct_publish?: boolean;
+};
+
+/**
+ * ApiKeyPublishingIn
+ */
+export type ApiKeyPublishingIn = {
+    /**
+     * Mcp Direct Publish
+     */
+    mcp_direct_publish: boolean;
 };
 
 /**
@@ -9106,6 +9124,40 @@ export type CreateApiKeyResponses = {
 
 export type CreateApiKeyResponse = CreateApiKeyResponses[keyof CreateApiKeyResponses];
 
+export type SetApiKeyPublishingData = {
+    body: ApiKeyPublishingIn;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        /**
+         * Key Id
+         */
+        key_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/api-keys/{key_id}/publishing';
+};
+
+export type SetApiKeyPublishingErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type SetApiKeyPublishingError = SetApiKeyPublishingErrors[keyof SetApiKeyPublishingErrors];
+
+export type SetApiKeyPublishingResponses = {
+    /**
+     * Successful Response
+     */
+    200: ApiKeyOut;
+};
+
+export type SetApiKeyPublishingResponse = SetApiKeyPublishingResponses[keyof SetApiKeyPublishingResponses];
+
 export type RevokeApiKeyData = {
     body?: never;
     path: {
@@ -9575,6 +9627,37 @@ export type ListOauthAppsResponses = {
 };
 
 export type ListOauthAppsResponse = ListOauthAppsResponses[keyof ListOauthAppsResponses];
+
+export type ClearOauthAppData = {
+    body?: never;
+    path: {
+        /**
+         * Workspace Id
+         */
+        workspace_id: string;
+        provider: OAuthProvider;
+    };
+    query?: never;
+    url: '/api/v1/workspaces/{workspace_id}/social-oauth-apps/{provider}';
+};
+
+export type ClearOauthAppErrors = {
+    /**
+     * Error envelope
+     */
+    default: ErrorEnvelope;
+};
+
+export type ClearOauthAppError = ClearOauthAppErrors[keyof ClearOauthAppErrors];
+
+export type ClearOauthAppResponses = {
+    /**
+     * Successful Response
+     */
+    200: OAuthAppOut;
+};
+
+export type ClearOauthAppResponse = ClearOauthAppResponses[keyof ClearOauthAppResponses];
 
 export type SaveOauthAppData = {
     body: OAuthAppInWritable;

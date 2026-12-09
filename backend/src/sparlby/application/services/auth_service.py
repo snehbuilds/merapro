@@ -689,7 +689,7 @@ class AuthService:
     # ---- access token verification ----
 
     async def authenticate(self, access_token: str, *, via_mcp: bool = False) -> AuthenticatedUser:
-        if access_token.startswith(api_keys.KEY_PREFIX):
+        if api_keys.has_api_key_prefix(access_token):
             return await self._authenticate_api_key(access_token)
         if access_token.startswith("mera_mcp_"):
             # An MCP token's audience is the MCP server (RFC 8707): the REST API takes it
