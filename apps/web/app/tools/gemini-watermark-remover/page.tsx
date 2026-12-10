@@ -31,7 +31,7 @@ export default async function GeminiWatermarkRemoverPage() {
         [data-slot="provably-header"] nav > ul { display: flex !important; }
         [data-slot="provably-header"] nav > div:last-of-type { display: flex !important; }
         [data-slot="provably-header"] nav > div:last-of-type a { display: inline-flex !important; }
-        [data-slot="provably-header"] nav > ul button { border: 0 !important; background: transparent !important; border-radius: 999px !important; padding: 8px 14px !important; color: #292323 !important; font: 500 14.5px/1.2 Manrope, system-ui, sans-serif !important; }
+        [data-slot="provably-header"] nav > ul a, [data-slot="provably-header"] nav > ul button { border: 0 !important; background: transparent !important; border-radius: 999px !important; padding: 8px 14px !important; color: #292323 !important; font: 500 14.5px/1.2 Manrope, system-ui, sans-serif !important; }
         [data-slot="provably-header"] nav > ul button:hover, [data-slot="provably-header"] nav > ul button[aria-expanded="true"] { background: #f9e4df !important; }
       }`}</style>
       <div className="gemini-react-tool" dangerouslySetInnerHTML={{ __html: tool.body }} />
