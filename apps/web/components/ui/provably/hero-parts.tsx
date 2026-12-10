@@ -586,7 +586,7 @@ export const HeroNavbar = () => {
     }
   }, [menuOpen])
 
-  const activeLink = NAV_LINKS.find(l => l.label === openDropdown && l.items?.length)
+  const activeLink = NAV_LINKS.find(l => l.label === openDropdown)
 
   return (
     <motion.header
@@ -644,11 +644,6 @@ export const HeroNavbar = () => {
             {BRAND.name}
           </span>
         </a>
-        {BRAND.badge ? (
-          <a href={BRAND.badge.href} className='hidden items-center rounded-full border border-[#d8cefb] bg-[#f4f0ff] px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.08em] text-[#48379c] transition hover:border-[#a592e5] hover:bg-[#eeebfb] sm:inline-flex'>
-            {BRAND.badge.label}
-          </a>
-        ) : null}
         </div>
         <div className='flex items-center gap-2 lg:justify-self-end'>
           {NAV_CTA ? (
@@ -673,7 +668,7 @@ export const HeroNavbar = () => {
           </button>
         </div>
         <AnimatePresence>
-          {activeLink?.items ? (
+          {activeLink?.items?.length ? (
             <motion.div
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
@@ -697,7 +692,7 @@ export const HeroNavbar = () => {
                         <span className={cn('grid size-9 shrink-0 place-items-center rounded-xl', item.tint)}>{item.icon}</span>
                       ) : null}
                       <span className='min-w-0'>
-                        <span className='block text-sm font-semibold leading-tight text-[#292323]'>{item.title}</span>
+                        <span className='flex items-center gap-1.5 text-sm font-semibold leading-tight text-[#292323]'>{item.title}{item.badge ? <span className='rounded-full bg-[#eeebfb] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wide text-[#5540b8]'>{item.badge}</span> : null}</span>
                         <span className='mt-0.5 block text-xs leading-snug text-[#5a4f4f]'>{item.desc}</span>
                       </span>
                     </a>

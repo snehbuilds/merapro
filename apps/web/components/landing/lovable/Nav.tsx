@@ -39,22 +39,6 @@ interface MenuItem {
 
 const PRODUCT_ITEMS: MenuItem[] = [
   {
-    title: "AI Content Tag Remover",
-    desc: "Free, private image cleanup in your browser",
-    href: "/tools/ai-content-tag-remover",
-    icon: Sparkles,
-    tint: "bg-[#E3F0E7] text-[#22704A]",
-    badge: "New",
-  },
-  {
-    title: "Gemini Watermark Remover",
-    desc: "Free local tool for Gemini-generated images",
-    href: "/tools/gemini-watermark-remover.html",
-    icon: Sparkles,
-    tint: "bg-[#E3EAF6] text-[#24549E]",
-    badge: "New",
-  },
-  {
     title: "Research & Discovery",
     desc: "Monitor feeds and build cited briefs",
     href: "#product",
@@ -195,9 +179,9 @@ const MENUS: Record<DropdownKey, { label: string; items: MenuItem[]; cols: 1 | 2
     footer: { label: "Read the quickstart guide", href: "/docs/quickstart" },
   },
   resources: {
-    label: "Resources",
+    label: "Tools",
     items: RESOURCES_ITEMS,
-    cols: 2,
+    cols: 1,
     footer: { label: "Browse full documentation", href: "/docs" },
   },
 };
@@ -273,15 +257,6 @@ export function Nav() {
       >
         <div className="flex min-w-0 items-center gap-2.5">
           <Wordmark />
-          <Link
-            href="/tools/ai-content-tag-remover"
-            onClick={() => setOpenMenu(null)}
-            className="group inline-flex items-center gap-1.5 rounded-full border border-[#d8cefb] bg-[#f4f0ff] px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[#48379c] transition hover:border-[#a592e5] hover:bg-[#eeebfb]"
-            aria-label="New free Sparlby tools"
-          >
-            <span className="size-1.5 rounded-full bg-[#5540b8]" aria-hidden="true" />
-            <span>New · Free tools</span>
-          </Link>
         </div>
 
         {/* Center pill nav */}

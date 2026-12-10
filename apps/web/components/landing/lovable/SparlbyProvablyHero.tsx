@@ -16,7 +16,6 @@ export const SPARLBY_BRAND: NonNullable<ProvablyProps["brand"]> = {
   name: "sparlby",
   href: "/",
   logoSrc: "/brand/sparlby-mark.png",
-  badge: { label: "New · Free tools", href: "/tools/ai-content-tag-remover" },
 };
 
 export const SPARLBY_NAV_LINKS: ProvablyLink[] = [
@@ -25,20 +24,6 @@ export const SPARLBY_NAV_LINKS: ProvablyLink[] = [
     href: "/#product",
     cols: 2,
     items: [
-      {
-        title: "AI Content Tag Remover",
-        desc: "Free, private image cleanup in your browser",
-        href: "/tools/ai-content-tag-remover",
-        icon: <Sparkles className="size-4" />,
-        tint: "bg-[#E3F0E7] text-[#22704A]",
-      },
-      {
-        title: "Gemini Watermark Remover",
-        desc: "Free local tool for Gemini-generated images",
-        href: "/tools/gemini-watermark-remover.html",
-        icon: <Sparkles className="size-4" />,
-        tint: "bg-[#E3EAF6] text-[#24549E]",
-      },
       {
         title: "Research & Discovery",
         desc: "Monitor feeds and build cited briefs",
@@ -128,9 +113,9 @@ export const SPARLBY_NAV_LINKS: ProvablyLink[] = [
     footer: { label: "Read the quickstart guide", href: "/docs/quickstart" },
   },
   {
-    label: "Resources",
-    href: "/docs",
-    cols: 2,
+    label: "Tools",
+    href: "/tools/ai-content-tag-remover",
+    cols: 1,
     items: [
       {
         title: "AI Content Tag Remover",
@@ -138,6 +123,7 @@ export const SPARLBY_NAV_LINKS: ProvablyLink[] = [
         href: "/tools/ai-content-tag-remover",
         icon: <Sparkles className="size-4" />,
         tint: "bg-[#E3F0E7] text-[#22704A]",
+        badge: "New",
       },
       {
         title: "Gemini Watermark Remover",
@@ -145,34 +131,7 @@ export const SPARLBY_NAV_LINKS: ProvablyLink[] = [
         href: "/tools/gemini-watermark-remover.html",
         icon: <Sparkles className="size-4" />,
         tint: "bg-[#E3EAF6] text-[#24549E]",
-      },
-      {
-        title: "Documentation",
-        desc: "Guides, quickstart & architecture",
-        href: "/docs",
-        icon: <FileSearch className="size-4" />,
-        tint: "bg-[#F9E4DF] text-[#A51D35]",
-      },
-      {
-        title: "REST API Reference",
-        desc: "Endpoints, auth & error envelopes",
-        href: "/docs/api",
-        icon: <Workflow className="size-4" />,
-        tint: "bg-[#FCE8D5] text-[#C2590A]",
-      },
-      {
-        title: "TypeScript SDK",
-        desc: "Typed client for BFF & server apps",
-        href: "/docs/sdk",
-        icon: <PenLine className="size-4" />,
-        tint: "bg-[#E3EAF6] text-[#24549E]",
-      },
-      {
-        title: "llms.txt Index",
-        desc: "Machine-readable docs for AI agents",
-        href: "/llms.txt",
-        icon: <Sparkles className="size-4" />,
-        tint: "bg-[#E3F0E7] text-[#22704A]",
+        badge: "New",
       },
     ],
     footer: { label: "Browse full documentation", href: "/docs" },

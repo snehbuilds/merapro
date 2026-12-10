@@ -6,6 +6,7 @@ export interface ProvablyDropdownItem {
   href: string
   icon?: ReactNode
   tint?: string
+  badge?: string
 }
 
 export interface ProvablyLink {
