@@ -302,6 +302,10 @@
           </div>
 
           <div class="row hidden" id="videoOptions">
+            <div class="ctl">
+              <label for="strengthRange">Removal strength <output id="strengthOut">0.60×</output></label>
+              <input type="range" id="strengthRange" min="0.05" max="1.50" step="0.01" value="0.60" />
+            </div>
             <div class="field">
               <label for="bitrate">Video quality</label>
               <select id="bitrate">
@@ -365,6 +369,7 @@
       var fileInput = $("fileInput"), statusEl = $("status");
       var sizeRange = $("sizeRange"), rightRange = $("rightRange"), bottomRange = $("bottomRange");
       var sizeOut = $("sizeOut"), rightOut = $("rightOut"), bottomOut = $("bottomOut");
+      var strengthRange = $("strengthRange"), strengthOut = $("strengthOut"), redetectBtn = $("redetectBtn");
       var actionBtn = $("actionBtn"), cancelBtn = $("cancelBtn"), resetBtn = $("resetBtn");
 
       var state = {
@@ -447,6 +452,9 @@
 
       /* ---------- core math ---------- */
       var ALPHA_THRESHOLD = 0.002, MAX_ALPHA = 0.99;
+      var VIDEO_DEFAULT_STRENGTH = 0.60, VIDEO_MAX_STRENGTH = 1.50;
+      var DETECTION_SIZES = [32, 40, 48, 56, 64, 72, 80, 96, 112, 128, 144, 160];
+      var DETECTION_MARGINS = [0, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 128, 144, 160, 192];
       function removeFromRegion(imageData, alphaMap) {
         var d = imageData.data;
         for (var i = 0; i < alphaMap.length; i++) {
@@ -507,13 +515,13 @@
         if (kind === "video") {
           // Verified on a 720x1280 Gemini clip: 48px logo, 96px margins.
           var scale = Math.min(W, H) / 720;
-          return { size: Math.round(48 * scale), right: Math.round(96 * scale), bottom: Math.round(96 * scale) };
+          return { size: Math.round(48 * scale), right: Math.round(96 * scale), bottom: Math.round(96 * scale), strength: VIDEO_DEFAULT_STRENGTH };
         }
         if (W > 1024 && H > 1024) return { size: 96, right: 64, bottom: 64 };
         return { size: 48, right: 32, bottom: 32 };
       }
 
-      function detect(canvas, kind) {
+      function detectImage(canvas) {
         var W = canvas.width, H = canvas.height;
         var ctx = canvas.getContext("2d", { willReadFrequently: true });
         var data = ctx.getImageData(0, 0, W, H).data;
@@ -522,9 +530,16 @@
           var o = i * 4;
           gray[i] = 0.299 * data[o] + 0.587 * data[o + 1] + 0.114 * data[o + 2];
         }
+        return findWatermark(W, H, "image", function (x, y, size, map) {
+          return regionScore(gray, W, H, x, y, size, map);
+        });
+      }
+
+      function findWatermark(W, H, kind, scoreRegion) {
+        var isVideo = kind === "video";
         var def = catalogDefault(kind, W, H);
-        var sizes = [32, 40, 48, 56, 64, 72, 80, 96, 112, 128, 144, 160];
-        var margins = [0, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 128, 144, 160, 192];
+        var sizes = DETECTION_SIZES.slice();
+        var margins = DETECTION_MARGINS.slice();
         if (sizes.indexOf(def.size) < 0) sizes.push(def.size);
         if (margins.indexOf(def.right) < 0) margins.push(def.right);
 
@@ -534,38 +549,38 @@
         });
         return Promise.all(jobs).then(function () {
           var best = null;
+          function consider(size, right, bottom, map, prior) {
+            var x = W - right - size, y = H - bottom - size;
+            if (x < 0 || y < 0 || right < 0 || bottom < 0) return;
+            var score = scoreRegion(x, y, size, map) + prior;
+            if (!best || score > best.score) best = { size: size, right: right, bottom: bottom, score: score };
+          }
           sizes.forEach(function (size) {
             if (size >= Math.min(W, H) * 0.6) return;
             var map = getAlphaMapSync(size);
             if (!map) return;
             margins.forEach(function (m) {
-              var x = W - m - size, y = H - m - size;
-              if (x < 0 || y < 0) return;
-              var score = regionScore(gray, W, H, x, y, size, map);
-              if (size === def.size && m === def.right) score += 0.12; // catalog prior
-              if (!best || score > best.score) best = { size: size, right: m, bottom: m, score: score };
+              var prior = !isVideo && size === def.size && m === def.right ? 0.12 : 0;
+              consider(size, m, m, map, prior);
             });
           });
           // Local refinement around the winner (unequal margins, small offsets).
           if (best && best.score > 0) {
             var base = best;
+            var offsets = isVideo ? [-4, -2, -1, 0, 1, 2, 4] : [-6, -3, 0, 3, 6];
             [-4, -2, 0, 2, 4].forEach(function (ds) {
               var size = base.size + ds;
               if (size < 12) return;
               var map = getAlphaMapSync(size);
               if (!map) return;
-              [-6, -3, 0, 3, 6].forEach(function (dr) {
-                [-6, -3, 0, 3, 6].forEach(function (db) {
-                  var right = base.right + dr, bottom = base.bottom + db;
-                  var x = W - right - size, y = H - bottom - size;
-                  if (x < 0 || y < 0 || right < 0 || bottom < 0) return;
-                  var score = regionScore(gray, W, H, x, y, size, map);
-                  if (score > best.score) best = { size: size, right: right, bottom: bottom, score: score };
+              offsets.forEach(function (dr) {
+                offsets.forEach(function (db) {
+                  consider(size, base.right + dr, base.bottom + db, map, 0);
                 });
               });
             });
           }
-          if (!best || best.score <= 0.05) {
+          if (!best || best.score <= (isVideo ? 0.48 : 0.05)) {
             return { config: def, detected: false, score: best ? best.score : 0 };
           }
           return { config: { size: best.size, right: best.right, bottom: best.bottom }, detected: true, score: best.score };
@@ -588,6 +603,10 @@
         sizeOut.textContent = c.size + " px";
         rightOut.textContent = c.right + " px";
         bottomOut.textContent = c.bottom + " px";
+        if (state.kind === "video") {
+          strengthRange.value = c.strength;
+          strengthOut.textContent = Number(strengthRange.value).toFixed(2) + "×";
+        }
         updateBox();
       }
       function updateBox() {
@@ -621,6 +640,8 @@
         $("videoOptions").classList.toggle("hidden", kind !== "video");
         actionBtn.classList.remove("hidden");
         resetBtn.classList.remove("hidden");
+        actionBtn.disabled = false;
+        redetectBtn.disabled = false;
         actionBtn.textContent = kind === "image" ? "Download clean image" : "Remove watermark from video";
       }
 
@@ -691,7 +712,7 @@
           $("fileMeta").innerHTML = "<b>" + escapeHtml(file.name) + "</b><br>" +
             state.width + " × " + state.height + " · " + fmtBytes(file.size);
           setStatus("Detecting watermark…");
-          detect(c, "image").then(function (res) {
+          detectImage(c).then(function (res) {
             state.config = res.config; state.detected = res.detected; state.score = res.score;
             syncControls();
             return applyToImage();
@@ -759,49 +780,138 @@
         } catch (e) { return false; }
       }
 
-      function captureVideoFrame() {
-        var c = document.createElement("canvas");
-        c.width = videoEl.videoWidth; c.height = videoEl.videoHeight;
-        c.getContext("2d", { willReadFrequently: true }).drawImage(videoEl, 0, 0);
-        return c;
-      }
       function seekVideo(t) {
+        if (videoEl.currentTime === t && !videoEl.seeking && videoEl.readyState >= 2) return Promise.resolve();
         return new Promise(function (resolve) {
-          var done = false;
-          function onSeeked() { if (!done) { done = true; videoEl.removeEventListener("seeked", onSeeked); resolve(); } }
+          function onSeeked() {
+            clearTimeout(timer);
+            videoEl.removeEventListener("seeked", onSeeked);
+            resolve();
+          }
+          var timer = setTimeout(onSeeked, 2500);
           videoEl.addEventListener("seeked", onSeeked);
           videoEl.currentTime = t;
-          setTimeout(onSeeked, 2500);
         });
+      }
+
+      async function detectVideo(file) {
+        var W = videoEl.videoWidth, H = videoEl.videoHeight;
+        var def = catalogDefault("video", W, H);
+        var scanSize = Math.max(360, def.size + def.right + 8);
+        var width = Math.min(W, scanSize), height = Math.min(H, scanSize);
+        var left = W - width, top = H - height;
+        var canvas = document.createElement("canvas");
+        canvas.width = width; canvas.height = height;
+        var ctx = canvas.getContext("2d", { willReadFrequently: true });
+        var light = new Float32Array(width * height);
+        var samples = [0.1, 0.3, 0.5, 0.7, 0.9];
+        videoEl.pause();
+        for (var fraction of samples) {
+          await seekVideo(videoEl.duration * fraction);
+          if (state.file !== file) return null;
+          ctx.drawImage(videoEl, left, top, width, height, 0, 0, width, height);
+          var pixels = ctx.getImageData(0, 0, width, height).data;
+          for (var i = 0; i < light.length; i++) {
+            var offset = i * 4;
+            var luma = 0.299 * pixels[offset] + 0.587 * pixels[offset + 1] + 0.114 * pixels[offset + 2];
+            // For a white overlay, log distance from white turns its opacity into an additive signal.
+            light[i] -= Math.log(Math.max(12, 255 - luma)) / samples.length;
+          }
+        }
+
+        var maskEdges = new Map();
+        function edgesFor(size, map) {
+          if (maskEdges.has(size)) return maskEdges.get(size);
+          var edges = [];
+          for (var y = 0; y < size; y++) {
+            for (var x = 0; x < size; x++) {
+              var i = y * size + x, pixel = y * width + x;
+              if (x + 1 < size && Math.abs(map[i + 1] - map[i]) > 0.035) {
+                edges.push([pixel, pixel + 1, map[i], map[i + 1]]);
+              }
+              if (y + 1 < size && Math.abs(map[i + size] - map[i]) > 0.035) {
+                edges.push([pixel, pixel + width, map[i], map[i + size]]);
+              }
+            }
+          }
+          maskEdges.set(size, edges);
+          return edges;
+        }
+        function scoreVideoRegion(x, y, size, map) {
+          if (x < left || y < top) return 0;
+          var offset = (y - top) * width + x - left;
+          var dot = 0, maskEnergy = 0, frameEnergy = 0;
+          for (var [from, to, a, b] of edgesFor(size, map)) {
+            var maskGradient = b - a;
+            var frameGradient = light[offset + to] - light[offset + from];
+            dot += maskGradient * frameGradient;
+            maskEnergy += maskGradient * maskGradient;
+            frameEnergy += frameGradient * frameGradient;
+          }
+          if (dot <= 0) return 0;
+          return dot / Math.sqrt(maskEnergy * frameEnergy) * Math.min(1, dot / maskEnergy / 0.20);
+        }
+
+        var result = await findWatermark(W, H, "video", scoreVideoRegion);
+        if (result.detected) {
+          var c = result.config;
+          var offset = (height - c.bottom - c.size) * width + width - c.right - c.size;
+          var edges = edgesFor(c.size, getAlphaMapSync(c.size));
+          var low = Number(strengthRange.min), high = VIDEO_MAX_STRENGTH;
+          // Match the observed edge contrast to the calibrated mask at the same position.
+          for (var step = 0; step < 8; step++) {
+            var strength = (low + high) / 2, residual = 0;
+            for (var [from, to, a, b] of edges) {
+              var predicted = Math.log1p(-Math.min(MAX_ALPHA, a * strength)) - Math.log1p(-Math.min(MAX_ALPHA, b * strength));
+              residual += (light[offset + to] - light[offset + from] - predicted) * (b - a);
+            }
+            if (residual > 0) low = strength; else high = strength;
+          }
+          c.strength = Math.round((low + high) * 50) / 100;
+        }
+        return result;
+      }
+
+      async function runVideoDetection(file) {
+        actionBtn.disabled = true;
+        redetectBtn.disabled = true;
+        setStatus("Detecting watermark…");
+        try {
+          var result = await detectVideo(file);
+          if (!result || state.file !== file) return;
+          state.config = result.config; state.detected = result.detected; state.score = result.score;
+          syncControls();
+          await seekVideo(0);
+          if (state.file === file) reportDetection("video");
+        } catch (error) {
+          if (state.file !== file) return;
+          state.config = catalogDefault("video", state.width, state.height);
+          syncControls();
+          setStatus("Detection failed — standard Gemini video position marked. Check the yellow box before processing.", "warn");
+        } finally {
+          if (state.file === file) {
+            actionBtn.disabled = false;
+            redetectBtn.disabled = false;
+          }
+        }
       }
 
       function handleVideo(file) {
         state.kind = "video"; state.file = file; state.resultBlob = null;
         var url = URL.createObjectURL(file);
         state.originalUrl = url;
+        var originalLoaded = false;
         videoEl.src = url;
         videoEl.onloadedmetadata = function () {
-          // The processed preview also loads metadata. Preserve its download state.
-          if (state.resultBlob) return;
+          // Reloading the original for manual adjustments preserves the current controls.
+          if (originalLoaded || state.file !== file || videoEl.src !== url) return;
+          originalLoaded = true;
           state.width = videoEl.videoWidth; state.height = videoEl.videoHeight;
           showStage("video");
           $("sideTitle").textContent = "Video";
           $("fileMeta").innerHTML = "<b>" + escapeHtml(file.name) + "</b><br>" +
             state.width + " × " + state.height + " · " + videoEl.duration.toFixed(1) + "s · " + fmtBytes(file.size);
-          setStatus("Detecting watermark…");
-          var probeAt = Math.min(1, videoEl.duration / 2);
-          seekVideo(probeAt).then(function () {
-            return detect(captureVideoFrame(), "video");
-          }).then(function (res) {
-            state.config = res.config; state.detected = res.detected; state.score = res.score;
-            syncControls();
-            reportDetection("video");
-            return seekVideo(0);
-          }).then(updateBox).catch(function () {
-            state.config = catalogDefault("video", state.width, state.height);
-            syncControls();
-            setStatus("Detection failed — standard Gemini video position marked. Check the yellow box before processing.", "warn");
-          });
+          runVideoDetection(file);
         };
         videoEl.onerror = function () {
           setStatus("Could not read that video. MP4 from Gemini works best.", "warn");
@@ -836,8 +946,10 @@
           getAlphaMap(c.size).then(processVideo);
           return;
         }
+        map = Float32Array.from(map, function (alpha) { return alpha * c.strength; });
         state.processing = true; state.cancel = false;
         actionBtn.disabled = true;
+        redetectBtn.disabled = true;
         cancelBtn.classList.remove("hidden");
         $("progress").classList.add("show");
         setStatus("Processing in real time — keep this tab in front. Sound is muted while it works; the audio track is still recorded.");
@@ -874,6 +986,7 @@
         recorder.onstop = function () {
           state.processing = false;
           actionBtn.disabled = false;
+          redetectBtn.disabled = false;
           cancelBtn.classList.add("hidden");
           $("progress").classList.remove("show");
           if (audioGain) audioGain.gain.value = 1;
@@ -928,6 +1041,7 @@
           setStatus("Playback was blocked. Tap play on the video once, then press process again.", "warn");
           state.processing = false;
           actionBtn.disabled = false;
+          redetectBtn.disabled = false;
           cancelBtn.classList.add("hidden");
           $("progress").classList.remove("show");
           if (audioGain) audioGain.gain.value = 1;
@@ -978,11 +1092,13 @@
         state.config = {
           size: Number(sizeRange.value),
           right: Number(rightRange.value),
-          bottom: Number(bottomRange.value)
+          bottom: Number(bottomRange.value),
+          strength: Number(strengthRange.value)
         };
         sizeOut.textContent = state.config.size + " px";
         rightOut.textContent = state.config.right + " px";
         bottomOut.textContent = state.config.bottom + " px";
+        strengthOut.textContent = state.config.strength.toFixed(2) + "×";
         updateBox();
         if (state.kind === "image") {
           clearTimeout(applyTimer);
@@ -995,39 +1111,38 @@
           actionBtn.textContent = "Remove watermark from video";
           if (state.originalUrl) { videoEl.src = state.originalUrl; }
           $("showBox").checked = true;
-          setStatus("Position changed — preview is back to the original. Process again to apply the new position.", "warn");
+          setStatus("Settings changed — preview is back to the original. Process again to apply them.", "warn");
           updateBox();
         }
       }
-      [sizeRange, rightRange, bottomRange].forEach(function (el) {
+      [sizeRange, rightRange, bottomRange, strengthRange].forEach(function (el) {
         el.addEventListener("input", onConfigInput);
       });
 
-      $("redetectBtn").addEventListener("click", function () {
+      redetectBtn.addEventListener("click", function () {
         if (state.kind === "image" && state.sourceCanvas) {
           setStatus("Detecting watermark…");
-          detect(state.sourceCanvas, "image").then(function (res) {
+          detectImage(state.sourceCanvas).then(function (res) {
             state.config = res.config; state.detected = res.detected; state.score = res.score;
             syncControls();
             return applyToImage();
           }).then(function () { reportDetection("image"); });
         } else if (state.kind === "video") {
-          setStatus("Detecting watermark…");
-          var wasResult = !!state.resultBlob;
-          if (wasResult && state.originalUrl) {
+          var file = state.file;
+          if (state.resultBlob && state.originalUrl) {
+            actionBtn.disabled = true;
+            redetectBtn.disabled = true;
+            setStatus("Detecting watermark…");
             state.resultBlob = null;
             actionBtn.textContent = "Remove watermark from video";
-            videoEl.src = state.originalUrl;
             $("showBox").checked = true;
+            videoEl.addEventListener("loadeddata", function () {
+              if (state.file === file) runVideoDetection(file);
+            }, { once: true });
+            videoEl.src = state.originalUrl;
+          } else {
+            runVideoDetection(file);
           }
-          seekVideo(Math.min(1, videoEl.duration / 2)).then(function () {
-            return detect(captureVideoFrame(), "video");
-          }).then(function (res) {
-            state.config = res.config; state.detected = res.detected; state.score = res.score;
-            syncControls();
-            reportDetection("video");
-            return seekVideo(0);
-          }).then(updateBox);
         }
       });
 
