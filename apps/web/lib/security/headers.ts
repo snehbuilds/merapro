@@ -9,7 +9,7 @@ export const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
 ] as const;
 
-export function contentSecurityPolicy(nonce: string): string {
+export function contentSecurityPolicy(nonce: string, { allowBlobMedia = false } = {}): string {
   return [
     "default-src 'self'",
     "base-uri 'self'",
@@ -20,6 +20,7 @@ export function contentSecurityPolicy(nonce: string): string {
     "style-src 'self' 'unsafe-inline'",
     // Allow https: images for external social media avatars (Facebook, Instagram, LinkedIn, etc.)
     "img-src 'self' data: blob: https:",
+    ...(allowBlobMedia ? ["media-src 'self' blob:"] : []),
     "font-src 'self' data:",
     "connect-src 'self'",
     "form-action 'self'",

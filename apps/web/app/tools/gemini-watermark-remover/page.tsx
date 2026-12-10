@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { Metadata } from "next";
 import Script from "next/script";
 import { headers } from "next/headers";
+import { Footer } from "@/components/landing/lovable/Closing";
 import { SparlbyHeader } from "@/components/landing/lovable/SparlbyProvablyHero";
 
 export const metadata: Metadata = {
@@ -24,20 +25,14 @@ export default async function GeminiWatermarkRemoverPage() {
   const tool = readToolHtml();
 
   return (
-    <div className="min-h-screen bg-[#f8f1e5]">
+    <>
       <SparlbyHeader />
-      <style dangerouslySetInnerHTML={{ __html: tool.styles }} />
-      <style>{`@media (min-width: 768px) {
-        [data-slot="provably-header"] nav > ul { display: flex !important; }
-        [data-slot="provably-header"] nav > div:last-of-type { display: flex !important; }
-        [data-slot="provably-header"] nav > div:last-of-type a { display: inline-flex !important; }
-        [data-slot="provably-header"] nav > ul a, [data-slot="provably-header"] nav > ul button { border: 0 !important; background: transparent !important; border-radius: 999px !important; padding: 8px 14px !important; color: #292323 !important; font: 500 14.5px/1.2 Manrope, system-ui, sans-serif !important; }
-        [data-slot="provably-header"] nav > ul button:hover, [data-slot="provably-header"] nav > ul button[aria-expanded="true"] { background: #f9e4df !important; }
-      }`}</style>
-      <div className="gemini-react-tool" dangerouslySetInnerHTML={{ __html: tool.body }} />
+      <style dangerouslySetInnerHTML={{ __html: `@scope (.gemini-react-tool) { ${tool.styles} }` }} />
+      <main className="gemini-react-tool min-h-screen bg-[#f8f1e5]" dangerouslySetInnerHTML={{ __html: tool.body }} />
+      <Footer />
       <Script id="gemini-watermark-remover-script" nonce={nonce} strategy="afterInteractive">
         {tool.script}
       </Script>
-    </div>
+    </>
   );
 }

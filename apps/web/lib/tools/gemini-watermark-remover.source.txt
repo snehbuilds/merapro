@@ -12,10 +12,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
-      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+      :scope { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
     </style>
     <style>
-      :root {
+      :scope {
         --bg: #f8f1e5;
         --panel: #fffcf7;
         --panel-2: #f4ece0;
@@ -33,7 +33,7 @@
         --shadow: 0 18px 44px rgba(20, 24, 40, 0.10);
       }
       @media (prefers-color-scheme: dark) {
-        :root {
+        :scope {
           --bg: #f8f1e5;
           --panel: #fffcf7;
           --panel-2: #f4ece0;
@@ -51,8 +51,7 @@
         }
       }
       * { box-sizing: border-box; }
-      html, body { margin: 0; padding: 0; }
-      body {
+      :scope {
         background: var(--bg);
         color: var(--ink);
         font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -80,7 +79,6 @@
       .site-actions a { border: 1px solid var(--accent); color: var(--accent); padding-inline: 18px; }
       /* The standalone URL redirects to the React shell; this document is the embedded tool body. */
       .site-nav { display: grid; }
-      html.embedded .wrap { padding-top: 0; }
       @media (max-width: 720px) { .site-nav { display: flex; justify-content: space-between; } .site-brand { order: 1; } .site-links { display: none; } .site-actions { order: 2; } }
 
       header.top { display: flex; align-items: flex-start; gap: 14px; margin: 6px 2px 18px; }
@@ -211,8 +209,8 @@
         margin-top: 16px; padding: 13px 16px; border-radius: 12px; background: var(--panel-2);
         border: 1px solid var(--line); font: 500 0.9rem/1.7 "IBM Plex Mono", monospace; overflow-x: auto; white-space: nowrap;
       }
-      footer { margin-top: 18px; color: var(--muted); font-size: 0.85rem; line-height: 1.6; padding: 0 4px; }
-      footer a { color: var(--accent); }
+      .tool-credit { margin-top: 18px; color: var(--muted); font-size: 0.85rem; line-height: 1.6; padding: 0 4px; }
+      .tool-credit a { color: var(--accent); }
       .hidden { display: none !important; }
     </style>
   </head>
@@ -349,11 +347,11 @@
         <div class="formula">original = ( watermarked − α × 255 ) ÷ ( 1 − α )</div>
       </section>
 
-      <footer>
+      <p class="tool-credit">
         Personal tool. Method and calibrated alpha maps based on the open-source
         <a href="https://github.com/GargantuaX/gemini-watermark-remover" target="_blank" rel="noopener">GargantuaX/gemini-watermark-remover</a>
         (MIT License). Use it on content you created.
-      </footer>
+      </p>
     </div>
 
     <input type="file" id="fileInput" accept="image/*,video/*" class="hidden" />
@@ -400,7 +398,7 @@
             alphaImages[size] = fallback;
             resolve(fallback);
           };
-          img.src = "assets/bg_" + size + ".png";
+          img.src = "/tools/assets/bg_" + size + ".png";
         });
       }
       // Alpha map for any size, derived from the calibrated 96px capture
@@ -783,6 +781,8 @@
         state.originalUrl = url;
         videoEl.src = url;
         videoEl.onloadedmetadata = function () {
+          // The processed preview also loads metadata. Preserve its download state.
+          if (state.resultBlob) return;
           state.width = videoEl.videoWidth; state.height = videoEl.videoHeight;
           showStage("video");
           $("sideTitle").textContent = "Video";

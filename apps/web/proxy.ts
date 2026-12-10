@@ -15,7 +15,9 @@ export function isProtectedRoute(pathname: string): boolean {
 
 export async function proxy(request: NextRequest) {
   const nonce = btoa(crypto.randomUUID());
-  const policy = contentSecurityPolicy(nonce);
+  const policy = contentSecurityPolicy(nonce, {
+    allowBlobMedia: request.nextUrl.pathname === "/tools/gemini-watermark-remover",
+  });
   const requestHeaders = new Headers(request.headers);
   // Next reads this request header in RootLayout and applies the nonce to the
   // inline theme bootstrap script. The CSP itself is sent only as a response
