@@ -13,7 +13,10 @@ const nextConfig: NextConfig = {
   // @sparlby/sdk (and @mera/sdk compat shim) ship TypeScript source; compile with the app.
   transpilePackages: ["@sparlby/sdk", "@mera/sdk"],
   async headers() {
-    return [{ source: "/:path*", headers: [...securityHeaders] }];
+    return [
+      { source: "/tools/gemini-watermark-remover.html", headers: [{ key: "Cache-Control", value: "no-store" }, ...securityHeaders] },
+      { source: "/:path*", headers: [...securityHeaders] },
+    ];
   },
   async redirects() {
     return [
