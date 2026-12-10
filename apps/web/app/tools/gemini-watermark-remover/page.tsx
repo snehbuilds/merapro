@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 function readToolHtml() {
-  const source = readFileSync(join(process.cwd(), "public/tools/gemini-watermark-remover.html"), "utf8");
+  const source = readFileSync(join(process.cwd(), "lib/tools/gemini-watermark-remover.source.txt"), "utf8");
   const styles = [...source.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((match) => match[1]).join("\n");
   const scripts = [...source.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1]);
   const bodyMatch = source.match(/<body[^>]*>([\s\S]*?)<script>/);
