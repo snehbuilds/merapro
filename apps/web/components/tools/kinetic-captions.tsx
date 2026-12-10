@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Captions, Download, FileVideo, Pause, Play, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { drawCaption, parseSrt, timePlainText, type CaptionStyle } from "@/lib/tools/kinetic-captions";
+import {
+  alignBilingualTracks, drawCaptions, parseCaptionTrack, parseSrt, SECONDARY_CAPTION_ACCENT,
+  type CaptionStyle, type CaptionTracks,
+} from "@/lib/tools/kinetic-captions";
 import { exportCaptionedVideo } from "@/lib/tools/export-captioned-video";
 
 const STYLES: { value: CaptionStyle; label: string }[] = [
@@ -14,7 +17,7 @@ const STYLES: { value: CaptionStyle; label: string }[] = [
 
 const COLORS = [
   { label: "Gold", value: "#ffdb72" },
-  { label: "Mint", value: "#9ef2c7" },
+  { label: "Mint", value: SECONDARY_CAPTION_ACCENT },
   { label: "Pink", value: "#ffadce" },
   { label: "White", value: "#ffffff" },
 ];
@@ -24,9 +27,66 @@ function formatTime(value: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
+type CaptionDraft = { text: string; isSrt: boolean };
+const EMPTY_CAPTION_DRAFT: CaptionDraft = { text: "", isSrt: false };
+
+function CaptionInput({ id, language, draft, parsed, onChange, onError }: {
+  id: string;
+  language?: string;
+  draft: CaptionDraft;
+  parsed: ReturnType<typeof parseCaptionTrack>;
+  onChange: (draft: CaptionDraft) => void;
+  onError: (message: string) => void;
+}) {
+  const fileInput = useRef<HTMLInputElement>(null);
+  const edit = useRef(0);
+
+  async function importSubtitles(file: File | undefined) {
+    if (!file) return;
+    const revision = ++edit.current;
+    try {
+      const text = await file.text();
+      if (revision !== edit.current) return;
+      parseSrt(text);
+      onChange({ text, isSrt: true });
+    } catch (error) {
+      if (revision !== edit.current) return;
+      const message = error instanceof Error ? error.message : "This subtitle file could not be read.";
+      onError(language ? `${language}: ${message}` : message);
+    }
+  }
+
+  const hint = draft.isSrt
+    ? `${parsed.cues.length} timed subtitle${parsed.cues.length === 1 ? "" : "s"}`
+    : language ? "One caption per line." : "Text is spaced across the clip. Import SRT for exact cue timing.";
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label htmlFor={id} className="font-display text-xl font-bold">{language ? `${language} captions` : "Caption text"}</label>
+        <Button size="sm" variant="outline" aria-label={language ? `Import ${language} SRT` : undefined}
+          onClick={() => fileInput.current?.click()}>Import SRT</Button>
+        <input ref={fileInput} type="file" accept=".srt,application/x-subrip" hidden
+          onChange={event => { void importSubtitles(event.target.files?.[0]); event.target.value = ""; }} />
+      </div>
+      <textarea id={id} value={draft.text} rows={language ? 3 : 5} aria-describedby={`${id}-help`}
+        aria-invalid={Boolean(parsed.error)}
+        onChange={event => {
+          edit.current++;
+          const text = event.target.value;
+          onChange({ text, isSrt: text.includes("-->") });
+        }}
+        placeholder={language ? `Paste ${language} caption text.` : "Type or paste the words you want to caption."}
+        className="mt-3 w-full resize-y rounded-lg border border-[#d9cdbc] bg-white p-3 text-sm leading-6 outline-none focus:border-[#a51d35] focus:ring-1 focus:ring-[#a51d35]" />
+      <p id={`${id}-help`} className={`mt-1 text-sm ${parsed.error ? "text-[#a51d35]" : "text-[#5a4f4f]"}`}>
+        {parsed.error ?? hint}
+      </p>
+    </div>
+  );
+}
+
 export function KineticCaptions() {
   const videoInput = useRef<HTMLInputElement>(null);
-  const subtitleInput = useRef<HTMLInputElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const exportController = useRef<AbortController | null>(null);
@@ -35,26 +95,23 @@ export function KineticCaptions() {
   const [duration, setDuration] = useState(0);
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [text, setText] = useState("");
-  const [isSrt, setIsSrt] = useState(false);
+  const [bilingual, setBilingual] = useState(false);
+  const [primary, setPrimary] = useState(EMPTY_CAPTION_DRAFT);
+  const [secondary, setSecondary] = useState(EMPTY_CAPTION_DRAFT);
   const [style, setStyle] = useState<CaptionStyle>("highlight");
   const [accent, setAccent] = useState("#ffdb72");
   const [progress, setProgress] = useState<number | null>(null);
   const [message, setMessage] = useState("");
   const busy = progress !== null;
 
-  const parsed = useMemo(() => {
-    if (!text.trim()) return { cues: [] };
-    try {
-      const cues = isSrt ? parseSrt(text) : timePlainText(text, duration);
-      if (isSrt && duration && !cues.some(cue => cue.start < duration)) {
-        return { cues: [], error: "Your subtitles start after this video ends. Adjust the timestamps or choose another clip." };
-      }
-      return { cues };
-    } catch (error) {
-      return { cues: [], error: error instanceof Error ? error.message : "Check your subtitle file." };
-    }
-  }, [duration, isSrt, text]);
+  const upper = useMemo(() => parseCaptionTrack(primary.text, primary.isSrt, duration), [primary, duration]);
+  const lower = useMemo(() => parseCaptionTrack(secondary.text, secondary.isSrt, duration), [secondary, duration]);
+  const bothReady = upper.cues.length > 0 && lower.cues.length > 0;
+  const aligned = useMemo(() => bilingual && bothReady ? alignBilingualTracks(upper, lower, duration) : null,
+    [bilingual, bothReady, upper, lower, duration]);
+  const tracks = useMemo<CaptionTracks>(() => aligned ?? { primary: upper.cues, secondary: bilingual ? lower.cues : undefined },
+    [aligned, bilingual, upper, lower]);
+  const ready = duration > 0 && (bilingual ? Boolean(aligned) : upper.cues.length > 0);
 
   useEffect(() => () => { if (source) URL.revokeObjectURL(source.url); }, [source]);
   useEffect(() => () => { if (download) URL.revokeObjectURL(download.url); }, [download]);
@@ -72,8 +129,8 @@ export function KineticCaptions() {
     const context = surface.getContext("2d");
     if (!context) return;
     context.drawImage(media, 0, 0, width, height);
-    drawCaption(context, parsed.cues, media.currentTime, { style, accent }, window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  }, [parsed.cues, style, accent]);
+    drawCaptions(context, tracks, media.currentTime, { style, accent }, window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, [tracks, style, accent]);
 
   useEffect(() => {
     let frame = requestAnimationFrame(function draw() {
@@ -97,18 +154,9 @@ export function KineticCaptions() {
     setMessage("");
   }
 
-  async function importSubtitles(file: File | undefined) {
-    if (!file) return;
-    try {
-      const content = await file.text();
-      parseSrt(content);
-      setText(content);
-      setIsSrt(true);
-      setDownload(null);
-      setMessage("");
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "This subtitle file could not be read.");
-    }
+  function clearExport() {
+    setDownload(null);
+    setMessage("");
   }
 
   function togglePlayback() {
@@ -119,7 +167,7 @@ export function KineticCaptions() {
   }
 
   async function saveVideo() {
-    if (!source || !parsed.cues.length || exportController.current) return;
+    if (!source || !ready || exportController.current) return;
     video.current?.pause();
     const controller = new AbortController();
     exportController.current = controller;
@@ -128,7 +176,7 @@ export function KineticCaptions() {
     setProgress(0);
     try {
       const blob = await exportCaptionedVideo({
-        url: source.url, cues: parsed.cues, design: { style, accent },
+        url: source.url, tracks, design: { style, accent },
         signal: controller.signal, onProgress: setProgress,
       });
       const extension = blob.type.startsWith("video/mp4") ? "mp4" : "webm";
@@ -208,20 +256,27 @@ export function KineticCaptions() {
 
           <section aria-label="Caption settings" className="rounded-2xl border border-[#e5dac8] bg-[#fffcf7] p-5 sm:p-6">
             <fieldset disabled={busy} className="min-w-0">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <label htmlFor="caption-text" className="font-display text-xl font-bold">Caption text</label>
-                <Button size="sm" variant="outline" onClick={() => subtitleInput.current?.click()}>Import SRT</Button>
-                <input ref={subtitleInput} type="file" accept=".srt,application/x-subrip" hidden
-                  onChange={event => { void importSubtitles(event.target.files?.[0]); event.target.value = ""; }} />
-              </div>
-              <textarea id="caption-text" value={text} rows={5} aria-describedby="caption-help"
-                aria-invalid={Boolean(parsed.error)}
-                onChange={event => { setText(event.target.value); setIsSrt(event.target.value.includes("-->")); setDownload(null); setMessage(""); }}
-                placeholder="Type or paste the words you want to caption."
-                className="mt-3 w-full resize-y rounded-lg border border-[#d9cdbc] bg-white p-3 text-sm leading-6 outline-none focus:border-[#a51d35] focus:ring-1 focus:ring-[#a51d35]" />
-              <p id="caption-help" className="mt-1 text-sm text-[#5a4f4f]">
-                {parsed.error ?? (isSrt ? `${parsed.cues.length} timed subtitle${parsed.cues.length === 1 ? "" : "s"}` : "Text is spaced across the clip. Import SRT for exact cue timing.")}
-              </p>
+              <fieldset className="mb-5">
+                <legend className="text-sm font-semibold">Caption layout</legend>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <Button variant={bilingual ? "outline" : "primary"} aria-pressed={!bilingual}
+                    onClick={() => { setBilingual(false); clearExport(); }}>Single language</Button>
+                  <Button variant={bilingual ? "primary" : "outline"} aria-pressed={bilingual}
+                    onClick={() => { setBilingual(true); clearExport(); }}>Bilingual</Button>
+                </div>
+                {bilingual && <p className="mt-2 text-sm text-[#5a4f4f]">Hindi appears above Bangla. Paste matching lines or import an SRT for each language.</p>}
+              </fieldset>
+              <CaptionInput id="caption-text" language={bilingual ? "Hindi" : undefined} draft={primary} parsed={upper}
+                onChange={draft => { setPrimary(draft); clearExport(); }} onError={setMessage} />
+              {bilingual && (
+                <div className="mt-4 border-t border-[#e5dac8] pt-4">
+                  <CaptionInput id="secondary-caption-text" language="Bangla" draft={secondary} parsed={lower}
+                    onChange={draft => { setSecondary(draft); clearExport(); }} onError={setMessage} />
+                  {bothReady && !aligned && (
+                    <p role="status" className="mt-2 text-sm text-[#a51d35]">Enter one matching line for each caption in the other language.</p>
+                  )}
+                </div>
+              )}
 
               <fieldset className="mt-5">
                 <legend className="text-sm font-semibold">Animation</legend>
@@ -229,18 +284,18 @@ export function KineticCaptions() {
                   {STYLES.map(option => (
                     <Button key={option.value} variant={option.value === style ? "primary" : "outline"}
                       aria-pressed={option.value === style}
-                      onClick={() => { setStyle(option.value); setDownload(null); setMessage(""); }}>{option.label}</Button>
+                      onClick={() => { setStyle(option.value); clearExport(); }}>{option.label}</Button>
                   ))}
                 </div>
               </fieldset>
 
               {style !== "pop" && (
                 <fieldset className="mt-5">
-                  <legend className="text-sm font-semibold">Highlight color</legend>
+                  <legend className="text-sm font-semibold">{bilingual ? "Hindi highlight color" : "Highlight color"}</legend>
                   <div className="mt-2 flex gap-2">
                     {COLORS.map(color => (
                       <button key={color.value} type="button" aria-label={color.label} aria-pressed={accent === color.value}
-                        onClick={() => { setAccent(color.value); setDownload(null); setMessage(""); }}
+                        onClick={() => { setAccent(color.value); clearExport(); }}
                         className="size-9 rounded-full border border-[#b8a898] aria-pressed:border-2 aria-pressed:border-[#292323] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a51d35]"
                         style={{ backgroundColor: color.value }} />
                     ))}
@@ -261,7 +316,7 @@ export function KineticCaptions() {
                   <a href={download.url} download={download.name}><Download className="size-4" /> Download video</a>
                 </Button>
               ) : (
-                <Button variant="primary" size="lg" disabled={!duration || !parsed.cues.length} onClick={() => void saveVideo()}>
+                <Button variant="primary" size="lg" disabled={!ready} onClick={() => void saveVideo()}>
                   <Captions className="size-4" /> Export captioned video
                 </Button>
               )}

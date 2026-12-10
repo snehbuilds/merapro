@@ -1,4 +1,4 @@
-import { drawCaption, type CaptionCue, type CaptionDesign } from "./kinetic-captions";
+import { drawCaptions, type CaptionTracks, type CaptionDesign } from "./kinetic-captions";
 
 function waitForMedia(element: HTMLVideoElement, event: "loadeddata" | "ended", signal: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
@@ -18,10 +18,10 @@ function waitForMedia(element: HTMLVideoElement, event: "loadeddata" | "ended", 
 }
 
 export async function exportCaptionedVideo({
-  url, cues, design, signal, onProgress,
+  url, tracks, design, signal, onProgress,
 }: {
   url: string;
-  cues: CaptionCue[];
+  tracks: CaptionTracks;
   design: CaptionDesign;
   signal: AbortSignal;
   onProgress: (progress: number) => void;
@@ -56,7 +56,7 @@ export async function exportCaptionedVideo({
     canvas.height = video.videoHeight;
     const draw = () => {
       context.drawImage(video, 0, 0, canvas.width, canvas.height);
-      drawCaption(context, cues, video.currentTime, design);
+      drawCaptions(context, tracks, video.currentTime, design);
     };
     draw();
     videoStream = canvas.captureStream(30);
