@@ -77,7 +77,8 @@
       .site-panel a:hover { background: var(--panel-2); }
       .site-actions { grid-column: 3; grid-row: 1; display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
       .site-actions a { border: 1px solid var(--accent); color: var(--accent); padding-inline: 18px; }
-      html.embedded .site-nav { display: none; }
+      /* The standalone URL redirects to the React shell; this document is the embedded tool body. */
+      .site-nav { display: grid; }
       html.embedded .wrap { padding-top: 0; }
       @media (max-width: 720px) { .site-nav { display: flex; justify-content: space-between; } .site-brand { order: 1; } .site-links { display: none; } .site-actions { order: 2; } }
 
@@ -215,13 +216,6 @@
     </style>
   </head>
   <body>
-    <script>
-      if (!new URLSearchParams(window.location.search).has('embedded')) {
-        window.location.replace('/tools/gemini-watermark-remover');
-      } else {
-        document.documentElement.classList.add('embedded');
-      }
-    </script>
     <div class="wrap">
       <nav class="site-nav" aria-label="Main navigation">
         <a class="site-brand" href="/"><img src="/brand/sparlby-mark.png" alt="" /> <span>sparlby</span></a>

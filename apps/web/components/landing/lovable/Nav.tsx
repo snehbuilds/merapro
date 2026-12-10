@@ -131,7 +131,7 @@ const RESOURCES_ITEMS: MenuItem[] = [
   {
     title: "Gemini Watermark Remover",
     desc: "Clean Gemini-generated images locally",
-    href: "/tools/gemini-watermark-remover",
+    href: "/tools/gemini-watermark-remover.html",
     icon: Sparkles,
     tint: "bg-[#E3EAF6] text-[#24549E]",
   },

@@ -128,7 +128,7 @@ export const SPARLBY_NAV_LINKS: ProvablyLink[] = [
       {
         title: "Gemini Watermark Remover",
         desc: "Clean Gemini-generated images locally",
-        href: "/tools/gemini-watermark-remover",
+        href: "/tools/gemini-watermark-remover.html",
         icon: <Sparkles className="size-4" />,
         tint: "bg-[#E3EAF6] text-[#24549E]",
         badge: "New",
