@@ -7,6 +7,7 @@ import {
   ArrowRight,
   BarChart3,
   CalendarClock,
+  Captions,
   ChevronDown,
   FileSearch,
   MessageSquareCheck,
@@ -134,6 +135,13 @@ const RESOURCES_ITEMS: MenuItem[] = [
     href: "/tools/gemini-watermark-remover",
     icon: Sparkles,
     tint: "bg-[#E3EAF6] text-[#24549E]",
+  },
+  {
+    title: "Kinetic Captions",
+    desc: "Animate video captions in your browser",
+    href: "/tools/kinetic-captions",
+    icon: Captions,
+    tint: "bg-[#F9E4DF] text-[#701024]",
   },
   {
     title: "Documentation",

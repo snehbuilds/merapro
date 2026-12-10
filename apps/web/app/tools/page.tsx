@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ImageDown, Sparkles } from "lucide-react";
+import { ArrowRight, Captions, ImageDown, Sparkles } from "lucide-react";
 import { Nav } from "@/components/landing/lovable/Nav";
 import { Footer } from "@/components/landing/lovable/Closing";
 
@@ -23,6 +23,13 @@ const tools = [
     icon: Sparkles,
     requiresDocumentNavigation: true,
   },
+  {
+    title: "Kinetic Captions",
+    description: "Animate captions on your video from pasted text or an SRT file. Preview and export locally.",
+    href: "/tools/kinetic-captions",
+    icon: Captions,
+    requiresDocumentNavigation: true,
+  },
 ];
 
 export default function ToolsPage() {
@@ -36,7 +43,7 @@ export default function ToolsPage() {
           <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">Private, browser-first tools for creators. Your files stay on your device, and every tool follows the same calm, human-friendly Sparlby workflow.</p>
           <div className="mt-12 grid gap-5 md:grid-cols-2">
             {tools.map(({ title, description, href, icon: Icon, requiresDocumentNavigation }) => {
-              // A new document applies the Gemini route's media policy and script nonce.
+              // A new document applies the destination's media policy and script nonce.
               const ToolLink = requiresDocumentNavigation ? "a" : Link;
               return (
                 <ToolLink key={href} href={href} className="group rounded-3xl border border-border bg-card p-7 shadow-card transition hover:-translate-y-1 hover:shadow-lift sm:p-9">

@@ -16,7 +16,7 @@ export function isProtectedRoute(pathname: string): boolean {
 export async function proxy(request: NextRequest) {
   const nonce = btoa(crypto.randomUUID());
   const policy = contentSecurityPolicy(nonce, {
-    allowBlobMedia: request.nextUrl.pathname === "/tools/gemini-watermark-remover",
+    allowBlobMedia: ["/tools/gemini-watermark-remover", "/tools/kinetic-captions"].includes(request.nextUrl.pathname),
   });
   const requestHeaders = new Headers(request.headers);
   // Next reads this request header in RootLayout and applies the nonce to the

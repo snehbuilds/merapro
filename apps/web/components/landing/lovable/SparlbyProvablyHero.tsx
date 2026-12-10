@@ -3,6 +3,7 @@
 import {
   BarChart3,
   CalendarClock,
+  Captions,
   FileSearch,
   MessageSquareCheck,
   PenLine,
@@ -132,6 +133,13 @@ export const SPARLBY_NAV_LINKS: ProvablyLink[] = [
         icon: <Sparkles className="size-4" />,
         tint: "bg-[#E3EAF6] text-[#24549E]",
         badge: "New",
+      },
+      {
+        title: "Kinetic Captions",
+        desc: "Animate video captions in your browser",
+        href: "/tools/kinetic-captions",
+        icon: <Captions className="size-4" />,
+        tint: "bg-[#F9E4DF] text-[#701024]",
       },
     ],
     footer: { label: "Browse full documentation", href: "/docs" },
