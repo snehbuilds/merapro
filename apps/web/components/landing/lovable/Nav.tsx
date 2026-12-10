@@ -34,9 +34,26 @@ interface MenuItem {
   href: string;
   icon: typeof Sparkles;
   tint: string;
+  badge?: string;
 }
 
 const PRODUCT_ITEMS: MenuItem[] = [
+  {
+    title: "AI Content Tag Remover",
+    desc: "Free, private image cleanup in your browser",
+    href: "/tools/ai-content-tag-remover",
+    icon: Sparkles,
+    tint: "bg-[#E3F0E7] text-[#22704A]",
+    badge: "New",
+  },
+  {
+    title: "Gemini Watermark Remover",
+    desc: "Free local tool for Gemini-generated images",
+    href: "/tools/gemini-watermark-remover.html",
+    icon: Sparkles,
+    tint: "bg-[#E3EAF6] text-[#24549E]",
+    badge: "New",
+  },
   {
     title: "Research & Discovery",
     desc: "Monitor feeds and build cited briefs",
@@ -255,7 +272,18 @@ export function Nav() {
         aria-label="Main"
         onMouseLeave={() => setOpenMenu(null)}
       >
-        <Wordmark />
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Wordmark />
+          <Link
+            href="/tools/ai-content-tag-remover"
+            onClick={() => setOpenMenu(null)}
+            className="group hidden items-center gap-1.5 rounded-full border border-[#d8cefb] bg-[#f4f0ff] px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[#48379c] transition hover:border-[#a592e5] hover:bg-[#eeebfb] sm:inline-flex"
+            aria-label="New free Sparlby tools"
+          >
+            <span className="size-1.5 rounded-full bg-[#5540b8]" aria-hidden="true" />
+            <span>New · Free tools</span>
+          </Link>
+        </div>
 
         {/* Center pill nav */}
         <ul className="hidden items-center gap-1 md:flex">
@@ -331,7 +359,10 @@ export function Nav() {
                         <Icon className="size-4" />
                       </span>
                       <span className="min-w-0">
-                        <span className="block text-sm font-semibold leading-tight text-ink">{item.title}</span>
+                        <span className="flex items-center gap-1.5 text-sm font-semibold leading-tight text-ink">
+                          {item.title}
+                          {item.badge ? <span className="rounded-full bg-[#eeebfb] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wide text-[#5540b8]">{item.badge}</span> : null}
+                        </span>
                         <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">{item.desc}</span>
                       </span>
                     </a>
@@ -365,6 +396,16 @@ export function Nav() {
               </li>
             ))}
           </ul>
+          <div className="border-t border-border py-3">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">New · Free tools</p>
+            <div className="mt-1 grid gap-1">
+              {PRODUCT_ITEMS.slice(0, 2).map((item) => (
+                <a key={item.title} href={item.href} onClick={() => setMobileOpen(false)} className="flex items-center justify-between rounded-lg px-2 py-2 text-sm text-ink hover:bg-surface-lovable">
+                  <span>{item.title}</span><span className="rounded-full bg-accent-soft px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-accent-foreground">New</span>
+                </a>
+              ))}
+            </div>
+          </div>
           <div className="flex gap-2">
             <Button asChild variant="outline" className="flex-1 rounded-full">
               <a href="/login">Sign in</a>
