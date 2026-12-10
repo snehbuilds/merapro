@@ -21,6 +21,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/tools/gemini-watermark-remover.html",
+        destination: "/tools/gemini-watermark-remover",
+        permanent: false,
+      },
+      {
         source: "/:path*",
         has: [{ type: "host", value: "sparlby\\.com" }],
         destination: "https://www.sparlby.com/:path*",
