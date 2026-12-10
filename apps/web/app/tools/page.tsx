@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Captions, ImageDown, Sparkles } from "lucide-react";
+import { ArrowRight, Captions, Hash, ImageDown, Sparkles } from "lucide-react";
 import { Nav } from "@/components/landing/lovable/Nav";
 import { Footer } from "@/components/landing/lovable/Closing";
 
@@ -28,6 +28,13 @@ const tools = [
     description: "Animate captions on your video from pasted text or an SRT file. Preview and export locally.",
     href: "/tools/kinetic-captions",
     icon: Captions,
+    requiresDocumentNavigation: true,
+  },
+  {
+    title: "Hashtag & Caption Generator",
+    description: "Turn a post idea or image into editable captions and copy-ready hashtags locally.",
+    href: "/tools/hashtag-caption-generator",
+    icon: Hash,
     requiresDocumentNavigation: true,
   },
 ];

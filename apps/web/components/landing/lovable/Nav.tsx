@@ -10,6 +10,7 @@ import {
   Captions,
   ChevronDown,
   FileSearch,
+  Hash,
   MessageSquareCheck,
   PenLine,
   ShieldCheck,
@@ -143,6 +144,14 @@ const RESOURCES_ITEMS: MenuItem[] = [
     icon: Captions,
     tint: "bg-[#F9E4DF] text-[#701024]",
   },
+      {
+        title: "Hashtag & Caption Generator",
+        desc: "Create post copy and hashtags locally from a brief or image",
+        href: "/tools/hashtag-caption-generator",
+        icon: Hash,
+        tint: "bg-[#E3F0E7] text-[#22704A]",
+        badge: "New",
+      },
   {
     title: "Documentation",
     desc: "Guides, quickstart & architecture",
