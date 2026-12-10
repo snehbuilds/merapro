@@ -22,7 +22,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from sparlby.application.context import ApiKeyGrant, AuthenticatedUser, RequestMeta
-from sparlby.application.emails import password_reset_email, verification_email
+from sparlby.application.emails import mfa_recovery_email, password_reset_email, verification_email
 from sparlby.application.errors import (
     AuthenticationFailed,
     ConflictError,
@@ -450,6 +450,77 @@ class AuthService:
                     return  # same result for throttled, missing, or provider-only accounts
         await self._send_reset_link(User.email == email)
 
+    async def request_mfa_recovery(self, email: str, meta: RequestMeta) -> None:
+        """Send a one-use email proof for users who lost their authenticator.
+
+        This deliberately works for OAuth-only accounts: control of the verified email is
+        the recovery factor, and no password is required or created.
+        """
+        email = email.strip().lower()
+        if self._rate_limit:
+            for key, limit in (
+                (f"mfa-reset-request-ip:{meta.ip_address or 'unknown'}", RESET_REQUEST_IP),
+                (f"mfa-reset-request-account:{api_keys.hash_key(email)}", RESET_REQUEST_ACCOUNT),
+            ):
+                if not (await take(self._sm, key, limit)).allowed:
+                    return
+        await self._send_mfa_recovery_link(User.email == email)
+
+    async def _send_mfa_recovery_link(self, match: ColumnElement[bool]) -> None:
+        if self._notifier is None:
+            return
+        async with global_transaction(self._sm) as s:
+            user = (await s.execute(select(User).where(match).with_for_update())).scalar_one_or_none()
+            if (
+                user is None
+                or user.deleted_at is not None
+                or user.suspended_at is not None
+                or user.email_verified_at is None
+                or user.mfa_enabled_at is None
+            ):
+                return
+            token = "sp_mfa_" + secrets.token_urlsafe(32)
+            email = user.email
+            now = datetime.now(UTC)
+            s.add(PasswordReset(
+                id=uuid7(), user_id=user.id, email=email, purpose="mfa",
+                token_hash=api_keys.hash_key(token), created_at=now,
+                expires_at=now + PASSWORD_RESET_TTL,
+            ))
+        url = f"{self._public_url}/recover-mfa#token={token}"
+        try:
+            await self._notifier.send(mfa_recovery_email(email, url, minutes=30))
+        except NotifierError:
+            log.warning("auth.mfa_recovery_delivery_failed")
+
+    async def recover_mfa(self, token: str, meta: RequestMeta) -> None:
+        invalid = InvalidInput("This recovery link is invalid or has expired.", code="invalid_mfa_recovery")
+        if not token.startswith("sp_mfa_"):
+            raise invalid
+        token_hash = api_keys.hash_key(token)
+        async with global_transaction(self._sm) as s:
+            row = (await s.execute(select(PasswordReset).where(PasswordReset.token_hash == token_hash).with_for_update())).scalar_one_or_none()
+            now = datetime.now(UTC)
+            user = await s.get(User, row.user_id, with_for_update=True) if row else None
+            if (
+                row is None or row.purpose != "mfa" or row.used_at is not None
+                or row.expires_at <= now or user is None or user.deleted_at is not None
+                or user.suspended_at is not None or user.email.lower() != row.email.lower()
+            ):
+                raise invalid
+            row.used_at = now
+            user.totp_secret_ct = None
+            user.totp_pending_ct = None
+            user.mfa_enabled_at = None
+            user.totp_last_counter = None
+            user.recovery_code_hashes = []
+            user.totp_failed_count = 0
+            user.totp_locked_until = None
+            user.token_version += 1
+            await s.execute(update(RefreshToken).where(RefreshToken.user_id == user.id, RefreshToken.revoked_at.is_(None)).values(revoked_at=now, revoked_reason="mfa_recovery"))
+            self._event(s, user, "mfa.recovered", meta, method="verified_email")
+            await record(s, self._entry("auth.mfa_recovered", meta, user))
+
     async def request_password_reset_for_user(self, user_id: uuid.UUID, meta: RequestMeta) -> None:
         """Trusted application entry point; caller authorizes/audits the administrator."""
         if self._notifier is None:
@@ -568,6 +639,7 @@ class AuthService:
             and user.suspended_at is None
             and user.password_hash is not None
             and user.email.lower() == row.email.lower()
+            and row.purpose == "password"
             and row.used_at is None
             and row.expires_at > now
             and (

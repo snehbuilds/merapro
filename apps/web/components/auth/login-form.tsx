@@ -167,6 +167,10 @@ export function LoginForm({
           >
             Start over
           </button>
+          <span className="mx-1">·</span>
+          <a className="font-semibold text-[#a51d35] underline-offset-4 hover:underline" href="/recover-mfa">
+            Reset two-step verification by email
+          </a>
         </div>
       </section>
     );

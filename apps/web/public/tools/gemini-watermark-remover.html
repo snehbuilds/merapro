@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Gemini Watermark Remover</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #eef0f6;
+        --panel: #ffffff;
+        --panel-2: #f4f6fb;
+        --ink: #141824;
+        --muted: #5b6376;
+        --line: #dde1ec;
+        --accent: #3b5bdb;
+        --accent-2: #8b3dff;
+        --accent-ink: #ffffff;
+        --good: #0c7a4d;
+        --warn-bg: #fff4e0;
+        --warn-ink: #7a4d00;
+        --stage: #171b28;
+        --radius: 18px;
+        --shadow: 0 18px 44px rgba(20, 24, 40, 0.10);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c0e16;
+          --panel: #151927;
+          --panel-2: #1b2033;
+          --ink: #eef1fa;
+          --muted: #9aa3ba;
+          --line: #272e45;
+          --accent: #6d8dff;
+          --accent-2: #b07dff;
+          --accent-ink: #0c1020;
+          --good: #3fce93;
+          --warn-bg: #33270e;
+          --warn-ink: #ffcf87;
+          --stage: #080a11;
+          --shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap { max-width: 1180px; margin: 0 auto; padding: 22px 18px 40px; }
+
+      header.top { display: flex; align-items: flex-start; gap: 14px; margin: 6px 2px 18px; }
+      .spark {
+        flex: 0 0 auto; width: 46px; height: 46px; border-radius: 14px;
+        display: grid; place-items: center;
+        background: linear-gradient(135deg, #4285f4, #9b72cb 55%, #d96570);
+        box-shadow: var(--shadow);
+      }
+      .spark svg { width: 26px; height: 26px; fill: #fff; }
+      h1 { font-size: clamp(1.35rem, 3.4vw, 1.9rem); line-height: 1.12; margin: 2px 0 4px; font-weight: 800; letter-spacing: -0.02em; }
+      .sub { color: var(--muted); margin: 0; font-size: 0.98rem; line-height: 1.45; max-width: 62ch; }
+      .sub b { color: var(--ink); }
+
+      .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
+      @media (max-width: 880px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+
+      .card {
+        background: var(--panel); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+      }
+      .stage-card { padding: 14px; }
+      .stage {
+        position: relative; border-radius: 12px; overflow: hidden;
+        background: var(--stage); min-height: 340px;
+        display: grid; place-items: center;
+      }
+      .stage.has-media { min-height: 0; }
+      .media-box { position: relative; width: 100%; line-height: 0; }
+      .media-box img, .media-box video {
+        width: 100%; height: auto; max-height: 72vh; object-fit: contain;
+        display: block; background: var(--stage);
+      }
+      .media-box video { max-height: 72vh; }
+      #afterImg { position: absolute; inset: 0; height: 100%; }
+      .wm-box {
+        position: absolute; border: 2px dashed #ffd43b; border-radius: 4px;
+        box-shadow: 0 0 0 1px rgba(0,0,0,.45), inset 0 0 0 1px rgba(0,0,0,.45);
+        pointer-events: none; z-index: 3;
+      }
+      .wm-box span {
+        position: absolute; top: -22px; right: -2px; white-space: nowrap;
+        font: 600 11px "IBM Plex Mono", monospace; color: #141824;
+        background: #ffd43b; padding: 2px 7px; border-radius: 6px; line-height: 1.4;
+      }
+      .compare-bar {
+        display: none; align-items: center; gap: 12px; padding: 12px 4px 2px;
+        font-size: 0.85rem; font-weight: 700; color: var(--muted);
+      }
+      .compare-bar.show { display: flex; }
+      .compare-bar input[type="range"] { flex: 1; accent-color: var(--accent); }
+
+      .drop {
+        width: 100%; min-height: 340px; border: 2px dashed var(--line); border-radius: 12px;
+        display: grid; place-items: center; text-align: center; padding: 34px 22px;
+        cursor: pointer; background: var(--panel-2); transition: border-color .15s, background .15s;
+      }
+      .drop:hover, .drop.over { border-color: var(--accent); }
+      .drop .big { font-size: 1.25rem; font-weight: 800; margin: 10px 0 6px; }
+      .drop p { color: var(--muted); margin: 0 auto; max-width: 44ch; line-height: 1.5; font-size: 0.95rem; }
+      .drop .formats { margin-top: 16px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+      .chip {
+        font: 600 0.78rem "IBM Plex Mono", monospace; color: var(--muted);
+        border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; background: var(--panel);
+      }
+      .drop svg { width: 54px; height: 54px; fill: none; stroke: var(--accent); stroke-width: 1.6; }
+
+      .side { padding: 18px; display: grid; gap: 16px; }
+      .side h2 { font-size: 0.95rem; margin: 0; font-weight: 800; letter-spacing: .01em; }
+      .filemeta { font: 500 0.82rem/1.65 "IBM Plex Mono", monospace; color: var(--muted); word-break: break-all; }
+      .filemeta b { color: var(--ink); font-weight: 600; }
+      .status {
+        border-radius: 12px; padding: 11px 13px; font-size: 0.9rem; line-height: 1.5;
+        background: var(--panel-2); border: 1px solid var(--line); display: none;
+      }
+      .status.show { display: block; }
+      .status.good { border-color: color-mix(in srgb, var(--good) 45%, transparent); }
+      .status.good .dot { background: var(--good); }
+      .status.warn { background: var(--warn-bg); color: var(--warn-ink); border-color: transparent; }
+      .status .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); margin-right: 8px; }
+      .status.warn .dot { background: var(--warn-ink); }
+
+      .controls { display: grid; gap: 12px; }
+      .ctl label { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 700; margin-bottom: 5px; }
+      .ctl label output { font-family: "IBM Plex Mono", monospace; font-weight: 600; color: var(--muted); }
+      .ctl input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; }
+      .row { display: flex; gap: 10px; flex-wrap: wrap; }
+      .row > * { flex: 1; }
+      select {
+        width: 100%; padding: 9px 10px; border-radius: 10px; font: inherit; font-size: 0.92rem;
+        background: var(--panel-2); color: var(--ink); border: 1px solid var(--line);
+      }
+      .field label { display: block; font-size: 0.86rem; font-weight: 700; margin-bottom: 5px; }
+      .check { display: flex; align-items: center; gap: 9px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+      .check input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+      button {
+        font: inherit; font-weight: 800; font-size: 0.96rem; cursor: pointer;
+        border-radius: 12px; padding: 13px 16px; border: 1px solid var(--line);
+        background: var(--panel-2); color: var(--ink);
+      }
+      button:disabled { opacity: .45; cursor: not-allowed; }
+      button.primary {
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        color: #fff; border: none;
+      }
+      @media (prefers-color-scheme: dark) { button.primary { color: #fff; } }
+      button.ghost { background: transparent; }
+      .progress { display: none; gap: 7px; }
+      .progress.show { display: grid; }
+      .progress .track { height: 10px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); overflow: hidden; }
+      .progress .fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .2s linear; }
+      .progress .plabel { font: 500 0.82rem "IBM Plex Mono", monospace; color: var(--muted); }
+      .hint { font-size: 0.84rem; color: var(--muted); line-height: 1.55; margin: 0; }
+
+      .how { margin-top: 18px; padding: 20px; }
+      .how h2 { margin: 0 0 12px; font-size: 1.05rem; font-weight: 800; }
+      .steps { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+      @media (max-width: 720px) { .steps { grid-template-columns: minmax(0,1fr); } }
+      .step .n {
+        font: 600 0.8rem "IBM Plex Mono", monospace; color: var(--accent);
+        border: 1px solid var(--line); width: 28px; height: 28px; border-radius: 50%;
+        display: grid; place-items: center; margin-bottom: 8px; background: var(--panel-2);
+      }
+      .step h3 { margin: 0 0 5px; font-size: 0.95rem; }
+      .step p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
+      .formula {
+        margin-top: 16px; padding: 13px 16px; border-radius: 12px; background: var(--panel-2);
+        border: 1px solid var(--line); font: 500 0.9rem/1.7 "IBM Plex Mono", monospace; overflow-x: auto; white-space: nowrap;
+      }
+      footer { margin-top: 18px; color: var(--muted); font-size: 0.85rem; line-height: 1.6; padding: 0 4px; }
+      footer a { color: var(--accent); }
+      .hidden { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <div class="spark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 1c.9 6.8 4.2 10.1 11 11-6.8.9-10.1 4.2-11 11C11.1 16.2 7.8 12.9 1 12 7.8 11.1 11.1 7.8 12 1z"/></svg>
+        </div>
+        <div>
+          <h1>Remove the Gemini sparkle</h1>
+          <p class="sub">Drop a Gemini photo or video — the bottom-right logo is removed with <b>reverse alpha blending</b>, restoring the original pixels instead of blurring over them. Everything runs in this browser; <b>your file is never uploaded</b>.</p>
+        </div>
+      </header>
+
+      <div class="layout">
+        <section class="card stage-card" aria-label="Preview">
+          <div class="stage" id="stage">
+            <div class="drop" id="drop" role="button" tabindex="0" aria-label="Choose a photo or video">
+              <div>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0 4.5 4.5M12 4 7.5 8.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-3" stroke-linecap="round"/></svg>
+                <div class="big">Drop photo or video here</div>
+                <p>or tap to browse — you can also paste an image. The watermark position is detected automatically.</p>
+                <div class="formats">
+                  <span class="chip">PNG</span><span class="chip">JPG</span><span class="chip">WEBP</span>
+                  <span class="chip">MP4</span><span class="chip">MOV</span><span class="chip">WEBM</span>
+                </div>
+              </div>
+            </div>
+            <div class="media-box hidden" id="mediaBox">
+              <img id="beforeImg" alt="Original image" class="hidden" />
+              <img id="afterImg" alt="Image with watermark removed" class="hidden" />
+              <video id="videoEl" class="hidden" controls playsinline preload="auto"></video>
+              <div class="wm-box hidden" id="wmBox"><span>watermark</span></div>
+            </div>
+          </div>
+          <div class="compare-bar" id="compareBar">
+            <span>Before</span>
+            <input type="range" id="compareRange" min="0" max="100" value="100" aria-label="Compare before and after" />
+            <span>After</span>
+          </div>
+        </section>
+
+        <aside class="card side" aria-label="Controls">
+          <div>
+            <h2 id="sideTitle">No file yet</h2>
+            <div class="filemeta" id="fileMeta">Choose a Gemini photo or video to begin.</div>
+          </div>
+
+          <div class="status" id="status" role="status"></div>
+
+          <div class="controls hidden" id="configControls">
+            <div class="ctl">
+              <label for="sizeRange">Watermark size <output id="sizeOut">48 px</output></label>
+              <input type="range" id="sizeRange" min="16" max="200" step="1" value="48" />
+            </div>
+            <div class="ctl">
+              <label for="rightRange">Right margin <output id="rightOut">32 px</output></label>
+              <input type="range" id="rightRange" min="0" max="320" step="1" value="32" />
+            </div>
+            <div class="ctl">
+              <label for="bottomRange">Bottom margin <output id="bottomOut">32 px</output></label>
+              <input type="range" id="bottomRange" min="0" max="320" step="1" value="32" />
+            </div>
+            <label class="check"><input type="checkbox" id="showBox" checked /> Show watermark box</label>
+            <button class="ghost" id="redetectBtn" type="button">Re-run auto-detect</button>
+          </div>
+
+          <div class="row hidden" id="imageOptions">
+            <div class="field">
+              <label for="imgFormat">Download as</label>
+              <select id="imgFormat">
+                <option value="png" selected>PNG (lossless)</option>
+                <option value="jpeg">JPG (smaller)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row hidden" id="videoOptions">
+            <div class="field">
+              <label for="bitrate">Video quality</label>
+              <select id="bitrate">
+                <option value="8000000">8 Mbps</option>
+                <option value="12000000" selected>12 Mbps (recommended)</option>
+                <option value="20000000">20 Mbps (max)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="progress" id="progress">
+            <div class="track"><div class="fill" id="progressFill"></div></div>
+            <div class="plabel" id="progressLabel">Processing…</div>
+          </div>
+
+          <button class="primary hidden" id="actionBtn" type="button">Download clean image</button>
+          <button class="hidden" id="cancelBtn" type="button">Cancel processing</button>
+          <button class="ghost hidden" id="resetBtn" type="button">Use a different file</button>
+
+          <p class="hint" id="sideHint">Works on Gemini's visible sparkle logo (bottom-right). It does not remove invisible SynthID watermarks. Video is processed in real time — a 10-second clip takes about 10 seconds — and its audio is kept.</p>
+        </aside>
+      </div>
+
+      <section class="card how" aria-label="How it works">
+        <h2>How it works</h2>
+        <div class="steps">
+          <div class="step">
+            <div class="n">1</div>
+            <h3>Detect</h3>
+            <p>The tool scans the bottom-right corner against Gemini's known watermark sizes and positions, then verifies the match by checking that removal actually erases the sparkle's edges.</p>
+          </div>
+          <div class="step">
+            <div class="n">2</div>
+            <h3>Reverse the blend</h3>
+            <p>Gemini stamps a semi-transparent white logo over your pixels. Using a calibrated alpha map of that logo, the blend is mathematically inverted pixel by pixel.</p>
+          </div>
+          <div class="step">
+            <div class="n">3</div>
+            <h3>Download</h3>
+            <p>No blur, no AI inpainting, no upload. Photos download instantly; videos are re-encoded frame by frame in your browser with the original audio.</p>
+          </div>
+        </div>
+        <div class="formula">original = ( watermarked − α × 255 ) ÷ ( 1 − α )</div>
+      </section>
+
+      <footer>
+        Personal tool. Method and calibrated alpha maps based on the open-source
+        <a href="https://github.com/GargantuaX/gemini-watermark-remover" target="_blank" rel="noopener">GargantuaX/gemini-watermark-remover</a>
+        (MIT License). Use it on content you created.
+      </footer>
+    </div>
+
+    <input type="file" id="fileInput" accept="image/*,video/*" class="hidden" />
+
+    <script>
+      "use strict";
+
+      var $ = function (id) { return document.getElementById(id); };
+      var drop = $("drop"), stage = $("stage"), mediaBox = $("mediaBox");
+      var beforeImg = $("beforeImg"), afterImg = $("afterImg"), videoEl = $("videoEl"), wmBox = $("wmBox");
+      var fileInput = $("fileInput"), statusEl = $("status");
+      var sizeRange = $("sizeRange"), rightRange = $("rightRange"), bottomRange = $("bottomRange");
+      var sizeOut = $("sizeOut"), rightOut = $("rightOut"), bottomOut = $("bottomOut");
+      var actionBtn = $("actionBtn"), cancelBtn = $("cancelBtn"), resetBtn = $("resetBtn");
+
+      var state = {
+        kind: null,            // "image" | "video"
+        file: null,
+        width: 0, height: 0,
+        config: { size: 48, right: 32, bottom: 32 },
+        detected: false,
+        score: 0,
+        sourceCanvas: null,    // image: original pixels
+        resultBlob: null,      // video: processed blob
+        resultUrl: null,
+        processing: false,
+        cancel: false
+      };
+
+      /* ---------- alpha maps ---------- */
+      var alphaCache = {};
+      var alphaImages = {};
+      function loadAlphaImage(size) {
+        return new Promise(function (resolve, reject) {
+          if (alphaImages[size]) return resolve(alphaImages[size]);
+          var img = new Image();
+          img.onload = function () { alphaImages[size] = img; resolve(img); };
+          img.onerror = reject;
+          img.src = "assets/bg_" + size + ".png";
+        });
+      }
+      // Alpha map for any size, derived from the calibrated 96px capture
+      // (native capture used for exactly 48 and 96).
+      function getAlphaMap(size) {
+        if (alphaCache[size]) return Promise.resolve(alphaCache[size]);
+        var base = size === 48 ? 48 : 96;
+        return loadAlphaImage(base).then(function (img) {
+          var c = document.createElement("canvas");
+          c.width = size; c.height = size;
+          var ctx = c.getContext("2d", { willReadFrequently: true });
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(img, 0, 0, size, size);
+          var data = ctx.getImageData(0, 0, size, size).data;
+          var map = new Float32Array(size * size);
+          for (var i = 0; i < map.length; i++) {
+            var o = i * 4;
+            map[i] = Math.max(data[o], data[o + 1], data[o + 2]) / 255;
+          }
+          alphaCache[size] = map;
+          return map;
+        });
+      }
+      // Synchronous variant once the base captures are loaded (video frames).
+      function getAlphaMapSync(size) {
+        if (alphaCache[size]) return alphaCache[size];
+        var base = size === 48 ? 48 : 96;
+        var img = alphaImages[base];
+        if (!img) return null;
+        var c = document.createElement("canvas");
+        c.width = size; c.height = size;
+        var ctx = c.getContext("2d", { willReadFrequently: true });
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, 0, 0, size, size);
+        var data = ctx.getImageData(0, 0, size, size).data;
+        var map = new Float32Array(size * size);
+        for (var i = 0; i < map.length; i++) {
+          var o = i * 4;
+          map[i] = Math.max(data[o], data[o + 1], data[o + 2]) / 255;
+        }
+        alphaCache[size] = map;
+        return map;
+      }
+
+      /* ---------- core math ---------- */
+      var ALPHA_THRESHOLD = 0.002, MAX_ALPHA = 0.99;
+      function removeFromRegion(imageData, alphaMap) {
+        var d = imageData.data;
+        for (var i = 0; i < alphaMap.length; i++) {
+          var a = alphaMap[i];
+          if (a < ALPHA_THRESHOLD) continue;
+          if (a > MAX_ALPHA) a = MAX_ALPHA;
+          var o = i * 4, inv = 1 - a, lift = a * 255;
+          d[o]     = (d[o]     - lift) / inv;
+          d[o + 1] = (d[o + 1] - lift) / inv;
+          d[o + 2] = (d[o + 2] - lift) / inv;
+        }
+        return imageData;
+      }
+
+      // Score a candidate placement: how much edge energy inside the region
+      // disappears after reverse-blending. A real watermark scores clearly
+      // positive; a wrong placement creates a dark sparkle and scores negative.
+      function regionScore(gray, W, H, x, y, size, alphaMap) {
+        var pad = 2;
+        var x0 = Math.max(0, x - pad), y0 = Math.max(0, y - pad);
+        var x1 = Math.min(W, x + size + pad), y1 = Math.min(H, y + size + pad);
+        var rw = x1 - x0, rh = y1 - y0;
+        if (rw < 4 || rh < 4) return -999;
+        var before = new Float32Array(rw * rh);
+        var after = new Float32Array(rw * rh);
+        for (var ry = 0; ry < rh; ry++) {
+          for (var rx = 0; rx < rw; rx++) {
+            var gx = x0 + rx, gy = y0 + ry;
+            var v = gray[gy * W + gx];
+            before[ry * rw + rx] = v;
+            var lx = gx - x, ly = gy - y;
+            if (lx >= 0 && ly >= 0 && lx < size && ly < size) {
+              var a = alphaMap[ly * size + lx];
+              if (a >= ALPHA_THRESHOLD) {
+                if (a > MAX_ALPHA) a = MAX_ALPHA;
+                v = (v - a * 255) / (1 - a);
+                if (v < 0) v = 0; else if (v > 255) v = 255;
+              }
+            }
+            after[ry * rw + rx] = v;
+          }
+        }
+        function edgeEnergy(buf) {
+          var sum = 0, n = 0;
+          for (var yy = 0; yy < rh; yy++) {
+            for (var xx = 0; xx < rw; xx++) {
+              var idx = yy * rw + xx;
+              if (xx + 1 < rw) { sum += Math.abs(buf[idx + 1] - buf[idx]); n++; }
+              if (yy + 1 < rh) { sum += Math.abs(buf[idx + rw] - buf[idx]); n++; }
+            }
+          }
+          return n ? sum / n : 0;
+        }
+        return edgeEnergy(before) - edgeEnergy(after);
+      }
+
+      function catalogDefault(kind, W, H) {
+        if (kind === "video") {
+          // Verified on a 720x1280 Gemini clip: 48px logo, 96px margins.
+          var scale = Math.min(W, H) / 720;
+          return { size: Math.round(48 * scale), right: Math.round(96 * scale), bottom: Math.round(96 * scale) };
+        }
+        if (W > 1024 && H > 1024) return { size: 96, right: 64, bottom: 64 };
+        return { size: 48, right: 32, bottom: 32 };
+      }
+
+      function detect(canvas, kind) {
+        var W = canvas.width, H = canvas.height;
+        var ctx = canvas.getContext("2d", { willReadFrequently: true });
+        var data = ctx.getImageData(0, 0, W, H).data;
+        var gray = new Float32Array(W * H);
+        for (var i = 0; i < W * H; i++) {
+          var o = i * 4;
+          gray[i] = 0.299 * data[o] + 0.587 * data[o + 1] + 0.114 * data[o + 2];
+        }
+        var def = catalogDefault(kind, W, H);
+        var sizes = [32, 40, 48, 56, 64, 72, 80, 96, 112, 128, 144, 160];
+        var margins = [0, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 128, 144, 160, 192];
+        if (sizes.indexOf(def.size) < 0) sizes.push(def.size);
+        if (margins.indexOf(def.right) < 0) margins.push(def.right);
+
+        var jobs = [];
+        sizes.forEach(function (s) {
+          if (s < Math.min(W, H) * 0.6) jobs.push(getAlphaMap(s));
+        });
+        return Promise.all(jobs).then(function () {
+          var best = null;
+          sizes.forEach(function (size) {
+            if (size >= Math.min(W, H) * 0.6) return;
+            var map = getAlphaMapSync(size);
+            if (!map) return;
+            margins.forEach(function (m) {
+              var x = W - m - size, y = H - m - size;
+              if (x < 0 || y < 0) return;
+              var score = regionScore(gray, W, H, x, y, size, map);
+              if (size === def.size && m === def.right) score += 0.12; // catalog prior
+              if (!best || score > best.score) best = { size: size, right: m, bottom: m, score: score };
+            });
+          });
+          // Local refinement around the winner (unequal margins, small offsets).
+          if (best && best.score > 0) {
+            var base = best;
+            [-4, -2, 0, 2, 4].forEach(function (ds) {
+              var size = base.size + ds;
+              if (size < 12) return;
+              var map = getAlphaMapSync(size);
+              if (!map) return;
+              [-6, -3, 0, 3, 6].forEach(function (dr) {
+                [-6, -3, 0, 3, 6].forEach(function (db) {
+                  var right = base.right + dr, bottom = base.bottom + db;
+                  var x = W - right - size, y = H - bottom - size;
+                  if (x < 0 || y < 0 || right < 0 || bottom < 0) return;
+                  var score = regionScore(gray, W, H, x, y, size, map);
+                  if (score > best.score) best = { size: size, right: right, bottom: bottom, score: score };
+                });
+              });
+            });
+          }
+          if (!best || best.score <= 0.05) {
+            return { config: def, detected: false, score: best ? best.score : 0 };
+          }
+          return { config: { size: best.size, right: best.right, bottom: best.bottom }, detected: true, score: best.score };
+        });
+      }
+
+      /* ---------- UI helpers ---------- */
+      function setStatus(html, cls) {
+        statusEl.innerHTML = '<span class="dot"></span>' + html;
+        statusEl.className = "status show" + (cls ? " " + cls : "");
+      }
+      function fmtBytes(n) {
+        if (n < 1024) return n + " B";
+        if (n < 1048576) return (n / 1024).toFixed(0) + " KB";
+        return (n / 1048576).toFixed(1) + " MB";
+      }
+      function syncControls() {
+        var c = state.config;
+        sizeRange.value = c.size; rightRange.value = c.right; bottomRange.value = c.bottom;
+        sizeOut.textContent = c.size + " px";
+        rightOut.textContent = c.right + " px";
+        bottomOut.textContent = c.bottom + " px";
+        updateBox();
+      }
+      function updateBox() {
+        if (!state.width || !$("showBox").checked) { wmBox.classList.add("hidden"); return; }
+        var c = state.config;
+        // Preview may letterbox (object-fit: contain); compute the drawn rect.
+        var el = state.kind === "video" ? videoEl : beforeImg;
+        var boxW = mediaBox.clientWidth, boxH = mediaBox.clientHeight;
+        var scale = Math.min(boxW / state.width, boxH / state.height);
+        var drawnW = state.width * scale, drawnH = state.height * scale;
+        var offX = (boxW - drawnW) / 2, offY = (boxH - drawnH) / 2;
+        wmBox.style.left = (offX + (state.width - c.right - c.size) * scale) + "px";
+        wmBox.style.top = (offY + (state.height - c.bottom - c.size) * scale) + "px";
+        wmBox.style.width = (c.size * scale) + "px";
+        wmBox.style.height = (c.size * scale) + "px";
+        wmBox.classList.remove("hidden");
+      }
+      window.addEventListener("resize", updateBox);
+      $("showBox").addEventListener("change", updateBox);
+
+      function showStage(kind) {
+        drop.classList.add("hidden");
+        mediaBox.classList.remove("hidden");
+        stage.classList.add("has-media");
+        beforeImg.classList.toggle("hidden", kind !== "image");
+        afterImg.classList.toggle("hidden", kind !== "image");
+        videoEl.classList.toggle("hidden", kind !== "video");
+        $("compareBar").classList.toggle("show", kind === "image");
+        $("configControls").classList.remove("hidden");
+        $("imageOptions").classList.toggle("hidden", kind !== "image");
+        $("videoOptions").classList.toggle("hidden", kind !== "video");
+        actionBtn.classList.remove("hidden");
+        resetBtn.classList.remove("hidden");
+        actionBtn.textContent = kind === "image" ? "Download clean image" : "Remove watermark from video";
+      }
+
+      function reset() {
+        if (state.processing) return;
+        state.kind = null; state.file = null; state.width = 0; state.height = 0;
+        state.sourceCanvas = null; state.resultBlob = null;
+        if (state.resultUrl) { URL.revokeObjectURL(state.resultUrl); state.resultUrl = null; }
+        videoEl.pause(); videoEl.removeAttribute("src"); videoEl.load();
+        beforeImg.removeAttribute("src"); afterImg.removeAttribute("src");
+        drop.classList.remove("hidden");
+        mediaBox.classList.add("hidden");
+        stage.classList.remove("has-media");
+        $("compareBar").classList.remove("show");
+        $("configControls").classList.add("hidden");
+        $("imageOptions").classList.add("hidden");
+        $("videoOptions").classList.add("hidden");
+        actionBtn.classList.add("hidden");
+        cancelBtn.classList.add("hidden");
+        resetBtn.classList.add("hidden");
+        $("progress").classList.remove("show");
+        statusEl.className = "status";
+        $("sideTitle").textContent = "No file yet";
+        $("fileMeta").textContent = "Choose a Gemini photo or video to begin.";
+        fileInput.value = "";
+      }
+      resetBtn.addEventListener("click", reset);
+
+      /* ---------- image flow ---------- */
+      function applyToImage() {
+        if (!state.sourceCanvas) return Promise.resolve();
+        var c = state.config, W = state.width, H = state.height;
+        var out = document.createElement("canvas");
+        out.width = W; out.height = H;
+        var ctx = out.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(state.sourceCanvas, 0, 0);
+        return getAlphaMap(c.size).then(function (map) {
+          var x = W - c.right - c.size, y = H - c.bottom - c.size;
+          if (x >= 0 && y >= 0) {
+            var region = ctx.getImageData(x, y, c.size, c.size);
+            ctx.putImageData(removeFromRegion(region, map), x, y);
+          }
+          state.cleanedCanvas = out;
+          afterImg.src = out.toDataURL("image/png");
+          updateCompare();
+          updateBox();
+        });
+      }
+      function updateCompare() {
+        var v = Number($("compareRange").value);
+        afterImg.style.clipPath = "inset(0 " + (100 - v) + "% 0 0)";
+      }
+      $("compareRange").addEventListener("input", updateCompare);
+
+      function handleImage(file) {
+        state.kind = "image"; state.file = file;
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function () {
+          state.width = img.naturalWidth; state.height = img.naturalHeight;
+          var c = document.createElement("canvas");
+          c.width = state.width; c.height = state.height;
+          c.getContext("2d", { willReadFrequently: true }).drawImage(img, 0, 0);
+          state.sourceCanvas = c;
+          beforeImg.src = url;
+          showStage("image");
+          $("sideTitle").textContent = "Photo";
+          $("fileMeta").innerHTML = "<b>" + escapeHtml(file.name) + "</b><br>" +
+            state.width + " × " + state.height + " · " + fmtBytes(file.size);
+          setStatus("Detecting watermark…");
+          detect(c, "image").then(function (res) {
+            state.config = res.config; state.detected = res.detected; state.score = res.score;
+            syncControls();
+            return applyToImage();
+          }).then(function () {
+            reportDetection("image");
+          }).catch(function (err) {
+            setStatus("Something went wrong reading this image. Try a PNG or JPG export from Gemini.", "warn");
+          });
+        };
+        img.onerror = function () {
+          setStatus("Could not read that image file.", "warn");
+          statusEl.classList.add("show");
+        };
+        img.src = url;
+      }
+
+      function reportDetection(kind) {
+        var c = state.config;
+        if (state.detected) {
+          setStatus("Watermark found — " + c.size + "px logo, " + c.right + "px from the right, " +
+            c.bottom + "px from the bottom. " +
+            (kind === "image" ? "Drag the compare slider to check the corner." : "Ready to process."),
+            "good");
+        } else {
+          setStatus("No clear watermark detected, so the standard Gemini position is marked (" +
+            c.size + "px, " + c.right + "px margins). Check the yellow box sits exactly on the sparkle — adjust the sliders if it doesn't. If there is no logo, don't download: removal would darken that corner.", "warn");
+        }
+      }
+
+      function downloadBlob(blob, name) {
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      }
+      function cleanName(file, ext) {
+        var base = file.name.replace(/\.[^.]+$/, "") || "gemini";
+        return base + "-clean." + ext;
+      }
+      function downloadImage() {
+        if (!state.cleanedCanvas) return;
+        var fmt = $("imgFormat").value;
+        state.cleanedCanvas.toBlob(function (blob) {
+          if (blob) downloadBlob(blob, cleanName(state.file, fmt === "jpeg" ? "jpg" : "png"));
+        }, "image/" + fmt, 0.95);
+      }
+
+      /* ---------- video flow ---------- */
+      var audioCtx = null, audioGain = null, audioDest = null;
+      function ensureAudioGraph() {
+        if (audioCtx) return true;
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          audioCtx = new AC();
+          var src = audioCtx.createMediaElementSource(videoEl);
+          audioGain = audioCtx.createGain();
+          audioDest = audioCtx.createMediaStreamDestination();
+          src.connect(audioGain);
+          audioGain.connect(audioCtx.destination);
+          src.connect(audioDest);
+          return true;
+        } catch (e) { return false; }
+      }
+
+      function captureVideoFrame() {
+        var c = document.createElement("canvas");
+        c.width = videoEl.videoWidth; c.height = videoEl.videoHeight;
+        c.getContext("2d", { willReadFrequently: true }).drawImage(videoEl, 0, 0);
+        return c;
+      }
+      function seekVideo(t) {
+        return new Promise(function (resolve) {
+          var done = false;
+          function onSeeked() { if (!done) { done = true; videoEl.removeEventListener("seeked", onSeeked); resolve(); } }
+          videoEl.addEventListener("seeked", onSeeked);
+          videoEl.currentTime = t;
+          setTimeout(onSeeked, 2500);
+        });
+      }
+
+      function handleVideo(file) {
+        state.kind = "video"; state.file = file; state.resultBlob = null;
+        var url = URL.createObjectURL(file);
+        state.originalUrl = url;
+        videoEl.src = url;
+        videoEl.onloadedmetadata = function () {
+          state.width = videoEl.videoWidth; state.height = videoEl.videoHeight;
+          showStage("video");
+          $("sideTitle").textContent = "Video";
+          $("fileMeta").innerHTML = "<b>" + escapeHtml(file.name) + "</b><br>" +
+            state.width + " × " + state.height + " · " + videoEl.duration.toFixed(1) + "s · " + fmtBytes(file.size);
+          setStatus("Detecting watermark…");
+          var probeAt = Math.min(1, videoEl.duration / 2);
+          seekVideo(probeAt).then(function () {
+            return detect(captureVideoFrame(), "video");
+          }).then(function (res) {
+            state.config = res.config; state.detected = res.detected; state.score = res.score;
+            syncControls();
+            reportDetection("video");
+            return seekVideo(0);
+          }).then(updateBox).catch(function () {
+            state.config = catalogDefault("video", state.width, state.height);
+            syncControls();
+            setStatus("Detection failed — standard Gemini video position marked. Check the yellow box before processing.", "warn");
+          });
+        };
+        videoEl.onerror = function () {
+          setStatus("Could not read that video. MP4 from Gemini works best.", "warn");
+        };
+      }
+
+      function pickMime() {
+        var candidates = [
+          'video/mp4;codecs="avc1.640028,mp4a.40.2"',
+          "video/mp4",
+          "video/webm;codecs=vp9,opus",
+          "video/webm;codecs=vp8,opus",
+          "video/webm"
+        ];
+        if (typeof MediaRecorder === "undefined") return null;
+        for (var i = 0; i < candidates.length; i++) {
+          if (MediaRecorder.isTypeSupported(candidates[i])) return candidates[i];
+        }
+        return "";
+      }
+
+      function processVideo() {
+        if (state.processing) return;
+        var mime = pickMime();
+        if (mime === null) {
+          setStatus("This browser can't record video. Try Chrome or Edge on desktop/Android, or Safari 17+.", "warn");
+          return;
+        }
+        var W = state.width, H = state.height, c = state.config;
+        var map = getAlphaMapSync(c.size);
+        if (!map) {
+          getAlphaMap(c.size).then(processVideo);
+          return;
+        }
+        state.processing = true; state.cancel = false;
+        actionBtn.disabled = true;
+        cancelBtn.classList.remove("hidden");
+        $("progress").classList.add("show");
+        setStatus("Processing in real time — keep this tab in front. Sound is muted while it works; the audio track is still recorded.");
+
+        var canvas = document.createElement("canvas");
+        canvas.width = W; canvas.height = H;
+        var ctx = canvas.getContext("2d", { willReadFrequently: true });
+        var stream = canvas.captureStream(30);
+
+        var hasAudio = ensureAudioGraph();
+        if (hasAudio && audioDest) {
+          audioDest.stream.getAudioTracks().forEach(function (t) { stream.addTrack(t); });
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          audioGain.gain.value = 0; // silent while processing
+        } else {
+          // Fallback: capture the element's own stream (audio may play aloud).
+          var elStream = videoEl.captureStream ? videoEl.captureStream()
+            : (videoEl.mozCaptureStream ? videoEl.mozCaptureStream() : null);
+          if (elStream) elStream.getAudioTracks().forEach(function (t) { stream.addTrack(t); });
+        }
+
+        var recorder;
+        try {
+          recorder = new MediaRecorder(stream, {
+            mimeType: mime || undefined,
+            videoBitsPerSecond: Number($("bitrate").value),
+            audioBitsPerSecond: 192000
+          });
+        } catch (e) {
+          recorder = new MediaRecorder(stream);
+        }
+        var chunks = [], frames = 0;
+        recorder.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+        recorder.onstop = function () {
+          state.processing = false;
+          actionBtn.disabled = false;
+          cancelBtn.classList.add("hidden");
+          $("progress").classList.remove("show");
+          if (audioGain) audioGain.gain.value = 1;
+          videoEl.pause();
+          if (state.cancel) {
+            setStatus("Processing cancelled. The original is untouched.", "warn");
+            return;
+          }
+          var type = recorder.mimeType || mime || "video/webm";
+          var ext = type.indexOf("mp4") >= 0 ? "mp4" : "webm";
+          state.resultBlob = new Blob(chunks, { type: type });
+          if (state.resultUrl) URL.revokeObjectURL(state.resultUrl);
+          state.resultUrl = URL.createObjectURL(state.resultBlob);
+          state.resultExt = ext;
+          videoEl.src = state.resultUrl;
+          videoEl.controls = true;
+          $("showBox").checked = false; updateBox();
+          actionBtn.textContent = "Download clean video (" + fmtBytes(state.resultBlob.size) + ")";
+          setStatus("Done — " + frames + " frames cleaned, audio kept. Preview above is the clean video; download it below.", "good");
+          $("fileMeta").innerHTML = "<b>" + escapeHtml(cleanName(state.file, ext)) + "</b><br>" +
+            W + " × " + H + " · " + fmtBytes(state.resultBlob.size) + " · " + ext.toUpperCase();
+        };
+
+        var x = W - c.right - c.size, y = H - c.bottom - c.size;
+        var rafId = null;
+        function drawFrame() {
+          if (!state.processing) return;
+          ctx.drawImage(videoEl, 0, 0, W, H);
+          if (x >= 0 && y >= 0) {
+            var region = ctx.getImageData(x, y, c.size, c.size);
+            ctx.putImageData(removeFromRegion(region, map), x, y);
+          }
+          frames++;
+          var pct = videoEl.duration ? Math.min(100, (videoEl.currentTime / videoEl.duration) * 100) : 0;
+          $("progressFill").style.width = pct.toFixed(1) + "%";
+          $("progressLabel").textContent =
+            videoEl.currentTime.toFixed(1) + "s / " + videoEl.duration.toFixed(1) + "s · " + frames + " frames";
+          rafId = requestAnimationFrame(drawFrame);
+        }
+        function finish() {
+          if (rafId) cancelAnimationFrame(rafId);
+          if (recorder.state !== "inactive") recorder.stop();
+        }
+        videoEl.onended = finish;
+        cancelBtn.onclick = function () { state.cancel = true; finish(); };
+
+        seekVideo(0).then(function () {
+          recorder.start(250);
+          drawFrame();
+          return videoEl.play();
+        }).catch(function () {
+          setStatus("Playback was blocked. Tap play on the video once, then press process again.", "warn");
+          state.processing = false;
+          actionBtn.disabled = false;
+          cancelBtn.classList.add("hidden");
+          $("progress").classList.remove("show");
+          if (audioGain) audioGain.gain.value = 1;
+        });
+      }
+
+      /* ---------- wiring ---------- */
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, function (ch) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+        });
+      }
+      function handleFile(file) {
+        if (!file) return;
+        if (state.processing) return;
+        if (file.type.indexOf("image/") === 0) handleImage(file);
+        else if (file.type.indexOf("video/") === 0) handleVideo(file);
+        else {
+          statusEl.classList.add("show");
+          setStatus("That file type isn't supported — choose a photo or video.", "warn");
+        }
+      }
+      drop.addEventListener("click", function () { fileInput.click(); });
+      drop.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+      });
+      fileInput.addEventListener("change", function () { handleFile(fileInput.files[0]); });
+      ["dragenter", "dragover"].forEach(function (ev) {
+        document.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("over"); });
+      });
+      ["dragleave", "drop"].forEach(function (ev) {
+        document.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("over"); });
+      });
+      document.addEventListener("drop", function (e) {
+        var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) handleFile(f);
+      });
+      document.addEventListener("paste", function (e) {
+        var items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        for (var i = 0; i < items.length; i++) {
+          if (items[i].type.indexOf("image/") === 0) { handleFile(items[i].getAsFile()); break; }
+        }
+      });
+
+      var applyTimer = null;
+      function onConfigInput() {
+        state.config = {
+          size: Number(sizeRange.value),
+          right: Number(rightRange.value),
+          bottom: Number(bottomRange.value)
+        };
+        sizeOut.textContent = state.config.size + " px";
+        rightOut.textContent = state.config.right + " px";
+        bottomOut.textContent = state.config.bottom + " px";
+        updateBox();
+        if (state.kind === "image") {
+          clearTimeout(applyTimer);
+          applyTimer = setTimeout(applyToImage, 120);
+        }
+        if (state.kind === "video" && state.resultBlob) {
+          // Config changed after processing: restore the original so the
+          // next run re-processes it, not the cleaned result.
+          state.resultBlob = null;
+          actionBtn.textContent = "Remove watermark from video";
+          if (state.originalUrl) { videoEl.src = state.originalUrl; }
+          $("showBox").checked = true;
+          setStatus("Position changed — preview is back to the original. Process again to apply the new position.", "warn");
+          updateBox();
+        }
+      }
+      [sizeRange, rightRange, bottomRange].forEach(function (el) {
+        el.addEventListener("input", onConfigInput);
+      });
+
+      $("redetectBtn").addEventListener("click", function () {
+        if (state.kind === "image" && state.sourceCanvas) {
+          setStatus("Detecting watermark…");
+          detect(state.sourceCanvas, "image").then(function (res) {
+            state.config = res.config; state.detected = res.detected; state.score = res.score;
+            syncControls();
+            return applyToImage();
+          }).then(function () { reportDetection("image"); });
+        } else if (state.kind === "video") {
+          setStatus("Detecting watermark…");
+          var wasResult = !!state.resultBlob;
+          if (wasResult && state.originalUrl) {
+            state.resultBlob = null;
+            actionBtn.textContent = "Remove watermark from video";
+            videoEl.src = state.originalUrl;
+            $("showBox").checked = true;
+          }
+          seekVideo(Math.min(1, videoEl.duration / 2)).then(function () {
+            return detect(captureVideoFrame(), "video");
+          }).then(function (res) {
+            state.config = res.config; state.detected = res.detected; state.score = res.score;
+            syncControls();
+            reportDetection("video");
+            return seekVideo(0);
+          }).then(updateBox);
+        }
+      });
+
+      actionBtn.addEventListener("click", function () {
+        if (state.kind === "image") downloadImage();
+        else if (state.kind === "video") {
+          if (state.resultBlob) downloadBlob(state.resultBlob, cleanName(state.file, state.resultExt || "mp4"));
+          else processVideo();
+        }
+      });
+
+      // Warm the alpha-map cache so detection/video start instantly.
+      loadAlphaImage(48); loadAlphaImage(96);
+    </script>
+  </body>
+</html>

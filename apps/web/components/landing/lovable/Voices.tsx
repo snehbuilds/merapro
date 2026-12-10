@@ -63,6 +63,15 @@ const voices = [
     body: "Small spark. Big reach. ✨\n\nInside Sparlby:\n→ Distinct voices for every platform\n→ One-tap Telegram & WhatsApp sign-off\n→ Staggered publishing + instant kill switch\n\nGet started free at sparlby.com.",
     tags: ["#Sparlby", "#ContentWorkflow", "#MultiAgent"],
   },
+  {
+    id: "youtube" as const,
+    name: "YouTube",
+    handle: "Sparlby",
+    tone: "Video publishing",
+    limit: "Private first",
+    body: "Sparlby turns one researched story into an approved YouTube video brief.\n\nTitle, description, visibility, audience and synthetic-content disclosure are reviewed before upload. The final publish remains a human decision.",
+    tags: ["#Sparlby", "#YouTube"],
+  },
 ];
 
 const COMING_SOON: { id: string; name: string; icon: ReactNode }[] = [
@@ -72,15 +81,6 @@ const COMING_SOON: { id: string; name: string; icon: ReactNode }[] = [
     icon: (
       <svg viewBox="0 0 24 24" className="size-5 fill-current" aria-hidden="true">
         <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm5.8 11.4a1.5 1.5 0 0 1-1.9 1.4 6.2 6.2 0 0 1-7.8 0 1.5 1.5 0 1 1-1.6-2.5 5.4 5.4 0 0 1 4.8-2.3l.8-3.8a.4.4 0 0 1 .5-.3l2.7.6a1.1 1.1 0 1 1-.2.8l-2.3-.5-.7 3.1a5.4 5.4 0 0 1 4.6 2.3 1.5 1.5 0 0 1 1.3 1.2Zm-8-1.4a1 1 0 1 0 1 1 1 1 0 0 0-1-1Zm4.4 0a1 1 0 1 0 1 1 1 1 0 0 0-1-1Zm-4 3.2a.4.4 0 0 0 0 .6 3.5 3.5 0 0 0 3.6 0 .4.4 0 1 0-.4-.7 2.7 2.7 0 0 1-2.8 0 .4.4 0 0 0-.4.1Z" />
-      </svg>
-    ),
-  },
-  {
-    id: "youtube",
-    name: "YouTube",
-    icon: (
-      <svg viewBox="0 0 24 24" className="size-5 fill-current" aria-hidden="true">
-        <path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 0 0-1.9 1.9A28.4 28.4 0 0 0 2 12a28.4 28.4 0 0 0 .4 4.8 2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9A28.4 28.4 0 0 0 22 12a28.4 28.4 0 0 0-.4-4.8ZM10 15V9l5.2 3Z" />
       </svg>
     ),
   },

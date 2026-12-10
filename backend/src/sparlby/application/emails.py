@@ -60,3 +60,17 @@ def password_reset_email(to: str, url: str, *, minutes: int) -> EmailMessage:
         text="\n\n".join([*lines[:1], url, *lines[1:]]) + "\n",
         html=_html(lines, url, "Reset password"),
     )
+
+
+def mfa_recovery_email(to: str, url: str, *, minutes: int) -> EmailMessage:
+    lines = [
+        "Use this link to reset two-step verification on your Sparlby account and enroll a new authenticator.",
+        f"The link works once and expires in {minutes} minutes. All existing sessions will be signed out.",
+        "If you did not request this, ignore this message and your account will not change.",
+    ]
+    return EmailMessage(
+        to=to,
+        subject="Reset Sparlby two-step verification",
+        text="\n\n".join([lines[0], url, *lines[1:]]) + "\n",
+        html=_html(lines, url, "Reset two-step verification"),
+    )

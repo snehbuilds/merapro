@@ -67,6 +67,14 @@ export function sessionMfa(body: { code: string }) {
   return settle(sessionTransport.post<{ 204: unknown }, unknown, false>({ url: "/api/session/mfa", body }));
 }
 
+export function requestMfaRecovery(body: { email: string }) {
+  return settle(browserApi.post<{ 202: unknown }, unknown, false>({ url: "/api/v1/auth/mfa/recovery-request", body }));
+}
+
+export function recoverMfa(body: { token: string }) {
+  return settle(browserApi.post<{ 204: unknown }, unknown, false>({ url: "/api/v1/auth/mfa/recover", body }));
+}
+
 export function sessionRegister(body: { email: string; password: string; display_name: string }) {
   return settle(sessionTransport.post<{ 201: unknown }, unknown, false>({ url: "/api/session/register", body }));
 }

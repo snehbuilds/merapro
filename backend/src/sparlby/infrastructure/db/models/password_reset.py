@@ -19,6 +19,7 @@ class PasswordReset(UUIDPrimaryKey, Base):
         UUID(as_uuid=True), ForeignKey("user.id", ondelete="CASCADE"), nullable=False, index=True
     )
     email: Mapped[str] = mapped_column(CITEXT, nullable=False)
+    purpose: Mapped[str] = mapped_column(Text, nullable=False, server_default="password")
     token_hash: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False

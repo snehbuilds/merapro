@@ -121,6 +121,20 @@ const SOLUTIONS_ITEMS: MenuItem[] = [
 
 const RESOURCES_ITEMS: MenuItem[] = [
   {
+    title: "AI Content Tag Remover",
+    desc: "Export a clean image copy in your browser",
+    href: "/tools/ai-content-tag-remover",
+    icon: Sparkles,
+    tint: "bg-[#E3F0E7] text-[#22704A]",
+  },
+  {
+    title: "Gemini Watermark Remover",
+    desc: "Clean Gemini-generated images locally",
+    href: "/tools/gemini-watermark-remover.html",
+    icon: Sparkles,
+    tint: "bg-[#E3EAF6] text-[#24549E]",
+  },
+  {
     title: "Documentation",
     desc: "Guides, quickstart & architecture",
     href: "/docs",

@@ -145,6 +145,14 @@ class PasswordResetIn(BaseModel):
     password: str = Field(min_length=1, max_length=1024)
 
 
+class MfaRecoveryRequestIn(BaseModel):
+    email: EmailStr
+
+
+class MfaRecoveryIn(BaseModel):
+    token: str = Field(min_length=10, max_length=128)
+
+
 @router.post("/password/reset-request", status_code=status.HTTP_202_ACCEPTED)
 async def request_password_reset(
     body: PasswordResetRequestIn, auth: Auth, meta: Meta, background_tasks: BackgroundTasks
@@ -156,6 +164,16 @@ async def request_password_reset(
 @router.post("/password/reset", status_code=status.HTTP_204_NO_CONTENT)
 async def reset_password(body: PasswordResetIn, auth: Auth, meta: Meta) -> None:
     await auth.reset_password(body.token, body.password, meta)
+
+
+@router.post("/mfa/recovery-request", status_code=status.HTTP_202_ACCEPTED)
+async def request_mfa_recovery(body: MfaRecoveryRequestIn, auth: Auth, meta: Meta, background_tasks: BackgroundTasks) -> None:
+    background_tasks.add_task(auth.request_mfa_recovery, str(body.email), meta)
+
+
+@router.post("/mfa/recover", status_code=status.HTTP_204_NO_CONTENT)
+async def recover_mfa(body: MfaRecoveryIn, auth: Auth, meta: Meta) -> None:
+    await auth.recover_mfa(body.token, meta)
 
 
 # ---- OAuth (docs/04 §2.2) ----
