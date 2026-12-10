@@ -15,37 +15,37 @@
     </style>
     <style>
       :root {
-        --bg: #eef0f6;
-        --panel: #ffffff;
-        --panel-2: #f4f6fb;
-        --ink: #141824;
-        --muted: #5b6376;
-        --line: #dde1ec;
-        --accent: #3b5bdb;
-        --accent-2: #8b3dff;
+        --bg: #f8f1e5;
+        --panel: #fffcf7;
+        --panel-2: #f4ece0;
+        --ink: #292323;
+        --muted: #5a4f4f;
+        --line: #e5dac8;
+        --accent: #a51d35;
+        --accent-2: #701024;
         --accent-ink: #ffffff;
-        --good: #0c7a4d;
-        --warn-bg: #fff4e0;
-        --warn-ink: #7a4d00;
-        --stage: #171b28;
+        --good: #22704a;
+        --warn-bg: #f8ecd2;
+        --warn-ink: #8a5600;
+        --stage: #292323;
         --radius: 18px;
         --shadow: 0 18px 44px rgba(20, 24, 40, 0.10);
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #0c0e16;
-          --panel: #151927;
-          --panel-2: #1b2033;
-          --ink: #eef1fa;
-          --muted: #9aa3ba;
-          --line: #272e45;
-          --accent: #6d8dff;
-          --accent-2: #b07dff;
-          --accent-ink: #0c1020;
-          --good: #3fce93;
-          --warn-bg: #33270e;
-          --warn-ink: #ffcf87;
-          --stage: #080a11;
+          --bg: #f8f1e5;
+          --panel: #fffcf7;
+          --panel-2: #f4ece0;
+          --ink: #292323;
+          --muted: #5a4f4f;
+          --line: #e5dac8;
+          --accent: #a51d35;
+          --accent-2: #701024;
+          --accent-ink: #fffcf7;
+          --good: #22704a;
+          --warn-bg: #f8ecd2;
+          --warn-ink: #8a5600;
+          --stage: #292323;
           --shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
         }
       }
@@ -63,7 +63,7 @@
       .spark {
         flex: 0 0 auto; width: 46px; height: 46px; border-radius: 14px;
         display: grid; place-items: center;
-        background: linear-gradient(135deg, #4285f4, #9b72cb 55%, #d96570);
+        background: linear-gradient(135deg, #a51d35, #edab9e 55%, #701024);
         box-shadow: var(--shadow);
       }
       .spark svg { width: 26px; height: 26px; fill: #fff; }
@@ -195,10 +195,12 @@
   <body>
     <div class="wrap">
       <header class="top">
+        <img src="/brand/sparlby-mark.png" alt="Sparlby" style="width:46px;height:46px;object-fit:contain" />
         <div class="spark" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="M12 1c.9 6.8 4.2 10.1 11 11-6.8.9-10.1 4.2-11 11C11.1 16.2 7.8 12.9 1 12 7.8 11.1 11.1 7.8 12 1z"/></svg>
         </div>
         <div>
+          <div style="font:700 .72rem 'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#a51d35;margin-bottom:6px">SPARLBY TOOL · NEW · FREE</div>
           <h1>Remove the Gemini sparkle</h1>
           <p class="sub">Drop a Gemini photo or video — the bottom-right logo is removed with <b>reverse alpha blending</b>, restoring the original pixels instead of blurring over them. Everything runs in this browser; <b>your file is never uploaded</b>.</p>
         </div>

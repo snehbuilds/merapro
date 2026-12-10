@@ -360,6 +360,7 @@ export function Voices() {
 
   return (
     <section id="product" className="mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:py-32">
+      <span id="voices" className="relative -top-24 block" aria-hidden="true" />
       <SectionHeading
         eyebrow="One source, distinct voices"
         title={

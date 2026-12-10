@@ -114,7 +114,7 @@ export const SPARLBY_NAV_LINKS: ProvablyLink[] = [
   },
   {
     label: "Tools",
-    href: "/tools/ai-content-tag-remover",
+    href: "/tools",
     cols: 1,
     items: [
       {

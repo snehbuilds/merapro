@@ -282,12 +282,8 @@ export function Nav() {
               </li>
             );
           })}
-          <Link
-            href="/tools/ai-content-tag-remover"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#d8cefb] bg-[#f4f0ff] px-3.5 py-1.5 text-sm font-semibold text-[#48379c] transition-colors hover:border-[#a592e5] hover:bg-[#eeebfb]"
-          >
-            Free tools
-            <span className="rounded-full bg-[#5540b8] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wide text-white">New</span>
+          <Link href="/pricing" className="inline-flex items-center rounded-full px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-surface-lovable hover:text-ink">
+            Pricing
           </Link>
         </ul>
 
