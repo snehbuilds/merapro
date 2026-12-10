@@ -19,7 +19,7 @@ const tools = [
   {
     title: "Gemini Watermark Remover",
     description: "Remove the visible Gemini sparkle from images and short videos without uploading your files.",
-    href: "/tools/gemini-watermark-remover.html",
+    href: "/tools/gemini-watermark-remover",
     icon: Sparkles,
   },
 ];
