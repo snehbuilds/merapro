@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Nav } from "@/components/landing/lovable/Nav";
+import { SparlbyHeader } from "@/components/landing/lovable/SparlbyProvablyHero";
 import { Footer } from "@/components/landing/lovable/Closing";
 import { AiContentTagRemover } from "@/components/tools/ai-content-tag-remover";
 
@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function AiContentTagRemoverPage() {
-  return <><Nav /><AiContentTagRemover /><Footer /></>;
+  return <><SparlbyHeader /><AiContentTagRemover /><Footer /></>;
 }
