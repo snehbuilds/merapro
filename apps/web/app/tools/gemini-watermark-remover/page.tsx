@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Metadata } from "next";
+import Script from "next/script";
 import { headers } from "next/headers";
 import { SparlbyHeader } from "@/components/landing/lovable/SparlbyProvablyHero";
 
@@ -34,7 +35,9 @@ export default async function GeminiWatermarkRemoverPage() {
         [data-slot="provably-header"] nav > ul button:hover, [data-slot="provably-header"] nav > ul button[aria-expanded="true"] { background: #f9e4df !important; }
       }`}</style>
       <div className="gemini-react-tool" dangerouslySetInnerHTML={{ __html: tool.body }} />
-      <script nonce={nonce} dangerouslySetInnerHTML={{ __html: tool.script }} />
+      <Script id="gemini-watermark-remover-script" nonce={nonce} strategy="afterInteractive">
+        {tool.script}
+      </Script>
     </div>
   );
 }

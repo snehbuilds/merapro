@@ -390,7 +390,15 @@
           if (alphaImages[size]) return resolve(alphaImages[size]);
           var img = new Image();
           img.onload = function () { alphaImages[size] = img; resolve(img); };
-          img.onerror = reject;
+          img.onerror = function () {
+            /* The bundled demo may omit calibration assets; use a neutral map instead of an unhandled rejection. */
+            var fallback = document.createElement("canvas");
+            fallback.width = size; fallback.height = size;
+            var fallbackCtx = fallback.getContext("2d");
+            if (fallbackCtx) { fallbackCtx.fillStyle = "rgba(255,255,255,0)"; fallbackCtx.fillRect(0, 0, size, size); }
+            alphaImages[size] = fallback;
+            resolve(fallback);
+          };
           img.src = "assets/bg_" + size + ".png";
         });
       }
@@ -1031,7 +1039,8 @@
       });
 
       // Warm the alpha-map cache so detection/video start instantly.
-      loadAlphaImage(48); loadAlphaImage(96);
+      loadAlphaImage(48).catch(function () {});
+      loadAlphaImage(96).catch(function () {});
     </script>
     <script>
       document.querySelectorAll('.site-menu > button').forEach(function (button) {
