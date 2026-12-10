@@ -117,7 +117,7 @@ export interface ProvablyFloat {
 }
 
 export interface ProvablyProps {
-  brand?: { name: string; href: string; logoSrc?: string }
+  brand?: { name: string; href: string; logoSrc?: string; badge?: { label: string; href: string } }
   navLinks?: ProvablyLink[]
   navCta?: ProvablyLink
   copy?: ProvablyCopy

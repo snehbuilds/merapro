@@ -270,14 +270,13 @@ export function Nav() {
         ref={navRef}
         className="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8"
         aria-label="Main"
-        onMouseLeave={() => setOpenMenu(null)}
       >
         <div className="flex min-w-0 items-center gap-2.5">
           <Wordmark />
           <Link
             href="/tools/ai-content-tag-remover"
             onClick={() => setOpenMenu(null)}
-            className="group hidden items-center gap-1.5 rounded-full border border-[#d8cefb] bg-[#f4f0ff] px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[#48379c] transition hover:border-[#a592e5] hover:bg-[#eeebfb] sm:inline-flex"
+            className="group inline-flex items-center gap-1.5 rounded-full border border-[#d8cefb] bg-[#f4f0ff] px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[#48379c] transition hover:border-[#a592e5] hover:bg-[#eeebfb]"
             aria-label="New free Sparlby tools"
           >
             <span className="size-1.5 rounded-full bg-[#5540b8]" aria-hidden="true" />
@@ -308,6 +307,13 @@ export function Nav() {
               </li>
             );
           })}
+          <Link
+            href="/tools/ai-content-tag-remover"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#d8cefb] bg-[#f4f0ff] px-3.5 py-1.5 text-sm font-semibold text-[#48379c] transition-colors hover:border-[#a592e5] hover:bg-[#eeebfb]"
+          >
+            Free tools
+            <span className="rounded-full bg-[#5540b8] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wide text-white">New</span>
+          </Link>
         </ul>
 
         {/* Right actions */}

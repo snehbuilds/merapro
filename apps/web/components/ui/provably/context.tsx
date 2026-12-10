@@ -21,7 +21,7 @@ import type {
 } from './types'
 
 export type ProvablyConfig = {
-  BRAND: { name: string; href: string; logoSrc?: string }
+  BRAND: { name: string; href: string; logoSrc?: string; badge?: { label: string; href: string } }
   NAV_LINKS: ProvablyLink[]
   NAV_CTA: ProvablyLink | undefined
   COPY: ProvablyCopy

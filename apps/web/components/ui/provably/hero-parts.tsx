@@ -598,7 +598,6 @@ export const HeroNavbar = () => {
       <nav
         ref={navRef}
         aria-label='Main'
-        onMouseLeave={() => setOpenDropdown(null)}
         className='cv-container relative flex h-16 items-center justify-between lg:grid lg:h-[max(64px,calc(76*var(--cv-u)))] lg:grid-cols-[1fr_auto_1fr] lg:pt-[calc(24*var(--cv-u))]'
       >
         <ul className='-ml-3.5 hidden items-center gap-1 lg:flex'>
@@ -629,7 +628,8 @@ export const HeroNavbar = () => {
             )
           })}
         </ul>
-        <a href={BRAND.href} className='flex items-center gap-2 lg:gap-2.5 lg:justify-self-center' aria-label={`${BRAND.name} home`}>
+        <div className='flex items-center gap-2 lg:gap-2.5 lg:justify-self-center'>
+        <a href={BRAND.href} className='flex items-center gap-2 lg:gap-2.5' aria-label={`${BRAND.name} home`}>
           {BRAND.logoSrc ? (
             <Image
               src={BRAND.logoSrc}
@@ -644,6 +644,12 @@ export const HeroNavbar = () => {
             {BRAND.name}
           </span>
         </a>
+        {BRAND.badge ? (
+          <a href={BRAND.badge.href} className='hidden items-center rounded-full border border-[#d8cefb] bg-[#f4f0ff] px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.08em] text-[#48379c] transition hover:border-[#a592e5] hover:bg-[#eeebfb] sm:inline-flex'>
+            {BRAND.badge.label}
+          </a>
+        ) : null}
+        </div>
         <div className='flex items-center gap-2 lg:justify-self-end'>
           {NAV_CTA ? (
             <a

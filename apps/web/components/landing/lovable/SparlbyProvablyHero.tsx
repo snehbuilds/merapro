@@ -16,6 +16,7 @@ export const SPARLBY_BRAND: NonNullable<ProvablyProps["brand"]> = {
   name: "sparlby",
   href: "/",
   logoSrc: "/brand/sparlby-mark.png",
+  badge: { label: "New · Free tools", href: "/tools/ai-content-tag-remover" },
 };
 
 export const SPARLBY_NAV_LINKS: ProvablyLink[] = [
@@ -24,6 +25,20 @@ export const SPARLBY_NAV_LINKS: ProvablyLink[] = [
     href: "/#product",
     cols: 2,
     items: [
+      {
+        title: "AI Content Tag Remover",
+        desc: "Free, private image cleanup in your browser",
+        href: "/tools/ai-content-tag-remover",
+        icon: <Sparkles className="size-4" />,
+        tint: "bg-[#E3F0E7] text-[#22704A]",
+      },
+      {
+        title: "Gemini Watermark Remover",
+        desc: "Free local tool for Gemini-generated images",
+        href: "/tools/gemini-watermark-remover.html",
+        icon: <Sparkles className="size-4" />,
+        tint: "bg-[#E3EAF6] text-[#24549E]",
+      },
       {
         title: "Research & Discovery",
         desc: "Monitor feeds and build cited briefs",
@@ -117,6 +132,20 @@ export const SPARLBY_NAV_LINKS: ProvablyLink[] = [
     href: "/docs",
     cols: 2,
     items: [
+      {
+        title: "AI Content Tag Remover",
+        desc: "Export a clean image copy in your browser",
+        href: "/tools/ai-content-tag-remover",
+        icon: <Sparkles className="size-4" />,
+        tint: "bg-[#E3F0E7] text-[#22704A]",
+      },
+      {
+        title: "Gemini Watermark Remover",
+        desc: "Clean Gemini-generated images locally",
+        href: "/tools/gemini-watermark-remover.html",
+        icon: <Sparkles className="size-4" />,
+        tint: "bg-[#E3EAF6] text-[#24549E]",
+      },
       {
         title: "Documentation",
         desc: "Guides, quickstart & architecture",
