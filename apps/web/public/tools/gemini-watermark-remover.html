@@ -65,6 +65,16 @@
       .site-links { grid-column: 1; grid-row: 1; display: flex; align-items: center; justify-content: flex-start; gap: 4px; }
       .site-links a, .site-actions a { color: var(--ink); text-decoration: none; border-radius: 999px; padding: 9px 13px; font-size: .86rem; font-weight: 700; white-space: nowrap; }
       .site-links a:hover { background: var(--panel-2); }
+      .site-menu { position: relative; }
+      .site-menu > button { border: 0; background: transparent; color: var(--ink); border-radius: 999px; padding: 9px 13px; font: 700 .86rem inherit; cursor: pointer; }
+      .site-menu > button:hover, .site-menu.open > button { background: var(--panel-2); }
+      .site-menu > button span { font-size: .95em; margin-left: 3px; }
+      .site-panel { position: absolute; left: 0; top: calc(100% + 8px); z-index: 20; display: none; width: 280px; padding: 8px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); box-shadow: var(--shadow); }
+      .site-menu.open .site-panel { display: grid; gap: 2px; }
+      .site-panel a { display: block; border-radius: 10px; padding: 10px; }
+      .site-panel a strong { display: block; font-size: .84rem; }
+      .site-panel a small { display: block; margin-top: 2px; color: var(--muted); font-size: .72rem; line-height: 1.35; }
+      .site-panel a:hover { background: var(--panel-2); }
       .site-actions { grid-column: 3; grid-row: 1; display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
       .site-actions a { border: 1px solid var(--accent); color: var(--accent); padding-inline: 18px; }
       @media (max-width: 720px) { .site-nav { display: flex; justify-content: space-between; } .site-brand { order: 1; } .site-links { display: none; } .site-actions { order: 2; } }
@@ -207,9 +217,9 @@
       <nav class="site-nav" aria-label="Main navigation">
         <a class="site-brand" href="/"><img src="/brand/sparlby-mark.png" alt="" /> <span>sparlby</span></a>
         <div class="site-links">
-          <a href="/#product">Product <span aria-hidden="true">⌄</span></a>
-          <a href="/#voices">Solutions <span aria-hidden="true">⌄</span></a>
-          <a href="/tools">Tools <span aria-hidden="true">⌄</span></a>
+          <div class="site-menu"><button type="button" aria-expanded="false">Product <span aria-hidden="true">⌄</span></button><div class="site-panel"><a href="/#product"><strong>Research &amp; Discovery</strong><small>Monitor feeds and build cited briefs</small></a><a href="/#architecture"><strong>11 Typed Agents</strong><small>Hard boundaries, zero-LLM publisher</small></a><a href="/#integrity-title"><strong>Approval Integrity</strong><small>Version-bound human sign-off</small></a></div></div>
+          <div class="site-menu"><button type="button" aria-expanded="false">Solutions <span aria-hidden="true">⌄</span></button><div class="site-panel"><a href="/#voices"><strong>Creator Networks</strong><small>Run multiple brand voices from one brief</small></a><a href="/#integrity-title"><strong>Editorial Teams</strong><small>Enforce compliance before anything ships</small></a><a href="/docs/sdk"><strong>Developers &amp; Agents</strong><small>Connect via REST API, SDK, or MCP</small></a></div></div>
+          <div class="site-menu"><button type="button" aria-expanded="false">Tools <span aria-hidden="true">⌄</span></button><div class="site-panel"><a href="/tools/ai-content-tag-remover"><strong>AI Content Tag Remover</strong><small>New · Free browser tool</small></a><a href="/tools/gemini-watermark-remover.html"><strong>Gemini Watermark Remover</strong><small>New · Free local tool</small></a></div></div>
           <a href="/pricing">Pricing</a>
         </div>
         <div class="site-actions"><a href="/login">Login <span aria-hidden="true">→</span></a></div>
@@ -1019,6 +1029,19 @@
 
       // Warm the alpha-map cache so detection/video start instantly.
       loadAlphaImage(48); loadAlphaImage(96);
+    </script>
+    <script>
+      document.querySelectorAll('.site-menu > button').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var menu = button.parentElement;
+          document.querySelectorAll('.site-menu.open').forEach(function (other) { if (other !== menu) other.classList.remove('open'); });
+          menu.classList.toggle('open');
+          button.setAttribute('aria-expanded', String(menu.classList.contains('open')));
+        });
+      });
+      document.addEventListener('click', function (event) {
+        if (!event.target.closest('.site-menu')) document.querySelectorAll('.site-menu.open').forEach(function (menu) { menu.classList.remove('open'); });
+      });
     </script>
   </body>
 </html>
