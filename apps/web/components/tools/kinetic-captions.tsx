@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Captions, Download, FileVideo, Pause, Play, Upload } from "lucide-react";
+import { Captions, Download, FileVideo, Pause, Play, Sparkles, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   alignBilingualTracks, drawCaptions, parseCaptionTrack, parseSrt, SECONDARY_CAPTION_ACCENT,
   type CaptionStyle, type CaptionTracks,
 } from "@/lib/tools/kinetic-captions";
 import { exportCaptionedVideo } from "@/lib/tools/export-captioned-video";
+import { generateBilingualCaptions, type SpokenLanguage } from "@/lib/tools/generate-bilingual-captions";
 
 const STYLES: { value: CaptionStyle; label: string }[] = [
   { value: "highlight", label: "Highlight" },
@@ -90,19 +91,23 @@ export function KineticCaptions() {
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const exportController = useRef<AbortController | null>(null);
+  const generationController = useRef<AbortController | null>(null);
   const [source, setSource] = useState<{ file: File; url: string } | null>(null);
   const [download, setDownload] = useState<{ url: string; name: string } | null>(null);
   const [duration, setDuration] = useState(0);
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [bilingual, setBilingual] = useState(false);
+  const [spokenLanguage, setSpokenLanguage] = useState<SpokenLanguage>("hi");
   const [primary, setPrimary] = useState(EMPTY_CAPTION_DRAFT);
   const [secondary, setSecondary] = useState(EMPTY_CAPTION_DRAFT);
   const [style, setStyle] = useState<CaptionStyle>("highlight");
   const [accent, setAccent] = useState("#ffdb72");
   const [progress, setProgress] = useState<number | null>(null);
+  const [generationStatus, setGenerationStatus] = useState<string | null>(null);
+  const [generationFeedback, setGenerationFeedback] = useState("");
   const [message, setMessage] = useState("");
-  const busy = progress !== null;
+  const busy = progress !== null || generationStatus !== null;
 
   const upper = useMemo(() => parseCaptionTrack(primary.text, primary.isSrt, duration), [primary, duration]);
   const lower = useMemo(() => parseCaptionTrack(secondary.text, secondary.isSrt, duration), [secondary, duration]);
@@ -116,6 +121,7 @@ export function KineticCaptions() {
   useEffect(() => () => { if (source) URL.revokeObjectURL(source.url); }, [source]);
   useEffect(() => () => { if (download) URL.revokeObjectURL(download.url); }, [download]);
   useEffect(() => () => { exportController.current?.abort(); }, []);
+  useEffect(() => () => { generationController.current?.abort(); }, []);
 
   const paint = useCallback(() => {
     const media = video.current;
@@ -152,11 +158,13 @@ export function KineticCaptions() {
     setSource({ file, url: URL.createObjectURL(file) });
     setDownload(null);
     setMessage("");
+    setGenerationFeedback("");
   }
 
   function clearExport() {
     setDownload(null);
     setMessage("");
+    setGenerationFeedback("");
   }
 
   function togglePlayback() {
@@ -166,8 +174,31 @@ export function KineticCaptions() {
     else media.pause();
   }
 
+  async function generateFromAudio() {
+    if (!source || !duration || exportController.current || generationController.current) return;
+    video.current?.pause();
+    const controller = new AbortController();
+    generationController.current = controller;
+    setMessage("");
+    setGenerationFeedback("");
+    setGenerationStatus("Preparing automatic captions…");
+    try {
+      const captions = await generateBilingualCaptions(source.file, spokenLanguage, controller.signal, setGenerationStatus);
+      controller.signal.throwIfAborted();
+      setPrimary({ text: captions.hindi, isSrt: true });
+      setSecondary({ text: captions.bangla, isSrt: true });
+      setDownload(null);
+      setGenerationFeedback("Hindi and Bangla drafts are ready. Review the text and timing before exporting.");
+    } catch (error) {
+      setGenerationFeedback(controller.signal.aborted ? "Caption generation cancelled." : error instanceof Error ? error.message : "Caption generation failed.");
+    } finally {
+      generationController.current = null;
+      setGenerationStatus(null);
+    }
+  }
+
   async function saveVideo() {
-    if (!source || !ready || exportController.current) return;
+    if (!source || !ready || exportController.current || generationController.current) return;
     video.current?.pause();
     const controller = new AbortController();
     exportController.current = controller;
@@ -255,17 +286,44 @@ export function KineticCaptions() {
           </section>
 
           <section aria-label="Caption settings" className="rounded-2xl border border-[#e5dac8] bg-[#fffcf7] p-5 sm:p-6">
-            <fieldset disabled={busy} className="min-w-0">
-              <fieldset className="mb-5">
-                <legend className="text-sm font-semibold">Caption layout</legend>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  <Button variant={bilingual ? "outline" : "primary"} aria-pressed={!bilingual}
-                    onClick={() => { setBilingual(false); clearExport(); }}>Single language</Button>
-                  <Button variant={bilingual ? "primary" : "outline"} aria-pressed={bilingual}
-                    onClick={() => { setBilingual(true); clearExport(); }}>Bilingual</Button>
+            <fieldset disabled={busy} className="mb-5">
+              <legend className="text-sm font-semibold">Caption layout</legend>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <Button variant={bilingual ? "outline" : "primary"} aria-pressed={!bilingual}
+                  onClick={() => { setBilingual(false); clearExport(); }}>Single language</Button>
+                <Button variant={bilingual ? "primary" : "outline"} aria-pressed={bilingual}
+                  onClick={() => { setBilingual(true); clearExport(); }}>Bilingual</Button>
+              </div>
+              {bilingual && <p className="mt-2 text-sm text-[#5a4f4f]">Hindi appears above Bangla. Paste matching lines or import an SRT for each language.</p>}
+            </fieldset>
+            {bilingual && (
+              <div className="mb-5 rounded-lg border border-[#e5dac8] bg-[#f8f1e5] p-3">
+                <div className="flex flex-wrap items-end gap-3">
+                  <label className="grid gap-1 text-sm font-semibold">
+                    Spoken language
+                    <select value={spokenLanguage} disabled={busy}
+                      onChange={event => { setSpokenLanguage(event.target.value as SpokenLanguage); setGenerationFeedback(""); }}
+                      className="h-8 rounded-md border border-[#d9cdbc] bg-white px-2 text-sm font-normal">
+                      <option value="hi">Hindi</option>
+                      <option value="bn">Bangla</option>
+                      <option value="en">English</option>
+                    </select>
+                  </label>
+                  {generationStatus ? (
+                    <Button variant="outline" onClick={() => generationController.current?.abort()}>Cancel generation</Button>
+                  ) : (
+                    <Button variant="outline" disabled={!duration || busy} onClick={() => void generateFromAudio()}>
+                      <Sparkles className="size-4" /> Generate from audio
+                    </Button>
+                  )}
                 </div>
-                {bilingual && <p className="mt-2 text-sm text-[#5a4f4f]">Hindi appears above Bangla. Paste matching lines or import an SRT for each language.</p>}
-              </fieldset>
+                <p className="mt-2 text-sm text-[#5a4f4f]">Runs on this device. The first run downloads about 750 MB of models.</p>
+                <p role="status" className="mt-1 text-sm text-[#5a4f4f]">
+                  {generationStatus ?? (generationFeedback || ((primary.text || secondary.text) ? "Generating replaces the current drafts." : ""))}
+                </p>
+              </div>
+            )}
+            <fieldset disabled={busy} className="min-w-0">
               <CaptionInput id="caption-text" language={bilingual ? "Hindi" : undefined} draft={primary} parsed={upper}
                 onChange={draft => { setPrimary(draft); clearExport(); }} onError={setMessage} />
               {bilingual && (
@@ -305,23 +363,23 @@ export function KineticCaptions() {
             </fieldset>
 
             <div className="mt-6 border-t border-[#e5dac8] pt-5">
-              {busy ? (
+              {progress !== null ? (
                 <div className="flex flex-wrap items-center gap-3">
                   <progress aria-label="Export progress" value={progress} max={100} className="min-w-28 flex-1 accent-[#a51d35]" />
                   <span className="font-mono text-xs">{progress}%</span>
                   <Button variant="outline" onClick={() => exportController.current?.abort()}>Cancel</Button>
                 </div>
-              ) : download ? (
+              ) : download && !busy ? (
                 <Button asChild variant="primary" size="lg">
                   <a href={download.url} download={download.name}><Download className="size-4" /> Download video</a>
                 </Button>
               ) : (
-                <Button variant="primary" size="lg" disabled={!ready} onClick={() => void saveVideo()}>
+                <Button variant="primary" size="lg" disabled={!ready || busy} onClick={() => void saveVideo()}>
                   <Captions className="size-4" /> Export captioned video
                 </Button>
               )}
               <p role="status" className="mt-3 text-sm text-[#5a4f4f]">
-                {busy ? "Keep this tab in front while your video exports." : message || "Your files stay on this device."}
+                {progress !== null ? "Keep this tab in front while your video exports." : message || "Your files stay on this device."}
               </p>
             </div>
           </section>
